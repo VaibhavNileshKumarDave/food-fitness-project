@@ -1,0 +1,36 @@
+food-fitness-project/
+│
+├── frontend/                     # ⚛️ REACT (Member 2's Territory)
+│   ├── public/                   # Static files (index.html, favicon)
+│   ├── src/
+│   │   ├── assets/               # Images, logos, CSS files
+│   │   ├── components/           # Reusable UI (NavBar, ResultCard, CameraUploader)
+│   │   ├── pages/                # Full screens (Dashboard, ScanPage, Profile)
+│   │   ├── services/             # Axios files to talk to the backends (api.js)
+│   │   ├── App.jsx               # Main React Router
+│   │   └── main.jsx              # React entry point
+│   ├── package.json              # React dependencies
+│   └── .env                      # API URLs (e.g., VITE_FLASK_URL, VITE_NODE_URL)
+│
+├── backend-node/                 # 🟢 NODE.JS + MONGODB (Member 2's Territory)
+│   ├── controllers/              # Business logic (authController.js, historyController.js)
+│   ├── models/                   # MongoDB Schemas (User.js, Scan.js, HealthProfile.js)
+│   ├── routes/                   # API Endpoints (/api/auth, /api/users)
+│   ├── middleware/               # JWT Authentication checks
+│   ├── server.js                 # Main Express server entry point
+│   ├── package.json              # Node dependencies
+│   └── .env                      # MongoDB URI, JWT Secrets
+│
+└── backend-ml/                   # 🐍 PYTHON + FLASK (YOUR Territory)
+    ├── venv/                     # Virtual Environment (Auto-generated, don't touch)
+    ├── data/                     # Your databases
+    │   ├── ingredients.csv       # Rule-based scores (Harmful/Neutral/Good)
+    │   └── mock_products.csv     # Used later for Cosine Similarity recommendations
+    ├── uploads/                  # Temp folder to save images sent from frontend
+    ├── modules/                  # Cleanly separated Python logic
+    │   ├── ocr_engine.py         # EasyOCR script to extract text
+    │   ├── text_cleaner.py       # NLP basics to format extracted text
+    │   ├── scoring_logic.py      # Feature 1: The math that calculates 0-100 score
+    │   └── recommender.py        # Feature 2 & 3: ML recommendations (Sprint 2)
+    ├── app.py                    # Main Flask API server (endpoints live here)
+    └── requirements.txt          # List of your pip installs (flask, easyocr, pandas)
