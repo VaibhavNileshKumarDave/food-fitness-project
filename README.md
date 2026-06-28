@@ -1,3 +1,3 @@
 # Food Adulteration and Fitness
-Vaibhav Dave
+Vaibhav Dave <br>
 Ridham Shah
