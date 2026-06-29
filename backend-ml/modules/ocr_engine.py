@@ -6,7 +6,7 @@ reader = easyocr.Reader(['en'])
 
 # We need an image to test. 
 # Make sure you put a picture named 'test_image.jpg' in this same folder.
-image_path = 'test_image.jpg'
+# image_path = 'test_image.jpg'
 
 def extract_text(image_path):
     try:
