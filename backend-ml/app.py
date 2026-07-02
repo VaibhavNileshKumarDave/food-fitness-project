@@ -1,9 +1,19 @@
 from modules.ocr_engine import extract_text
 from modules.text_cleaner import clean_ingredients
 
-image_path = 'uploads/nutritional-information-and-ingredients-on-a-packet-of-potato-chips-D3CKRT.jpg'
 
-text = extract_text(image_path)
-clean_text = clean_ingredients(text)
+image_path = "uploads/test_image2.png"
 
-print(clean_text)
+# True = camera photo
+# False = digital image
+raw_text = extract_text(
+    image_path,
+    preprocess=False
+)
+
+ingredient_list = clean_ingredients(raw_text)
+
+print("\n------ Ingredient List ------")
+
+for ingredient in ingredient_list:
+    print("•", ingredient)
