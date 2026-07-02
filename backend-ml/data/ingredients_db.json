@@ -1,0 +1,287 @@
+{
+  "water": {
+    "category": "good",
+    "bonus": 5,
+    "reason": "Essential for hydration"
+  },
+  "milk": {
+    "category": "good",
+    "bonus": 5,
+    "reason": "Good source of protein and calcium"
+  },
+  "whole wheat flour": {
+    "category": "good",
+    "bonus": 8,
+    "reason": "Rich in fiber"
+  },
+  "oats": {
+    "category": "good",
+    "bonus": 8,
+    "reason": "High in soluble fiber"
+  },
+  "corn grits": {
+    "category": "neutral",
+    "penalty": 0,
+    "reason": "Processed cereal grain"
+  },
+  "rice meal": {
+    "category": "neutral",
+    "penalty": 0,
+    "reason": "Source of carbohydrates"
+  },
+  "gram meal": {
+    "category": "good",
+    "bonus": 5,
+    "reason": "Plant protein source"
+  },
+  "vegetable oil": {
+    "category": "neutral",
+    "penalty": 3,
+    "reason": "Depends on processing method"
+  },
+  "palmolein": {
+    "category": "harmful",
+    "penalty": 10,
+    "reason": "High saturated fat content"
+  },
+  "palm oil": {
+    "category": "harmful",
+    "penalty": 12,
+    "reason": "High saturated fat"
+  },
+  "sugar": {
+    "category": "harmful",
+    "penalty": 20,
+    "reason": "High glycemic index"
+  },
+  "glucose syrup": {
+    "category": "harmful",
+    "penalty": 18,
+    "reason": "Added sugar"
+  },
+  "high fructose corn syrup": {
+    "category": "harmful",
+    "penalty": 25,
+    "reason": "Linked with obesity"
+  },
+  "salt": {
+    "category": "neutral",
+    "penalty": 5,
+    "reason": "High intake may increase blood pressure"
+  },
+  "iodized salt": {
+    "category": "neutral",
+    "penalty": 3,
+    "reason": "Provides iodine"
+  },
+  "black rock salt": {
+    "category": "neutral",
+    "penalty": 2,
+    "reason": "Contains trace minerals"
+  },
+  "citric acid": {
+    "category": "neutral",
+    "penalty": 1,
+    "reason": "Common acidity regulator"
+  },
+  "acidity regulators": {
+    "category": "neutral",
+    "penalty": 2,
+    "reason": "Food stabilizers"
+  },
+  "e330": {
+    "category": "neutral",
+    "penalty": 1,
+    "reason": "Citric acid"
+  },
+  "e296": {
+    "category": "neutral",
+    "penalty": 2,
+    "reason": "Malic acid"
+  },
+  "e334": {
+    "category": "neutral",
+    "penalty": 2,
+    "reason": "Tartaric acid"
+  },
+  "e160c": {
+    "category": "good",
+    "bonus": 2,
+    "reason": "Natural paprika color"
+  },
+  "e300": {
+    "category": "good",
+    "bonus": 5,
+    "reason": "Vitamin C antioxidant"
+  },
+  "e551": {
+    "category": "neutral",
+    "penalty": 1,
+    "reason": "Anti-caking agent"
+  },
+  "maltodextrin": {
+    "category": "harmful",
+    "penalty": 10,
+    "reason": "High glycemic index"
+  },
+  "onion powder": {
+    "category": "good",
+    "bonus": 4,
+    "reason": "Natural flavoring"
+  },
+  "garlic powder": {
+    "category": "good",
+    "bonus": 6,
+    "reason": "Contains beneficial compounds"
+  },
+  "ginger powder": {
+    "category": "good",
+    "bonus": 6,
+    "reason": "Anti-inflammatory properties"
+  },
+  "turmeric powder": {
+    "category": "good",
+    "bonus": 8,
+    "reason": "Contains curcumin"
+  },
+  "pepper powder": {
+    "category": "good",
+    "bonus": 3,
+    "reason": "Natural spice"
+  },
+  "black pepper powder": {
+    "category": "good",
+    "bonus": 4,
+    "reason": "Improves digestion"
+  },
+  "coriander powder": {
+    "category": "good",
+    "bonus": 4,
+    "reason": "Natural herb"
+  },
+  "cumin powder": {
+    "category": "good",
+    "bonus": 5,
+    "reason": "Supports digestion"
+  },
+  "fennel powder": {
+    "category": "good",
+    "bonus": 5,
+    "reason": "Digestive benefits"
+  },
+  "fenugreek powder": {
+    "category": "good",
+    "bonus": 6,
+    "reason": "Rich in fiber"
+  },
+  "fenugreek leaf powder": {
+    "category": "good",
+    "bonus": 6,
+    "reason": "Nutrient-rich herb"
+  },
+  "ajwain powder": {
+    "category": "good",
+    "bonus": 5,
+    "reason": "Supports digestion"
+  },
+  "chilli powder": {
+    "category": "good",
+    "bonus": 2,
+    "reason": "Natural spice"
+  },
+  "tomato powder": {
+    "category": "good",
+    "bonus": 4,
+    "reason": "Contains lycopene"
+  },
+  "mango powder": {
+    "category": "good",
+    "bonus": 3,
+    "reason": "Natural flavoring"
+  },
+  "natural cumin flavor": {
+    "category": "neutral",
+    "penalty": 0,
+    "reason": "Natural flavor"
+  },
+  "natural flavor": {
+    "category": "neutral",
+    "penalty": 1,
+    "reason": "Generally recognized as safe"
+  },
+  "nature identical flavor": {
+    "category": "neutral",
+    "penalty": 5,
+    "reason": "Artificially synthesized flavor"
+  },
+  "artificial flavor": {
+    "category": "harmful",
+    "penalty": 10,
+    "reason": "Artificial additive"
+  },
+  "preservative": {
+    "category": "neutral",
+    "penalty": 5,
+    "reason": "Extends shelf life"
+  },
+  "sodium benzoate": {
+    "category": "harmful",
+    "penalty": 15,
+    "reason": "Artificial preservative"
+  },
+  "potassium sorbate": {
+    "category": "neutral",
+    "penalty": 5,
+    "reason": "Food preservative"
+  },
+  "monosodium glutamate": {
+    "category": "harmful",
+    "penalty": 15,
+    "reason": "Flavor enhancer"
+  },
+  "msg": {
+    "category": "harmful",
+    "penalty": 15,
+    "reason": "Flavor enhancer"
+  },
+  "soy lecithin": {
+    "category": "neutral",
+    "penalty": 2,
+    "reason": "Emulsifier"
+  },
+  "lecithin": {
+    "category": "neutral",
+    "penalty": 2,
+    "reason": "Emulsifier"
+  },
+  "vitamin c": {
+    "category": "good",
+    "bonus": 5,
+    "reason": "Antioxidant support"
+  },
+  "vitamin a": {
+    "category": "good",
+    "bonus": 5,
+    "reason": "Supports vision"
+  },
+  "vitamin d": {
+    "category": "good",
+    "bonus": 5,
+    "reason": "Supports bone health"
+  },
+  "iron": {
+    "category": "good",
+    "bonus": 4,
+    "reason": "Essential mineral"
+  },
+  "calcium": {
+    "category": "good",
+    "bonus": 4,
+    "reason": "Bone health"
+  },
+  "zinc": {
+    "category": "good",
+    "bonus": 4,
+    "reason": "Supports immunity"
+  }
+}

@@ -1,6 +1,6 @@
 from modules.ocr_engine import extract_text
 from modules.text_cleaner import clean_ingredients
-
+from modules.scoring_logic import calculate_score
 
 image_path = "uploads/test_image2.png"
 
@@ -11,9 +11,28 @@ raw_text = extract_text(
     preprocess=False
 )
 
-ingredient_list = clean_ingredients(raw_text)
+ingredients = clean_ingredients(raw_text)
 
-print("\n------ Ingredient List ------")
+result = calculate_score(ingredients)
 
-for ingredient in ingredient_list:
-    print("•", ingredient)
+print("\n========== RESULT ==========")
+
+print(f"Score : {result['score']}/100")
+print(f"Color : {result['color']}")
+
+print("\nMatched Ingredients")
+
+for item in result["matched_ingredients"]:
+    print(item)
+
+print("\nUnknown Ingredients")
+
+for item in result["unknown_ingredients"]:
+    print(item)
+
+# ingredient_list = clean_ingredients(raw_text)
+
+# print("\n------ Ingredient List ------")
+
+# for ingredient in ingredient_list:
+#     print("•", ingredient)
