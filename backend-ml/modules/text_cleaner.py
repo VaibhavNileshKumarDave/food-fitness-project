@@ -1,32 +1,65 @@
 import re
 
-
 def clean_ingredients(text):
     """
-    Clean OCR extracted ingredient text.
-
-    Steps:
-    1. Convert to lowercase.
-    2. Remove unwanted characters while keeping commas.
-    3. Split into a list using commas.
-    4. Strip leading/trailing spaces from each ingredient.
-    5. Remove empty items.
+    Clean OCR output and return ingredient list.
     """
 
-    # Convert to lowercase
+    # lowercase
     text = text.lower()
 
-    # Keep only letters, numbers, spaces and commas
-    # Removes symbols like ., /, %, :, ;, @, #, etc.
-    text = re.sub(r"[^a-z0-9,\s]", "", text)
+    # Keep letters, numbers, comma, semicolon, parentheses
+    text = re.sub(r"[^a-z0-9(),;\s]", "", text)
 
-    # Replace multiple spaces with a single space
+    # Remove everything before INGREDIENTS
+    match = re.search(
+        r"ingredients\s*:?(.*)",
+        text,
+        flags=re.IGNORECASE | re.DOTALL
+    )
+
+    if match:
+        text = match.group(1)
+
+    # Stop at common ending keywords
+    stop_words = [
+        "contains",
+        "storage",
+        "allergen",
+        "manufactured",
+        "best before",
+        "nutrition"
+    ]
+
+    for word in stop_words:
+
+        idx = text.find(word)
+
+        if idx != -1:
+            text = text[:idx]
+            break
+
+    # Remove brackets but keep inside text
+    text = text.replace("(", ",")
+    text = text.replace(")", ",")
+
+    # Replace semicolon with comma
+    text = text.replace(";", ",")
+
+    # Remove duplicate commas
+    text = re.sub(r",+", ",", text)
+
+    # Remove multiple spaces
     text = re.sub(r"\s+", " ", text)
 
-    # Split by commas
+    # Split
     ingredients = text.split(",")
 
-    # Remove leading/trailing spaces and empty strings
-    ingredients = [item.strip() for item in ingredients if item.strip()]
+    # Clean list
+    ingredients = [
+        ingredient.strip()
+        for ingredient in ingredients
+        if ingredient.strip()
+    ]
 
     return ingredients
