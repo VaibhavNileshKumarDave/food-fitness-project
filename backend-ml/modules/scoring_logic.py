@@ -40,10 +40,20 @@ def calculate_score(ingredients):
     unknown = []
 
     # Loop through every parsed ingredient tracking its index position
-    for index, ingredient in enumerate(ingredients):
-        ingredient_clean = ingredient.strip().lower()
+    # Loop through every parsed ingredient dictionary
+    for item_dict in ingredients:
+        ingredient_clean = item_dict["name"]
+        index = item_dict["position"]
+        # Note: item_dict["value"] and item_dict["unit"] are available here 
+        # if you want to write advanced volume-based penalty rules later!
+        
         if not ingredient_clean:
             continue
+
+        # Use RapidFuzz to resolve OCR spelling mistakes
+        match = process.extractOne(ingredient_clean, db_keys, scorer=fuzz.WRatio)
+        
+        # ... (The rest of the RapidFuzz logic remains exactly the same!) ...
 
         # Redesign Rule 4: Use RapidFuzz to resolve OCR spelling mistakes
         # extractOne returns a tuple: (matched_string, similarity_score, key_index)

@@ -2,16 +2,13 @@ import re
 
 def clean_ingredients(text):
     """
-    Clean OCR output and return ingredient list.
+    Clean OCR output and extract structured ingredient data (Name, Value, Unit, Position).
     """
-
-    # lowercase
     text = text.lower()
 
-    # Keep letters, numbers, comma, semicolon, parentheses
-    text = re.sub(r"[^a-z0-9(),;\s]", "", text)
+    # CRITICAL FIX: Added '%' to the allowed characters so we don't accidentally delete it!
+    text = re.sub(r"[^a-z0-9(),;\s%]", "", text)
 
-    # Remove everything before INGREDIENTS
     match = re.search(
         r"ingredients\s*:?(.*)",
         text,
@@ -21,45 +18,56 @@ def clean_ingredients(text):
     if match:
         text = match.group(1)
 
-    # Stop at common ending keywords
-    stop_words = [
-        "contains",
-        "storage",
-        "allergen",
-        "manufactured",
-        "best before",
-        "nutrition"
-    ]
-
+    stop_words = ["contains", "storage", "allergen", "manufactured", "best before", "nutrition"]
     for word in stop_words:
-
         idx = text.find(word)
-
         if idx != -1:
             text = text[:idx]
             break
 
-    # Remove brackets but keep inside text
     text = text.replace("(", ",")
     text = text.replace(")", ",")
-
-    # Replace semicolon with comma
     text = text.replace(";", ",")
-
-    # Remove duplicate commas
     text = re.sub(r",+", ",", text)
-
-    # Remove multiple spaces
     text = re.sub(r"\s+", " ", text)
 
-    # Split
-    ingredients = text.split(",")
+    raw_ingredients = text.split(",")
+    
+    structured_ingredients = []
+    
+    # Loop through the raw list and apply the Value Extraction logic
+    for index, item in enumerate(raw_ingredients):
+        item = item.strip()
+        if not item:
+            continue
+            
+        value = None
+        unit = None
+        name = item
+        
+        # Regex Case 1: Percentage Found (e.g., "wheat flour 37%")
+        pct_match = re.search(r'(\d+\.?\d*)\s*%', item)
+        if pct_match:
+            value = float(pct_match.group(1))
+            unit = "%"
+            # Remove the number and % from the name
+            name = re.sub(r'\d+\.?\d*\s*%', '', item).strip()
+        else:
+            # Regex Case 2: Grams or Milligrams Found (e.g., "sugar 25g", "sodium 500mg")
+            g_match = re.search(r'(\d+\.?\d*)\s*(mg|g)\b', item)
+            if g_match:
+                value = float(g_match.group(1))
+                unit = g_match.group(2)
+                # Remove the number and unit from the name
+                name = re.sub(r'\d+\.?\d*\s*(mg|g)\b', '', item).strip()
 
-    # Clean list
-    ingredients = [
-        ingredient.strip()
-        for ingredient in ingredients
-        if ingredient.strip()
-    ]
+        # Case 3: Nothing Found -> value and unit remain None
+        
+        structured_ingredients.append({
+            "name": name,
+            "value": value,
+            "unit": unit,
+            "position": index
+        })
 
-    return ingredients
+    return structured_ingredients
