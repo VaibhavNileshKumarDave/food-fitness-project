@@ -1,8 +1,15 @@
 Flask==3.0.3
 Flask-Cors==4.0.1
+
 easyocr==1.7.1
 opencv-python==4.10.0.84
+
 pandas==2.2.2
 numpy==1.26.4
 scikit-learn==1.5.0
-rapidfuzz
+
+rapidfuzz==3.9.4
+Pillow==10.4.0
+
+# cd ~/Documents/food-fitness-project/backend-ml
+# source .venv/bin/activate
