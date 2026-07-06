@@ -1,5 +1,137 @@
 import re
 
+# --------------------------------------------------
+# OCR Corrections
+# --------------------------------------------------
+
+OCR_FIXES = {
+    "floke": "flake",
+    "cereol": "cereal",
+    "masur": "masoor",
+    "dol": "dal",
+    "chona": "chana",
+    "cndiments": "condiments",
+    "asafoefido": "asafoetida",
+    "hlour": "flour",
+    "flators": "flavors",
+    "naturil": "natural",
+    "mlk": "milk",
+    "sugor": "sugar",
+    "e16oc": "e160c",
+    "e3oo": "e300",
+    "o1": "oil",
+    "veqetable": "vegetable",
+    "coo": "coco",
+}
+
+# --------------------------------------------------
+# Marketing words
+# --------------------------------------------------
+
+MARKETING_PHRASES = [
+    "contains added flavour",
+    "contains added flavor",
+    "natural flavouring substance",
+    "natural flavoring substance",
+    "serving suggestion",
+    "best before",
+    "storage",
+    "manufactured",
+    "nutrition facts",
+    "nutrition information"
+]
+
+# --------------------------------------------------
+# Ignore standalone tokens
+# --------------------------------------------------
+
+IGNORE_TOKENS = {
+    "",
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "%",
+    "ingredient",
+    "ingredients"
+}
+
+# --------------------------------------------------
+# Compound ingredient suffixes
+# --------------------------------------------------
+
+COMPOUND_SUFFIXES = {
+    "powder",
+    "flour",
+    "meal",
+    "flakes",
+    "flake",
+    "oil",
+    "salt",
+    "extract",
+    "flavor",
+    "flavour",
+    "seasoning",
+    "dal",
+    "nut",
+    "starch"
+}
+
+def normalize_ocr(text):
+    for wrong, correct in OCR_FIXES.items():
+        text = re.sub(rf"\b{re.escape(wrong)}\b", correct, text)
+    return text
+
+def remove_marketing_text(text):
+
+    lower = text.lower()
+
+    for phrase in MARKETING_PHRASES:
+        idx = lower.find(phrase)
+
+        if idx != -1:
+            return text[:idx]
+
+    return text
+
+def normalize_enumbers(text):
+
+    text = re.sub(r"e(\d)o(\d)", r"e\g<1>0\2", text)
+
+    text = re.sub(r"e(\d)([o])([o])", r"e\g<1>00", text)
+
+    return text
+
+def remove_noise(text):
+
+    text = re.sub(r"\b\d\b", " ", text)
+
+    text = re.sub(r"\s+", " ", text)
+
+    return text
+
+def remove_marketing_text(text):
+
+    lower = text.lower()
+
+    text = normalize_ocr(text)
+
+    text = normalize_enumbers(text)
+
+    text = remove_marketing_text(text)
+
+    text = remove_noise(text)
+
+    for phrase in MARKETING_PHRASES:
+        idx = lower.find(phrase)
+
+        if idx != -1:
+            return text[:idx]
+
+    return text
+
 def clean_ingredients(text):
     """
     Clean OCR output and extract structured ingredient data (Name, Value, Unit, Position).

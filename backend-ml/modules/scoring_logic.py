@@ -60,7 +60,7 @@ def calculate_score(ingredients):
         match = process.extractOne(ingredient_clean, db_keys, scorer=fuzz.WRatio)
 
         # 75% match threshold filters out completely unrelated messy words
-        if match and match[1] >= 75:
+        if match and match[1] >= 82:
             matched_key = match[0]
             data = db[matched_key]
             category = data.get("category", "neutral")
