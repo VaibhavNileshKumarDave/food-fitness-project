@@ -6,8 +6,8 @@ def clean_ingredients(text):
     """
     text = text.lower()
 
-    # CRITICAL FIX: Added '%' to the allowed characters so we don't accidentally delete it!
-    text = re.sub(r"[^a-z0-9(),;\s%]", "", text)
+    # CRITICAL FIX: Added \[\] so square brackets aren't deleted before we can split them!
+    text = re.sub(r"[^a-z0-9(),;\[\]\s%]", "", text)
 
     match = re.search(
         r"ingredients\s*:?(.*)",
@@ -24,10 +24,18 @@ def clean_ingredients(text):
         if idx != -1:
             text = text[:idx]
             break
+    
+    # NEW FIX: Remove brackets specifically around percentages so they stay attached to the ingredient name
+    # Turns "Milk Chocolate (31%)" into "Milk Chocolate 31%"
+    text = re.sub(r'\(\s*(\d+\.?\d*\s*%)\s*\)', r' \1', text)
+    text = re.sub(r'\[\s*(\d+\.?\d*\s*%)\s*\]', r' \1', text)
 
     text = text.replace("(", ",")
     text = text.replace(")", ",")
+    text = text.replace("[", ",")
+    text = text.replace("]", ",")
     text = text.replace(";", ",")
+
     text = re.sub(r",+", ",", text)
     text = re.sub(r"\s+", " ", text)
 

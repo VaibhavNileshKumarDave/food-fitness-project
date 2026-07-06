@@ -56,12 +56,14 @@ def analyze_label():
             final_result = calculate_score(structured_ingredients)
             
             # 6. Delete the temporary image to save server space
-            os.remove(filepath)
+            # os.remove(filepath)
             
             # 7. Return the perfect JSON to the frontend
             return jsonify({
                 "status": "success",
-                "data": final_result
+                "data": final_result,
+                "extract text": raw_text,
+                "structured ingredients": structured_ingredients
             }), 200
             
         except Exception as e:

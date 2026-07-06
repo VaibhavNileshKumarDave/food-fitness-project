@@ -283,5 +283,105 @@
     "category": "good",
     "bonus": 4,
     "reason": "Supports immunity"
+  },
+  "milk chocolate": {
+    "category": "neutral",
+    "penalty": 5,
+    "reason": "Contains added sugars and fats"
+  },
+  "cocoa butter": {
+    "category": "good",
+    "bonus": 2,
+    "reason": "Natural fat from cocoa bean"
+  },
+  "cocoa mass": {
+    "category": "good",
+    "bonus": 4,
+    "reason": "Rich in antioxidants"
+  },
+  "skimmed milk powder": {
+    "category": "good",
+    "bonus": 3,
+    "reason": "Source of protein, low fat"
+  },
+  "whey powder": {
+    "category": "neutral",
+    "penalty": 0,
+    "reason": "Dairy by-product"
+  },
+  "lactose": {
+    "category": "neutral",
+    "penalty": 2,
+    "reason": "Milk sugar"
+  },
+  "anhydrous milk fat": {
+    "category": "neutral",
+    "penalty": 3,
+    "reason": "Concentrated dairy fat"
+  },
+  "emulsifier": {
+    "category": "neutral",
+    "penalty": 1,
+    "reason": "Texture stabilizer"
+  },
+  "polyglycerol polyricinoleate": {
+    "category": "neutral",
+    "penalty": 2,
+    "reason": "Common chocolate emulsifier (E476)"
+  },
+  "polydextrose": {
+    "category": "neutral",
+    "penalty": 0,
+    "reason": "Synthetic fiber and bulking agent"
+  },
+  "bulking agent": {
+    "category": "neutral",
+    "penalty": 1,
+    "reason": "Increases food volume"
+  },
+  "shea oil": {
+    "category": "neutral",
+    "penalty": 2,
+    "reason": "Plant-based fat"
+  },
+  "colouring food": {
+    "category": "neutral",
+    "penalty": 0,
+    "reason": "Natural food dye"
+  },
+  "paprika extract": {
+    "category": "good",
+    "bonus": 1,
+    "reason": "Natural coloring"
+  },
+  "carrot concentrate": {
+    "category": "good",
+    "bonus": 2,
+    "reason": "Natural coloring and nutrients"
+  },
+  "apple concentrate": {
+    "category": "neutral",
+    "penalty": 1,
+    "reason": "Fruit-based sweetener/flavor"
+  },
+  "albumen": {
+    "category": "good",
+    "bonus": 2,
+    "reason": "Egg white protein"
+  },
+  "egg": {
+    "category": "good",
+    "bonus": 4,
+    "reason": "High quality protein source"
+  },
+  "stabiliser": {
+    "category": "neutral",
+    "penalty": 1,
+    "reason": "Maintains food structure"
+  },
+  "cellulose": {
+    "category": "neutral",
+    "penalty": 0,
+    "reason": "Plant fiber thickener"
   }
 }
