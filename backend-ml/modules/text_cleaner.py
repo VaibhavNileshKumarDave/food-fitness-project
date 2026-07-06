@@ -79,6 +79,105 @@ COMPOUND_SUFFIXES = {
     "starch"
 }
 
+COMPOUND_PREFIXES = {
+    "black",
+    "rock",
+    "whole",
+    "rice",
+    "corn",
+    "wheat",
+    "gram",
+    "pea",
+    "soybean",
+    "mustard",
+    "cashew",
+    "garlic",
+    "onion",
+    "ginger",
+    "turmeric",
+    "fenugreek",
+    "coriander",
+    "ajwain",
+    "mango",
+    "tomato",
+    "chilli",
+    "red",
+    "green",
+    "barley",
+    "natural",
+    "artificial",
+    "modified",
+    "skim",
+    "milk"
+}
+
+def merge_compound_ingredients(raw_ingredients):
+    """
+    Merge split OCR ingredient phrases.
+
+    Example:
+        ["black", "pepper", "powder"]
+            ->
+        ["black pepper powder"]
+    """
+
+    merged = []
+
+    i = 0
+
+    while i < len(raw_ingredients):
+
+        current = raw_ingredients[i].strip()
+
+        if not current:
+            i += 1
+            continue
+
+        # ---------------------------------------
+        # Try merging THREE consecutive tokens
+        # ---------------------------------------
+
+        if i + 2 < len(raw_ingredients):
+
+            three = (
+                current + " " +
+                raw_ingredients[i+1].strip() + " " +
+                raw_ingredients[i+2].strip()
+            )
+
+            if (
+                raw_ingredients[i].strip() in COMPOUND_PREFIXES
+                and raw_ingredients[i+2].strip() in COMPOUND_SUFFIXES
+            ):
+                merged.append(three)
+                i += 3
+                continue
+
+        # ---------------------------------------
+        # Try merging TWO consecutive tokens
+        # ---------------------------------------
+
+        if i + 1 < len(raw_ingredients):
+
+            two = (
+                current + " " +
+                raw_ingredients[i+1].strip()
+            )
+
+            if (
+                current in COMPOUND_PREFIXES
+                or raw_ingredients[i+1].strip() in COMPOUND_SUFFIXES
+            ):
+                merged.append(two)
+                i += 2
+                continue
+
+        merged.append(current)
+
+        i += 1
+
+    return merged
+
 def normalize_ocr(text):
     for wrong, correct in OCR_FIXES.items():
         text = re.sub(rf"\b{re.escape(wrong)}\b", correct, text)
@@ -112,34 +211,11 @@ def remove_noise(text):
 
     return text
 
-def remove_marketing_text(text):
-
-    lower = text.lower()
-
-    text = normalize_ocr(text)
-
-    text = normalize_enumbers(text)
-
-    text = remove_marketing_text(text)
-
-    text = remove_noise(text)
-
-    for phrase in MARKETING_PHRASES:
-        idx = lower.find(phrase)
-
-        if idx != -1:
-            return text[:idx]
-
-    return text
-
 def clean_ingredients(text):
     """
     Clean OCR output and extract structured ingredient data (Name, Value, Unit, Position).
     """
     text = text.lower()
-
-    # CRITICAL FIX: Added \[\] so square brackets aren't deleted before we can split them!
-    text = re.sub(r"[^a-z0-9(),;\[\]\s%]", "", text)
 
     match = re.search(
         r"ingredients\s*:?(.*)",
@@ -149,13 +225,24 @@ def clean_ingredients(text):
 
     if match:
         text = match.group(1)
+    
+    # CRITICAL FIX: Added \[\] so square brackets aren't deleted before we can split them!
+    text = re.sub(r"[^a-z0-9(),;\[\]\s%]", "", text)
 
-    stop_words = ["contains", "storage", "allergen", "manufactured", "best before", "nutrition"]
-    for word in stop_words:
-        idx = text.find(word)
-        if idx != -1:
-            text = text[:idx]
-            break
+    text = normalize_ocr(text)
+
+    text = normalize_enumbers(text)
+
+    text = remove_marketing_text(text)
+
+    text = remove_noise(text)
+
+    # stop_words = ["contains", "storage", "allergen", "manufactured", "best before", "nutrition"]
+    # for word in stop_words:
+    #     idx = text.find(word)
+    #     if idx != -1:
+    #         text = text[:idx]
+    #         break
     
     # NEW FIX: Remove brackets specifically around percentages so they stay attached to the ingredient name
     # Turns "Milk Chocolate (31%)" into "Milk Chocolate 31%"
@@ -172,12 +259,24 @@ def clean_ingredients(text):
     text = re.sub(r"\s+", " ", text)
 
     raw_ingredients = text.split(",")
+
+    raw_ingredients = merge_compound_ingredients(raw_ingredients)
     
     structured_ingredients = []
     
     # Loop through the raw list and apply the Value Extraction logic
     for index, item in enumerate(raw_ingredients):
         item = item.strip()
+
+        if re.fullmatch(r"\d+(\.\d+)?", item):
+            continue
+
+        if item in IGNORE_TOKENS:
+            continue
+
+        if len(item) <= 1:
+            continue
+
         if not item:
             continue
             
