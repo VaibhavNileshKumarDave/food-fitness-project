@@ -383,5 +383,399 @@
     "category": "neutral",
     "penalty": 0,
     "reason": "Plant fiber thickener"
+  },
+  "potatoes": {
+    "category": "good",
+    "bonus": 5,
+    "reason": "Whole food root vegetable"
+  },
+  "sunflower": {
+    "category": "neutral",
+    "penalty": 2,
+    "reason": "Seed oil"
+  },
+  "canola": {
+    "category": "neutral",
+    "penalty": 2,
+    "reason": "Seed oil"
+  },
+  "mustard seed oil": {
+    "category": "neutral",
+    "penalty": 2,
+    "reason": "Seed oil"
+  },
+  "corn starch": {
+    "category": "neutral",
+    "penalty": 2,
+    "reason": "Carbohydrate thickener"
+  },
+  "made from corn": {
+    "category": "neutral",
+    "penalty": 0,
+    "reason": "Ingredient clarification"
+  },
+  "dextrose": {
+    "category": "harmful",
+    "penalty": 15,
+    "reason": "Simple sugar, high glycemic index"
+  },
+  "molasses": {
+    "category": "harmful",
+    "penalty": 10,
+    "reason": "Added sugar syrup"
+  },
+  "torula yeast": {
+    "category": "neutral",
+    "penalty": 0,
+    "reason": "Natural flavor enhancer"
+  },
+  "yeast extract": {
+    "category": "neutral",
+    "penalty": 2,
+    "reason": "Flavor enhancer (contains natural glutamates)"
+  },
+  "caramel color": {
+    "category": "harmful",
+    "penalty": 8,
+    "reason": "Artificial coloring"
+  },
+  "spices": {
+    "category": "good",
+    "bonus": 5,
+    "reason": "Natural flavoring blend"
+  },
+  "barbecue seasoning": {
+    "category": "neutral",
+    "penalty": 5,
+    "reason": "Mixed processed seasoning blend"
+  },
+  "corn": {
+    "category": "neutral",
+    "penalty": 0,
+    "reason": "Cereal grain"
+  },
+  "skim milk": {
+  "category": "good",
+  "bonus": 3,
+  "reason": "Low-fat dairy source"
+},
+"cocoa": {
+  "category": "good",
+  "bonus": 3,
+  "reason": "Contains natural antioxidants"
+},
+"wheat flour": {
+  "category": "neutral",
+  "penalty": 1,
+  "reason": "Refined flour"
+},
+"enriched wheat flour": {
+  "category": "neutral",
+  "penalty": 2,
+  "reason": "Refined flour fortified with vitamins"
+},
+"niacin": {
+  "category": "good",
+  "bonus": 2,
+  "reason": "Vitamin B3"
+},
+"thiamine mononitrate": {
+  "category": "good",
+  "bonus": 2,
+  "reason": "Vitamin B1"
+},
+"riboflavin": {
+  "category": "good",
+  "bonus": 2,
+  "reason": "Vitamin B2"
+},
+"folic acid": {
+  "category": "good",
+  "bonus": 3,
+  "reason": "Vitamin B9"
+},
+"modified starch": {
+  "category": "neutral",
+  "penalty": 2,
+  "reason": "Processed starch"
+},
+"modified food starch": {
+  "category": "neutral",
+  "penalty": 2,
+  "reason": "Food thickener"
+},
+"modified sago starch": {
+  "category": "neutral",
+  "penalty": 2,
+  "reason": "Processed starch"
+},
+"tapioca starch": {
+  "category": "neutral",
+  "penalty": 1,
+  "reason": "Natural starch"
+},
+"corn syrup": {
+  "category": "harmful",
+  "penalty": 18,
+  "reason": "Added sugar"
+},
+"invert sugar": {
+  "category": "harmful",
+  "penalty": 18,
+  "reason": "Added sugar"
+},
+"brown sugar": {
+  "category": "harmful",
+  "penalty": 18,
+  "reason": "Added sugar"
+},
+"fructose": {
+  "category": "harmful",
+  "penalty": 18,
+  "reason": "Simple sugar"
+},
+"sucrose": {
+  "category": "harmful",
+  "penalty": 18,
+  "reason": "Table sugar"
+},
+"soybean oil": {
+  "category": "neutral",
+  "penalty": 4,
+  "reason": "Refined vegetable oil"
+},
+"cottonseed oil": {
+  "category": "neutral",
+  "penalty": 5,
+  "reason": "Refined vegetable oil"
+},
+"rice bran oil": {
+  "category": "good",
+  "bonus": 2,
+  "reason": "Contains antioxidants"
+},
+"baking soda": {
+  "category": "neutral",
+  "penalty": 0,
+  "reason": "Leavening agent"
+},
+"ammonium bicarbonate": {
+  "category": "neutral",
+  "penalty": 1,
+  "reason": "Leavening agent"
+},
+"leavening": {
+  "category": "neutral",
+  "penalty": 0,
+  "reason": "Baking aid"
+},
+"red 40": {
+  "category": "harmful",
+  "penalty": 10,
+  "reason": "Artificial food color"
+},
+"red 40 lake": {
+  "category": "harmful",
+  "penalty": 10,
+  "reason": "Artificial food color"
+},
+"yellow 5": {
+  "category": "harmful",
+  "penalty": 10,
+  "reason": "Artificial food color"
+},
+"yellow 6": {
+  "category": "harmful",
+  "penalty": 10,
+  "reason": "Artificial food color"
+},
+"yellow 6 lake": {
+  "category": "harmful",
+  "penalty": 10,
+  "reason": "Artificial food color"
+},
+"blue 1": {
+  "category": "harmful",
+  "penalty": 10,
+  "reason": "Artificial food color"
+},
+"blue 1 lake": {
+  "category": "harmful",
+  "penalty": 10,
+  "reason": "Artificial food color"
+},
+"blue 2": {
+  "category": "harmful",
+  "penalty": 10,
+  "reason": "Artificial food color"
+},
+"blue 2 lake": {
+  "category": "harmful",
+  "penalty": 10,
+  "reason": "Artificial food color"
+},"gum acacia": {
+  "category": "neutral",
+  "penalty": 1,
+  "reason": "Natural stabilizer"
+},
+"guar gum": {
+  "category": "neutral",
+  "penalty": 1,
+  "reason": "Natural thickener"
+},
+"xanthan gum": {
+  "category": "neutral",
+  "penalty": 1,
+  "reason": "Food stabilizer"
+},
+"carnauba wax": {
+  "category": "neutral",
+  "penalty": 1,
+  "reason": "Food glazing agent"
+},
+"beeswax": {
+  "category": "neutral",
+  "penalty": 1,
+  "reason": "Natural glazing agent"
+},
+"barley malt extract": {
+  "category": "neutral",
+  "penalty": 2,
+  "reason": "Natural malt sweetener"
+},
+"malt extract": {
+  "category": "neutral",
+  "penalty": 2,
+  "reason": "Natural flavoring"
+},
+"spice extract": {
+  "category": "good",
+  "bonus": 2,
+  "reason": "Natural flavor extract"
+},
+"corn meal": {
+  "category": "neutral",
+  "penalty": 0,
+  "reason": "Whole grain cereal"
+},
+"edible vegetable oil": {
+  "category": "neutral",
+  "penalty": 3,
+  "reason": "Depends on oil source"
+},
+"anticaking agent": {
+  "category": "neutral",
+  "penalty": 1,
+  "reason": "Prevents clumping"
+},
+"antioxidant": {
+  "category": "good",
+  "bonus": 2,
+  "reason": "Helps prevent oxidation"
+},
+"color": {
+  "category": "neutral",
+  "penalty": 0,
+  "reason": "Food coloring declaration"
+},
+"flavor": {
+  "category": "neutral",
+  "penalty": 0,
+  "reason": "Flavor declaration"
+},
+"seasoning": {
+  "category": "neutral",
+  "penalty": 1,
+  "reason": "Blend of spices and additives"
+},
+"masala seasoning": {
+  "category": "neutral",
+  "penalty": 1,
+  "reason": "Seasoning blend"
+},
+"cereal flakes": {
+    "category": "neutral",
+    "penalty": 0,
+    "reason": "Processed mixed grain"
+  },
+  "corn flakes": {
+    "category": "neutral",
+    "penalty": 0,
+    "reason": "Processed corn grain"
+  },
+  "rice flakes": {
+    "category": "neutral",
+    "penalty": 0,
+    "reason": "Flattened rice carbohydrate"
+  },
+  "masoor dal": {
+    "category": "good",
+    "bonus": 5,
+    "reason": "High in plant-based protein and fiber"
+  },
+  "chana dal": {
+    "category": "good",
+    "bonus": 5,
+    "reason": "Rich in protein and low glycemic index"
+  },
+  "dried pea": {
+    "category": "good",
+    "bonus": 4,
+    "reason": "Good source of fiber and vitamins"
+  },
+  "cashew nut": {
+    "category": "good",
+    "bonus": 5,
+    "reason": "Contains heart-healthy fats and minerals"
+  },
+  "besan": {
+    "category": "good",
+    "bonus": 5,
+    "reason": "Gluten-free, high-protein gram flour"
+  },
+  "rice flour": {
+    "category": "neutral",
+    "penalty": 1,
+    "reason": "Refined carbohydrate"
+  },
+  "pea flour": {
+    "category": "good",
+    "bonus": 4,
+    "reason": "Plant-based protein flour"
+  },
+  "peanut": {
+    "category": "good",
+    "bonus": 5,
+    "reason": "Rich in protein and healthy monounsaturated fats"
+  },
+  "raisin": {
+    "category": "good",
+    "bonus": 3,
+    "reason": "Natural dried fruit with antioxidants"
+  },
+  "corn flour": {
+    "category": "neutral",
+    "penalty": 1,
+    "reason": "Starchy carbohydrate thickener"
+  },
+  "moth dal flour": {
+    "category": "good",
+    "bonus": 5,
+    "reason": "Nutrient-rich legume flour"
+  },
+  "amchur": {
+    "category": "good",
+    "bonus": 3,
+    "reason": "Natural dried mango powder flavoring"
+  },
+  "garam masala": {
+    "category": "good",
+    "bonus": 5,
+    "reason": "Blend of antioxidant-rich spices"
+  },
+  "asafoetida": {
+    "category": "good",
+    "bonus": 3,
+    "reason": "Traditional spice that supports digestion"
   }
 }
