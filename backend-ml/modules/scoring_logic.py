@@ -7,6 +7,7 @@ def load_ingredients_db(json_path="data/ingredients_db.json"):
     """
     Load the ingredients database from JSON safely.
     """
+
     # Defensive check to give you a clear warning if the folder/file is missing
     if not os.path.exists(json_path):
         raise FileNotFoundError(
@@ -17,6 +18,9 @@ def load_ingredients_db(json_path="data/ingredients_db.json"):
     with open(json_path, "r", encoding="utf-8") as file:
         return json.load(file)
 
+# Load the ingredient database only once when the module starts
+DB = load_ingredients_db()
+DB_KEYS = list(DB.keys())
 
 def calculate_score(ingredients):
     """
@@ -30,8 +34,8 @@ def calculate_score(ingredients):
         dict: Final score and evaluation matrix matching app.py expectations.
     """
     # Load your local JSON master list
-    db = load_ingredients_db()
-    db_keys = list(db.keys())
+    # db = load_ingredients_db()
+    # db_keys = list(db.keys())
 
     # Redesign Rule 1: Always start fresh at 100 points
     base_score = 100
@@ -39,10 +43,38 @@ def calculate_score(ingredients):
     matched = []
     unknown = []
 
+    bonus_score = 0
+
+    GENERIC_TERMS = {
+        "color",
+        "colour",
+        "flavor",
+        "flavour",
+        "powder",
+        "extract",
+        "meal",
+        "starch",
+        "seasoning",
+        "regulator",
+        "regulators",
+        "acid",
+        "contains",
+        "ingredient",
+        "ingredients",
+        "food",
+        "mix"
+    }
+
     # Loop through every parsed ingredient tracking its index position
     # Loop through every parsed ingredient dictionary
     for item_dict in ingredients:
         ingredient_clean = item_dict["name"]
+
+        ingredient_clean = ingredient_clean.strip().lower()
+
+        if ingredient_clean in GENERIC_TERMS:
+            continue
+
         index = item_dict["position"]
         # Note: item_dict["value"] and item_dict["unit"] are available here 
         # if you want to write advanced volume-based penalty rules later!
@@ -50,19 +82,25 @@ def calculate_score(ingredients):
         if not ingredient_clean:
             continue
 
-        # Use RapidFuzz to resolve OCR spelling mistakes
-        match = process.extractOne(ingredient_clean, db_keys, scorer=fuzz.WRatio)
-        
-        # ... (The rest of the RapidFuzz logic remains exactly the same!) ...
+        if len(ingredient_clean) <= 4:
+            threshold = 96
+        elif len(ingredient_clean) <= 8:
+            threshold = 90
+        elif len(ingredient_clean) <= 15:
+            threshold = 86
+        else:
+            threshold = 82
 
-        # Redesign Rule 4: Use RapidFuzz to resolve OCR spelling mistakes
-        # extractOne returns a tuple: (matched_string, similarity_score, key_index)
-        match = process.extractOne(ingredient_clean, db_keys, scorer=fuzz.WRatio)
+        match = process.extractOne(
+            ingredient_clean,
+            DB_KEYS,
+            scorer=fuzz.WRatio
+)
 
         # 75% match threshold filters out completely unrelated messy words
-        if match and match[1] >= 82:
+        if match and match[1] >= threshold:
             matched_key = match[0]
-            data = db[matched_key]
+            data = DB[matched_key]
             category = data.get("category", "neutral")
             
             # Redesign Rule 2: Only subtract penalties for harmful and neutral items
@@ -92,6 +130,14 @@ def calculate_score(ingredients):
                     "reason": f"{reason_msg}{position_note}"
                 })
             else:
+                bonus = data.get("bonus", 0)
+
+                # Cap total bonus at 12 points
+                if bonus_score < 12:
+                    add = min(bonus, 12 - bonus_score)
+                    bonus_score += add
+                    base_score += add
+
                 # Good ingredients are logged but don't modify the score
                 matched.append({
                     "ingredient": matched_key,
@@ -103,9 +149,14 @@ def calculate_score(ingredients):
             unknown.append(ingredient_clean)
 
     # Redesign Rule 5: Apply minor deductions if there are too many unknown elements
-    if len(unknown) > 2:
+        valid_unknown = [
+        u for u in unknown
+        if len(u) > 2 and not u.isdigit()
+    ]
+
+    if len(valid_unknown) > 2:
         # Deduct 3 points for every unidentifiable chemical item over the threshold
-        unknown_clutter_penalty = len(unknown) * 3
+        unknown_clutter_penalty = len(valid_unknown) * 3
         base_score -= unknown_clutter_penalty
         
         # Add notification note inside the matched array so app.py outputs it cleanly
@@ -130,5 +181,5 @@ def calculate_score(ingredients):
         "score": base_score,
         "color": color,
         "matched_ingredients": matched,
-        "unknown_ingredients": unknown
+        "unknown_ingredients": valid_unknown
     }
