@@ -22,6 +22,37 @@ OCR_FIXES = {
     "o1": "oil",
     "veqetable": "vegetable",
     "coo": "coco",
+    "ngredients": "ingredients",
+    "cered": "cereal",
+    "sugur": "sugar",
+    "nvut": "nut",
+    "driede": "dried",
+    "ushewr": "cashew",
+    "fjour": "flour",
+    "guram": "garam",
+    "mosog": "masala",
+    "moxh": "moth",
+    "del": "dal",
+    "soll": "salt",
+    "gunoer": "ginger",
+    "powderk": "powder",
+    "peo": "pea",
+    "flowr": "flour",
+    "siarch": "starch",
+    "black sall": "black salt",
+    "tartarc": "tartaric",
+    "ad": "acid",
+    "esooh": "e300",
+    "e5591o": "e551",
+    "corni": "corn",
+    "palmoleunu": "palmolein",
+    "chong": "chana",
+    "doly": "dal",
+    "bakang": "baking",
+    "leatenang": "leavening",
+    "fente": "fenugreek",
+    "spica": "spice",
+    "inaclt": "identical"
 }
 
 # --------------------------------------------------
@@ -110,6 +141,21 @@ COMPOUND_PREFIXES = {
     "skim",
     "milk"
 }
+
+IGNORE_PHRASES = [
+
+    "ingredients",
+    "less than",
+    "and",
+    "dry",
+    "contains",
+    "please recycle",
+    "added flavour",
+    "added flavor",
+    "natural flavouring substance",
+    "natural flavoring substance"
+
+]
 
 def merge_compound_ingredients(raw_ingredients):
     """
