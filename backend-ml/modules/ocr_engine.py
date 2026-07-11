@@ -111,12 +111,12 @@ def extract_text(image_path, preprocess=None):
 
         for bbox, text, confidence in results:
 
-            if confidence >= 0.30:
+            # if confidence >= 0.30:
 
-                x = bbox[0][0]
-                y = bbox[0][1]
+            x = bbox[0][0]
+            y = bbox[0][1]
 
-                filtered.append((y, x, text))
+            filtered.append((y, x, text))
 
         # Preserve reading order
         filtered.sort(key=lambda item: (item[0], item[1]))

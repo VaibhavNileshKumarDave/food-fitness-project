@@ -65,7 +65,7 @@ def analyze_label():
         final_result = calculate_score(structured_ingredients)
         
         # 6. Delete the temporary image to save server space
-        # os.remove(filepath)
+        os.remove(filepath)
         
         # 7. Return the perfect JSON to the frontend
         return jsonify({
@@ -77,8 +77,8 @@ def analyze_label():
         
     except Exception as e:
         # Fallback error handling
-        # if os.path.exists(filepath):
-            # os.remove(filepath)
+        if os.path.exists(filepath):
+            os.remove(filepath)
         return jsonify({"status": "error", "message": str(e)}), 500
 
 @app.route("/health")
