@@ -1,8 +1,10 @@
 import json
 import os
 from rapidfuzz import process, fuzz
+from functools import lru_cache
 
 
+@lru_cache(maxsize=1)
 def load_ingredients_db(json_path="data/ingredients_db.json"):
     """
     Load the ingredients database from JSON safely.
