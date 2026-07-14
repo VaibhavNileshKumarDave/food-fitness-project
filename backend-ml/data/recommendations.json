@@ -1,0 +1,114 @@
+{
+  "chips": {
+    "keywords": [
+      "chips",
+      "corn",
+      "potato",
+      "snack",
+      "corn grits",
+      "corn meal",
+      "palm oil",
+      "palmolein",
+      "seasoning"
+    ],
+
+    "avoid": [
+      "palm oil",
+      "palmolein",
+      "high fructose corn syrup",
+      "maltodextrin",
+      "artificial flavor"
+    ],
+
+    "recommendations": {
+
+      "general": [
+        {
+          "name": "Roasted Chana",
+          "reason": "High protein and low fat."
+        },
+        {
+          "name": "Roasted Makhana",
+          "reason": "Light and nutrient-rich snack."
+        },
+        {
+          "name": "Baked Multigrain Chips",
+          "reason": "Lower oil than fried chips."
+        }
+      ],
+
+      "weight_loss": [
+        {
+          "name": "Roasted Chana",
+          "reason": "Keeps you full for longer."
+        },
+        {
+          "name": "Roasted Makhana",
+          "reason": "Low calorie alternative."
+        },
+        {
+          "name": "Sprouts",
+          "reason": "High protein and fiber."
+        }
+      ],
+
+      "weight_gain": [
+        {
+          "name": "Mixed Nuts",
+          "reason": "Healthy calorie source."
+        },
+        {
+          "name": "Peanut Chikki",
+          "reason": "Protein and healthy fats."
+        }
+      ],
+
+      "diabetes": [
+        {
+          "name": "Unsalted Almonds",
+          "reason": "Low glycemic snack."
+        },
+        {
+          "name": "Roasted Chickpeas",
+          "reason": "Rich in fiber."
+        }
+      ],
+
+      "hypertension": [
+        {
+          "name": "Unsalted Makhana",
+          "reason": "Much lower sodium."
+        },
+        {
+          "name": "Fresh Fruits",
+          "reason": "Naturally low in sodium."
+        }
+      ],
+
+      "high_protein": [
+        {
+          "name": "Roasted Soy Nuts",
+          "reason": "Excellent protein source."
+        },
+        {
+          "name": "Protein Trail Mix",
+          "reason": "Higher protein than chips."
+        }
+      ],
+
+      "vegetarian": [
+        {
+          "name": "Roasted Chana",
+          "reason": "Protein-rich vegetarian snack."
+        }
+      ],
+
+      "vegan": [
+        {
+          "name": "Roasted Makhana",
+          "reason": "Naturally vegan snack."
+        }
+      ]
+    }
+  }
+}
