@@ -88,6 +88,8 @@ def health():
         "service": "Food Fitness Backend"
     }, 200
 
+# POST /api/recommend-products
+
 # Run the server
 if __name__ == '__main__':
     # host='0.0.0.0' allows other computers (like your teammates) to access it on the local network
