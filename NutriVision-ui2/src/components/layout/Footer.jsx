@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
 import Container from "../ui/Container";
 import { House } from "lucide-react";
+import {GithubLogoIcon, InstagramLogoIcon,LinkedinLogoIcon, TwitterLogoIcon} from "@phosphor-icons/react";
+
 
 const Footer = () => {
   return (
@@ -76,22 +78,22 @@ const Footer = () => {
 
             <div className="mt-5 flex gap-4">
 
-              <button className="rounded-full bg-olive-leaf p-3 hover:bg-copperwood transition">
+              <button className="rounded-full bg-olive-leaf p-3  transition">
+                <GithubLogoIcon size={32} color="#FEFAE0" />
+              </button>
+
+              <button className="rounded-full bg-olive-leaf p-3 hover:bg-[linear-gradient(45deg,#5851DB,#833AB4,#C13584,#E1306C,#FD1D1D,#FFDC80)] transition">
+              <InstagramLogoIcon size={32} color="#FEFAE0" />
 
               </button>
 
               <button className="rounded-full bg-olive-leaf p-3 hover:bg-copperwood transition">
 
-
+              <LinkedinLogoIcon size={32} color="#FEFAE0" />
               </button>
 
               <button className="rounded-full bg-olive-leaf p-3 hover:bg-copperwood transition">
-
-
-              </button>
-
-              <button className="rounded-full bg-olive-leaf p-3 hover:bg-copperwood transition">
-
+              <TwitterLogoIcon size={32} color="#FEFAE0" />
 
               </button>
 
