@@ -81,6 +81,34 @@ def analyze_label():
             os.remove(filepath)
         return jsonify({"status": "error", "message": str(e)}), 500
 
+@app.route('/api/analyze-text', methods=['POST'])
+def analyze_text():
+    """
+    Analyze raw ingredient text (no OCR). Used by the bridge when it already
+    has clean text (e.g. from Open Food Facts or manual paste).
+    Expects JSON: { "ingredients_text": "Wheat Flour, Sugar, ..." }
+    Returns the same shape as /api/analyze-label.
+    """
+    data = request.get_json(silent=True) or {}
+    text = data.get('ingredients_text', '')
+
+    if not text:
+        return jsonify({"status": "error", "message": "No ingredients_text provided"}), 400
+
+    try:
+        structured_ingredients = clean_ingredients(text)
+        final_result = calculate_score(structured_ingredients)
+
+        return jsonify({
+            "status": "success",
+            "data": final_result,
+            "extract text": text,
+            "structured ingredients": structured_ingredients
+        }), 200
+
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
 @app.route("/health")
 def health():
     return {
