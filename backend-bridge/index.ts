@@ -5,9 +5,6 @@
 import { Hono } from "hono";
 import { connectDB } from "./config/db";
 import productRoutes from "./routes/product";
-import dotenv from 'dotenv';
-
-dotenv.config();
 
 const app = new Hono();
 

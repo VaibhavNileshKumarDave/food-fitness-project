@@ -13,8 +13,7 @@
     "typescript": "^5"
   },
   "dependencies": {
-    "dotenv": "^17.4.2",
     "hono": "^4.12.29",
-    "mongoose": "^9.7.4"
+    "mongoose": "^8.24.1"
   }
 }

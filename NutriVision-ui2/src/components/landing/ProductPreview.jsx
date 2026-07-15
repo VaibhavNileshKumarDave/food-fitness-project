@@ -1,131 +1,179 @@
+import { motion } from "framer-motion";
+import {
+  Package,
+  SearchCheck,
+  ClipboardList,
+  Heart,
+  AlertTriangle,
+  Ban,
+  ArrowUpRight,
+  Sparkles,
+} from "lucide-react";
 import Container from "../ui/Container";
 import SectionHeader from "../ui/SectionHeader";
 import Button from "../ui/Button";
 import useScrollReveal from "../hooks/useScrollReveal";
-import chips from "../../assets/images/chips2.jpg";
 
 const ProductPreview = () => {
-  const { ref, visible } = useScrollReveal();
-  return (
-<section
-  ref={ref}
-  className={`min-h-screen bg-porcelain pt-36 transition-all duration-1000 ${
-    visible
-      ? "opacity-100 translate-y-0"
-      : "opacity-0 translate-y-12"
-  }`}
->      <Container>
-        <h2 className="pl-100">Detailed Page Example</h2>
+  const { ref, visible } = useScrollReveal({ threshold: 0.15 });
 
-        <SectionHeader
-          subtitle="See how NutriVision presents ingredient analysis after scanning a product."
-        />
+  return (
+    <section
+      ref={ref}
+      id="preview"
+      className="relative min-h-screen w-full snap-start overflow-hidden bg-cornsilk flex items-center"
+    >
+      {/* Background decorations */}
+      <div className="pointer-events-none absolute inset-0">
+        <div className="absolute top-20 left-10 h-60 w-60 rounded-full bg-olive-leaf/5 blur-3xl" />
+        <div className="absolute bottom-20 right-10 h-60 w-60 rounded-full bg-copperwood/5 blur-3xl" />
+      </div>
+
+      <Container className="w-full py-10">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9, filter: "blur(8px)" }}
+          animate={visible ? { opacity: 1, scale: 1, filter: "blur(0px)" } : {}}
+          transition={{ duration: 0.7, ease: "easeOut" }}
+        >
+          <h2 className="text-center">Detailed Analysis Preview</h2>
+          <SectionHeader
+            subtitle="See how NutriVision presents ingredient analysis after scanning a product."
+          />
+        </motion.div>
 
         {/* Card */}
-
-        <div className="mx-auto mt-14 max-w-5xl rounded-4xl bg-cornsilk p-8 shadow-lg">
-
+        <motion.div
+          initial={{ opacity: 0, y: 60, rotateX: 10 }}
+          animate={visible ? { opacity: 1, y: 0, rotateX: 0 } : {}}
+          transition={{ duration: 0.7, delay: 0.2, ease: "easeOut" }}
+          className="mx-auto mt-10 max-w-5xl rounded-[40px] bg-white/80 backdrop-blur-sm p-8 shadow-xl border border-white/50 lg:p-10"
+        >
           <div className="grid items-center gap-10 lg:grid-cols-2">
+            {/* Left - Big Product Icon */}
+            <div className="relative flex h-72 items-center justify-center rounded-3xl bg-gradient-to-br from-olive-leaf/5 via-copperwood/5 to-amber-50 overflow-hidden lg:h-96">
+              {/* Background glow */}
+              <div className="absolute h-56 w-56 rounded-full bg-olive-leaf/10 blur-3xl" />
 
-            {/* Left */}
+              {/* Big central product icon */}
+              <motion.div
+                className="relative z-10 flex flex-col items-center gap-4"
+                animate={{ y: [0, -8, 0], rotate: [0, 2, 0, -2, 0] }}
+                transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+              >
+                {/* Main icon - big product representation */}
+                <motion.div
+                  className="flex h-36 w-36 items-center justify-center rounded-[32px] bg-white shadow-xl"
+                  animate={{ boxShadow: ["0 0 0 0 rgba(96, 108, 56, 0.3)", "0 0 0 20px rgba(96, 108, 56, 0)", "0 0 0 0 rgba(96, 108, 56, 0.3)"] }}
+                  transition={{ duration: 2.5, repeat: Infinity }}
+                >
+                  <Package size={80} className="text-olive-leaf" strokeWidth={1.2} />
+                </motion.div>
 
-           <div className="relative flex h-53 w-65 items-center justify-center rounded-3xl bg-vanilla-cream">
+                {/* Animated scanning ring */}
+                <motion.div
+                  className="absolute inset-0 rounded-[32px] border-2 border-olive-leaf/30"
+                  animate={{ scale: [1, 1.15, 1], opacity: [0.5, 0, 0.5] }}
+                  transition={{ duration: 2.5, repeat: Infinity }}
+                />
 
-  <div className="absolute h-40 w-40 rounded-full bg-pearl-beige blur-3xl opacity-40"></div>
+                {/* Floating analysis icons */}
+                <div className="flex gap-4">
+                  <motion.div
+                    className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-100 shadow-md"
+                    animate={{ y: [0, -6, 0] }}
+                    transition={{ duration: 3, repeat: Infinity, ease: "easeInOut", delay: 0.2 }}
+                  >
+                    <Heart size={24} className="text-emerald-600" />
+                  </motion.div>
+                  <motion.div
+                    className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-100 shadow-md"
+                    animate={{ y: [0, -6, 0] }}
+                    transition={{ duration: 3, repeat: Infinity, ease: "easeInOut", delay: 0.6 }}
+                  >
+                    <AlertTriangle size={24} className="text-amber-600" />
+                  </motion.div>
+                  <motion.div
+                    className="flex h-12 w-12 items-center justify-center rounded-xl bg-red-100 shadow-md"
+                    animate={{ y: [0, -6, 0] }}
+                    transition={{ duration: 3, repeat: Infinity, ease: "easeInOut", delay: 1.0 }}
+                  >
+                    <Ban size={24} className="text-red-500" />
+                  </motion.div>
+                </div>
+              </motion.div>
 
-  <img
-    src={chips}
-    alt="Chips"
-    className="relative h-56 object-contain"
-  />
+              {/* Corner decorative */}
+              <SearchCheck size={28} className="absolute top-6 right-8 text-emerald-500/30" />
+              <ClipboardList size={24} className="absolute bottom-8 left-8 text-olive-leaf/20" />
+              <Sparkles size={18} className="absolute top-10 left-10 text-yellow-400/40" />
+            </div>
 
-</div>
-
-            {/* Right */}
-
+            {/* Right - Product Info */}
             <div>
+              <div className="flex items-center gap-3 mb-4">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-olive-leaf/10">
+                  <Package size={22} className="text-olive-leaf" />
+                </div>
+                <div>
+                  <h3 className="text-2xl">Sample Product</h3>
+                  <p className="text-sm text-gray-500 mt-0.5">AI Analysis Result</p>
+                </div>
+              </div>
 
-              <h3>Lays Chips</h3>
-
-              <p className="mt-2 opacity-70">
-                AI analyzed this product successfully.
+              <p className="opacity-70">
+                AI analyzed this product successfully. Here's a breakdown of
+                what was found.
               </p>
 
               {/* Score */}
-
               <div className="mt-6">
-
-                <div className="mb-2 flex justify-between text-sm">
-
-                  <span>Health Score</span>
-
-                  <span>20 / 100</span>
-
+                <div className="mb-2 flex items-center justify-between text-sm">
+                  <span className="font-medium">Health Score</span>
+                  <span className="font-bold text-olive-leaf">20 / 100</span>
                 </div>
-
-                <div className="h-3 rounded-full bg-pearl-beige">
-
-                  <div className="h-3 w-[20%] rounded-full bg-olive-leaf"></div>
-
+                <div className="h-3 rounded-full bg-gray-100">
+                  <motion.div
+                    initial={{ width: 0 }}
+                    animate={visible ? { width: "20%" } : { width: 0 }}
+                    transition={{ duration: 1, delay: 0.8, ease: "easeOut" }}
+                    className="relative h-3 rounded-full bg-gradient-to-r from-red-400 to-red-500"
+                  >
+                    <div className="absolute -right-1.5 -top-1.5 h-6 w-6 rounded-full border-2 border-white bg-red-500 shadow-md" />
+                  </motion.div>
                 </div>
-
               </div>
 
-              {/* Good */}
-
-              <div className="mt-8">
-
-                <h5>✅ Good Ingredients</h5>
-
-                <ul className="mt-3 space-y-2 opacity-80">
-
-                  <li>less salted</li>  
-
-                </ul>
-
-              </div>
-
-              {/* Warning */}
-
-              <div className="mt-8">
-
-                <h5>⚠ Warning</h5>
-
-                <ul className="mt-3 opacity-80">
-
-                  <li>Palm Oil</li>
-                  <li>Saturated Fat</li>
-                  <li>Artificial flavors</li>
-
-
-                </ul>
-
-              </div>
-
-              {/* Harmful */}
-
-              <div className="mt-8">
-
-                <h5>❌ Harmful</h5>
-
-              
-
+              {/* Analysis sections */}
+              <div className="mt-8 grid grid-cols-3 gap-3">
+                <div className="rounded-2xl bg-emerald-50 p-4 text-center">
+                  <Heart size={20} className="mx-auto text-emerald-600" />
+                  <p className="mt-2 text-xs font-semibold text-emerald-700">Good</p>
+                  <p className="mt-0.5 text-xs text-gray-600">Low Salt</p>
+                </div>
+                <div className="rounded-2xl bg-amber-50 p-4 text-center">
+                  <AlertTriangle size={20} className="mx-auto text-amber-600" />
+                  <p className="mt-2 text-xs font-semibold text-amber-700">Warning</p>
+                  <p className="mt-0.5 text-xs text-gray-600">Palm Oil</p>
+                </div>
+                <div className="rounded-2xl bg-red-50 p-4 text-center">
+                  <Ban size={20} className="mx-auto text-red-500" />
+                  <p className="mt-2 text-xs font-semibold text-red-600">Harmful</p>
+                  <p className="mt-0.5 text-xs text-gray-600">Saturated Fat</p>
+                </div>
               </div>
 
               <div className="mt-8">
-
-                <Button>
+                <Button className="group flex items-center gap-2">
                   View Complete Report
+                  <ArrowUpRight
+                    size={16}
+                    className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  />
                 </Button>
-
               </div>
-
             </div>
-
           </div>
-
-        </div>
-
+        </motion.div>
       </Container>
     </section>
   );

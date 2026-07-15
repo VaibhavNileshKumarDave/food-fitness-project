@@ -1,5 +1,15 @@
+const variantStyles = {
+  primary:
+    "bg-copperwood text-cornsilk hover:bg-olive-leaf",
+  secondary:
+    "bg-transparent text-black-forest border-2 border-olive-leaf/30 hover:border-olive-leaf hover:bg-olive-leaf/5",
+  ghost:
+    "bg-transparent text-copperwood hover:bg-copperwood/10",
+};
+
 const Button = ({
   children,
+  variant = "primary",
   className = "",
   ...props
 }) => {
@@ -7,17 +17,15 @@ const Button = ({
     <button
       className={`
         hover:scale-105
-hover:shadow-lg
-active:scale-95
+        hover:shadow-lg
+        active:scale-95
         rounded-full
-        bg-copperwood
         px-6
         py-3
         font-semibold
-        text-cornsilk
         transition-all
         duration-300
-        hover:bg-olive-leaf
+        ${variantStyles[variant] || variantStyles.primary}
         ${className}
       `}
       {...props}

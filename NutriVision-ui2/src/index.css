@@ -124,3 +124,38 @@
     color: var(--color-olive-leaf);
   }
 }
+
+/* ── Snap Scroll (window-level, so footer scrolls naturally) ── */
+html {
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+  scroll-padding-top: 64px; /* offset for fixed navbar (h-16 = 64px) */
+}
+
+section[id] {
+  scroll-snap-align: start;
+}
+
+/* Hide scrollbar */
+html::-webkit-scrollbar {
+  width: 6px;
+}
+
+html::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html::-webkit-scrollbar-thumb {
+  background: var(--color-olive-leaf);
+  border-radius: 3px;
+}
+
+html::-webkit-scrollbar-thumb:hover {
+  background: var(--color-copperwood);
+}
+
+/* Firefox scrollbar */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-olive-leaf) transparent;
+}
