@@ -6,6 +6,7 @@ from werkzeug.utils import secure_filename
 from modules.ocr_engine import extract_text
 from modules.text_cleaner import clean_ingredients
 from modules.scoring_logic import calculate_score
+from modules.product_recommender import recommend_products
 
 import uuid
 
@@ -63,6 +64,25 @@ def analyze_label():
         
         # 5. Calculate the final score and color
         final_result = calculate_score(structured_ingredients)
+
+        # Temporary user profile for testing
+        user_profile = {
+            "goal": "Weight Loss",
+            "diet": "Vegetarian",
+            "medical_conditions": [],
+            "allergies": []
+        }
+
+        product = {
+            "product_name": "",   # OCR currently doesn't know the product name
+            "score": final_result["score"],
+            "matched_ingredients": final_result["matched_ingredients"]
+        }
+
+        recommendation_result = recommend_products(
+            product,
+            user_profile
+        )
         
         # 6. Delete the temporary image to save server space
         os.remove(filepath)
@@ -70,15 +90,62 @@ def analyze_label():
         # 7. Return the perfect JSON to the frontend
         return jsonify({
             "status": "success",
-            "data": final_result,
-            "extract text": raw_text,
-            "structured ingredients": structured_ingredients
+
+            "analysis": final_result,
+
+            "recommendations": recommendation_result,
+
+            "extract_text": raw_text,
+
+            "structured_ingredients": structured_ingredients
+
         }), 200
         
     except Exception as e:
         # Fallback error handling
         if os.path.exists(filepath):
             os.remove(filepath)
+        return jsonify({"status": "error", "message": str(e)}), 500
+    
+@app.route('/api/recommend-products', methods=['POST'])
+def api_recommend_products():
+    """
+    Dedicated endpoint to generate personalized healthy product recommendations.
+    Bypasses the OCR and scoring pipeline for products already identified.
+    """
+    try:
+        # 1. Parse incoming JSON request
+        data = request.get_json()
+        
+        if not data:
+            return jsonify({
+                "status": "error", 
+                "message": "Invalid or missing JSON payload."
+            }), 400
+            
+        # 2. Extract required fields
+        product = data.get("product")
+        user_profile = data.get("user_profile")
+        
+        # 3. Validate presence of required data
+        if product is None or user_profile is None:
+            return jsonify({
+                "status": "error", 
+                "message": "Both 'product' and 'user_profile' objects are required."
+            }), 400
+            
+        # 4. Generate recommendations using the engine
+        recommendation_result = recommend_products(product, user_profile)
+        
+        # 5. Return the JSON payload (unpacking the result into the root level)
+        return jsonify({
+            "status": "success",
+            "category": recommendation_result.get("category"),
+            "recommendation_reason": recommendation_result.get("recommendation_reason", []),
+            "alternatives": recommendation_result.get("alternatives", [])
+        }), 200
+        
+    except Exception as e:
         return jsonify({"status": "error", "message": str(e)}), 500
 
 @app.route("/health")
