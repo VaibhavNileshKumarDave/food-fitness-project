@@ -5,6 +5,7 @@ import Container from "../ui/Container";
 import Button from "../ui/Button";
 import HeroCard from "./HeroCard";
 import slides from "./slides";
+import { useNavigate } from "react-router-dom";
 import useScrollReveal from "../hooks/useScrollReveal";
 
 const containerVariants = {
@@ -36,6 +37,7 @@ const Hero = () => {
     return () => clearInterval(interval);
   }, []);
 
+  const navigate = useNavigate();
   return (
     <section
       ref={ref}
@@ -122,6 +124,7 @@ const Hero = () => {
               </div>
             </motion.div>
           </div>
+          
 
           {/* Right Section - Hero Card */}
           <motion.div
