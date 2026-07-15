@@ -3,6 +3,30 @@ import os
 from functools import lru_cache
 
 
+# -----------------------------
+# Global Fallback Constants
+# -----------------------------
+FALLBACK_RECOMMENDATIONS = [
+    {
+        "name": "Fresh Fruits",
+        "reason": "Healthy whole-food snack.",
+        "contains": [],
+        "tags": ["general", "vegetarian", "vegan"]
+    },
+    {
+        "name": "Roasted Chana",
+        "reason": "High protein snack.",
+        "contains": ["chickpea"],
+        "tags": ["high_protein", "vegetarian", "vegan"]
+    },
+    {
+        "name": "Mixed Nuts",
+        "reason": "Rich in healthy fats.",
+        "contains": ["almond", "cashew", "peanut"],
+        "tags": ["weight_gain", "vegetarian"]
+    }
+]
+
 @lru_cache(maxsize=1)
 def load_recommendations(json_path="data/recommendations.json"):
     """
@@ -168,24 +192,65 @@ def _deduplicate_recommendations(recommendations):
 
     return unique
 
+def _filter_allergies(recommendations, user_profile):
+    """
+    Filter out recommendations that contain user allergens.
+    """
+    user_allergies = set(allergen.lower() for allergen in user_profile.get("allergies", []))
+    
+    if not user_allergies:
+        return recommendations
+
+    safe_recommendations = []
+    
+    for item in recommendations:
+        # Extract the ingredients the product contains
+        contains = set(ingredient.lower() for ingredient in item.get("contains", []))
+        
+        # If there is no overlap between allergens and ingredients, keep the product
+        if not user_allergies.intersection(contains):
+            safe_recommendations.append(item)
+
+    return safe_recommendations
+
+def _build_recommendation_reason(category, score, user_profile, allergens_removed):
+    """
+    Construct a human-readable explanation of how the recommendations were generated.
+    """
+    reasons = []
+
+    # 1. Category
+    display_category = category.capitalize() if category != "unknown" else "Unknown (Fallback applied)"
+    reasons.append(f"Detected category: {display_category}.")
+
+    # 2. Score
+    if score >= 80:
+        reasons.append(f"Product health score is high ({score}/100).")
+    elif score >= 50:
+        reasons.append(f"Product health score is moderate ({score}/100).")
+    else:
+        reasons.append(f"Product health score is low ({score}/100).")
+
+    # 3. User Goals
+    goal = user_profile.get("goal", "").replace("_", " ").title()
+    if goal:
+        reasons.append(f"Recommendations prioritized for {goal}.")
+
+    # 4. Medical Conditions
+    for condition in user_profile.get("medical_conditions", []):
+        formatted_condition = condition.replace("_", " ").title()
+        reasons.append(f"Applied {formatted_condition}-friendly filtering.")
+
+    # 5. Allergies
+    if allergens_removed:
+        reasons.append("Removed products containing allergens.")
+
+    return reasons
+
 def recommend_products(product, user_profile):
     """
     Generate personalized healthy product recommendations.
-
-    Args:
-        product (dict):
-            {
-                "product_name": "...",
-                "score": ...,
-                "matched_ingredients": [...]
-            }
-
-        user_profile (dict)
-
-    Returns:
-        dict
     """
-
     recommendation_db = load_recommendations()
 
     category = detect_product_category(
@@ -194,40 +259,63 @@ def recommend_products(product, user_profile):
         recommendation_db=recommendation_db
     )
 
+    # -----------------------------
+    # Step 5: Cross-Category Routing
+    # -----------------------------
     if category is None:
-        return {
-            "category": "unknown",
-            "alternatives": []
-        }
+        category_label = "unknown"
+        raw_recommendations = FALLBACK_RECOMMENDATIONS
+    else:
+        category_label = category
+        category_data = recommendation_db.get(category, {})
+        
+        # Look for routing targets, default to itself if not found
+        target_categories = category_data.get("recommend_to", [category])
 
-    recommendations = _select_recommendations(
-        category,
-        user_profile,
-        recommendation_db
-    )
+        raw_recommendations = []
+        for target_cat in target_categories:
+            raw_recommendations.extend(
+                _select_recommendations(
+                    target_cat,
+                    user_profile,
+                    recommendation_db
+                )
+            )
 
-    recommendations = _deduplicate_recommendations(
-        recommendations
-    )
+    # Filter Allergies
+    safe_recommendations = _filter_allergies(raw_recommendations, user_profile)
+    allergens_removed = len(safe_recommendations) < len(raw_recommendations)
 
+    # Deduplicate
+    unique_recommendations = _deduplicate_recommendations(safe_recommendations)
+
+    # Scale by Score
     score = product.get("score", 100)
 
-    # Healthy products don't need many alternatives
     if score >= 80:
-        recommendations = recommendations[:2]
-
+        final_recommendations = unique_recommendations[:2]
     elif score >= 60:
-        recommendations = recommendations[:3]
-
+        final_recommendations = unique_recommendations[:3]
     elif score >= 40:
-        recommendations = recommendations[:5]
-
+        final_recommendations = unique_recommendations[:5]
     else:
-        recommendations = recommendations[:7]
+        final_recommendations = unique_recommendations[:7]
+
+    # Build the explanation
+    explanation = _build_recommendation_reason(
+        category=category_label,
+        score=score,
+        user_profile=user_profile,
+        allergens_removed=allergens_removed
+    )
+
+    # Future ML recommendation hook
+    # recommendations = ml_model.predict(...)
 
     return {
-        "category": category,
-        "alternatives": recommendations
+        "category": category_label,
+        "recommendation_reason": explanation,
+        "alternatives": final_recommendations
     }
 
 # load_recommendations()
