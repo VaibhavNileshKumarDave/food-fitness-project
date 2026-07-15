@@ -341,6 +341,11 @@ export interface IProduct extends Document {
   nutriscoreGrade: string | null;
   servingSize: string | null;
 
+  // OFC enrichments
+  allergens: string[] | null;
+  novaGroup: number | null;
+  nutriscoreScore: number | null;
+
   // Alternatives
   alternatives: IAlternative[];
 
@@ -416,10 +421,6 @@ const ProductSchema = new Schema<IProduct>({
     default: [],
     validate: [
       {
-        validator: (v: IStructuredIngredient[]) => v.length > 0,
-        message: "At least 1 ingredient required",
-      },
-      {
         validator: (v: IStructuredIngredient[]) => {
           const positions = v.map((i) => i.position);
           const unique = new Set(positions);
@@ -487,6 +488,27 @@ const ProductSchema = new Schema<IProduct>({
     required: true,
     default: Date.now,
     index: true,                          // "recently scanned" queries
+  },
+  // ── Allergens (OFC enriched) ──
+  allergens: {
+    type: [String],
+    default: null,
+  },
+
+  // ── NOVA Group (processing level, OFC) ──
+  novaGroup: {
+    type: Number,
+    default: null,
+    min: 1,
+    max: 4,
+  },
+
+  // ── Nutriscore Score (OFC numeric) ──
+  nutriscoreScore: {
+    type: Number,
+    default: null,
+    min: 0,
+    max: 100,
   },
 
 }, {
@@ -668,6 +690,8 @@ ProductSchema.statics.findRecentScans = async function (
 
 /**
  * Stats — dashboard mate
+
+/**
  */
 ProductSchema.statics.getStats = async function () {
   const total = await this.countDocuments();
