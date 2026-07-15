@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+@theme {
+  /* ── Custom Colors (not in Tailwind defaults) ── */
+  --color-black-forest:  #283618;
+  --color-olive-leaf:    #606C38;
+  --color-copperwood:    #BC6C25;
+  --color-sunlit-clay:   #DDA15E;
+  --color-pearl-beige:   #F6E4C0;
+  --color-vanilla-cream: #E4E2C7;
+  --color-porcelain:     #F4F4F0;
+  --color-cornsilk:      #FEFAE0;
+  --color-yellow:        #FACA36;
+
+  /* ── Custom Font Families ── */
+  --font-headline:       "Cormorant Garamond", serif;
+  --font-main-headline:  "Cormorant SC", serif;
+  --font-body:           "Montserrat", sans-serif;
+
+}
+
+/* ── Base Typography ── */
+@layer base {
+  body {
+    font-family: var(--font-body);
+    background-color: var(--color-cornsilk);
+    color: var(--color-black-forest);
+  }
+
+  h1 {
+    font-family: var(--font-main-headline);
+    font-size: clamp(2.25rem, 5vw + 1rem, 4.5rem);   /* 36px → 72px */
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  h2 {
+    font-family: var(--font-main-headline);
+    font-size: clamp(1.875rem, 4vw + 0.75rem, 3.75rem); /* 30px → 60px */
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+  }
+
+  h3 {
+    font-family: var(--font-headline);
+    font-size: clamp(1.5rem, 3vw + 0.5rem, 3rem);     /* 24px → 48px */
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  h4 {
+    font-family: var(--font-headline);
+    font-size: clamp(1.25rem, 2vw + 0.5rem, 2.25rem);  /* 20px → 36px */
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  h5 {
+    font-family: var(--font-headline);
+    font-size: clamp(1.125rem, 1.5vw + 0.25rem, 1.875rem); /* 18px → 30px */
+    font-weight: 500;
+    line-height: 1.35;
+  }
+
+  h6 {
+    font-family: var(--font-body);
+    font-size: clamp(1rem, 1vw + 0.25rem, 1.5rem);     /* 16px → 24px */
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  p {
+    font-family: var(--font-body);
+    font-size: clamp(0.875rem, 1vw + 0.25rem, 1.125rem); /* 14px → 18px */
+    line-height: 1.7;
+  }
+
+  label {
+    font-family: var(--font-body);
+    font-size: clamp(0.75rem, 0.5vw + 0.5rem, 0.875rem); /* 12px → 14px */
+    font-weight: 500;
+    color: var(--color-black-forest);
+    letter-spacing: 0.03em;
+  }
+
+  input,
+  textarea,
+  select {
+    font-family: var(--font-body);
+    font-size: clamp(0.875rem, 1vw + 0.125rem, 1rem);  /* 14px → 16px */
+    background-color: var(--color-porcelain);
+    color: var(--color-black-forest);
+    border: 1.5px solid var(--color-vanilla-cream);
+    border-radius: 8px;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input:focus,
+  textarea:focus,
+  select:focus {
+    border-color: var(--color-olive-leaf);
+  }
+
+  button {
+    font-family: var(--font-body);
+    font-size: clamp(0.875rem, 1vw + 0.125rem, 1rem);  /* 14px → 16px */
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: background-color 0.2s, opacity 0.2s;
+  }
+
+  a {
+    color: var(--color-copperwood);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  a:hover {
+    color: var(--color-olive-leaf);
+  }
+}
