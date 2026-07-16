@@ -77,10 +77,18 @@ query ─▶ bridge checks MongoDB cache (name regex)
 ```
 
 ### Flow 3 — Manual (text or photo)  `POST /api/product/manual`
+Used when a product is **not** in our DB **and** not in Open Food Facts
+(e.g. a barcode scan that OFC doesn't know). The user fills a full form:
+`barcode, name, brand, category, servingSize, allergens, novaGroup,
+nutriscoreGrade, nutriscoreScore, nutriments, imageUrl` + ingredients
+either **typed** or from a **photo** (OCR).
 ```
-imageBase64 ─▶ (if image) ML /ocr step extracts text via OCR
-text        ─▶ ML engine analyzes raw text ─▶ save (no OFC data) ─▶ return
+imageBase64 ─▶ (if image) ML /api/analyze-label → OCR + analysis
+text        ─▶ ML /api/analyze-text → analysis
+              └─▶ save FULL form (no OFC data) ─▶ return
 ```
+> If `/scan` or `/search` returns `404` with `canAddManually: true`,
+> the frontend should open this manual form (pre-filled with the barcode).
 
 ### Read endpoints
 - `GET /api/product/recent` — last 20 scanned
@@ -93,6 +101,20 @@ text        ─▶ ML engine analyzes raw text ─▶ save (no OFC data) ─▶ 
 ---
 
 ## How to run (ચલાવવા માટે)
+
+### One command (recommended)
+From the **project root**:
+```bash
+bun run dev
+```
+This starts all three concurrently (logs prefixed `[ML]`, `[BRIDGE]`, `[UI]`):
+`backend-ml` (:5001) → `backend-bridge` (:3000) → `NutriVision-ui2` (:5173).
+Press `Ctrl+C` to stop all of them.
+
+> Requires deps installed in each folder first (see below), and Python deps
+> for the ML service: `pip install -r backend-ml/requirements.txt`.
+
+### Or run them separately
 
 ### 1. backend-ml (Python) — run FIRST
 ```bash
@@ -118,6 +140,24 @@ npm install
 npm run dev
 # ▶ runs on http://localhost:5173
 ```
+Needs `VITE_API_URL` (optional, defaults to `http://localhost:3000`):
+```
+# NutriVision-ui2/.env
+VITE_API_URL=http://localhost:3000
+```
+
+**Frontend pages (wired to the bridge):**
+| Route | Page | What it does |
+|-------|------|--------------|
+| `/scan` | ScanPage | Barcode **or** name search → calls `/api/product/scan` or `/search`. On hit → product detail. On `404 + canAddManually` → redirects to `/add?barcode=…`. |
+| `/add` | AddProductPage | Full manual form (name, brand, category, serving, allergens, NOVA, Nutri-Score, image) + ingredients typed **or** photo (OCR). Calls `/api/product/manual`. |
+| `/products` | ProductsPage | Lists Top-rated + Recently-scanned (`/top`, `/recent`). |
+| `/products/:id` | ProductDetailsPage | Full report: score/verdict, analyzed ingredients, nutrition, OFC info, parsed ingredients, alternatives. |
+| `/` | LandingPage | Marketing site. |
+| `/about` | AboutPage | About. |
+
+> Camera barcode scanning is stubbed (type/paste barcode for now) — a
+> `@zxing/browser` / `html5-qrcode` step can be dropped into ScanPage later.
 
 ---
 
@@ -148,29 +188,29 @@ backend-bridge/
 
 ---
 
-## ⚠️ Known issues to fix (backend-bridge)
+## ⚠️ Known limitations (backend-bridge)
 
-These were found during review — the bridge is **not yet wired correctly to the ML service**:
+These were reviewed and the wiring is now correct:
 
-1. **`.env` vs code mismatch** — `.env` has `MONGO_URL` but `config/db.ts` reads
-   `process.env.MONGO_URI`. DB connection will always fail until names match.
-2. **ML URL / port / endpoint wrong** — `routes/product.ts` calls
-   `http://localhost:8000/analyze` and `http://localhost:8000/ocr`, but
-   `backend-ml` actually runs on **port 5001** at **`/api/analyze-label`** and
-   accepts a **multipart image upload**, not JSON `{ ingredients_text }`. There is
-   no `/ocr` endpoint (OCR is internal to `/api/analyze-label`).
-3. **ML response field-name mismatch** — route reads `mlData.structured_ingredients`,
-   `mlData.data.matchedIngredients`, `mlData.data.unknownIngredients`, but the ML
-   returns `"structured ingredients"`, `matched_ingredients`, `unknown_ingredients`.
-   (Note: `models/products.ts` already has a *correct* parser `mlResponseToProduct`
-   with the right names — but the route doesn't use it.)
-4. **`/manual` always fails validation** — schema requires
-   `structuredIngredients.length > 0`, and the route passes `mlData.structured_ingredients || []`
-   which is `[]` because of bug #3 → `ValidationError` on every manual request.
-5. **No `scores` object from ML** — ML returns only a single `data.score` number,
-   not `realness/goodness/harmness/overall`. The detailed score fields stay 0.
-6. **No error handling around external fetches** — if OFC or ML is down, the route
-   throws and returns a 500 instead of a clean 502.
-7. `barcode` is marked "unique" in a comment but `unique` is never set on the schema.
+1. **DB env var** — `config/db.ts` accepts **either** `MONGO_URI` or `MONGO_URL`
+   (your `.env` uses `MONGO_URL`). One less thing to break.
+2. **ML service** — bridge now points to `http://localhost:5001`
+   (set `ML_URL` env to override):
+   - text → `POST /api/analyze-text` (JSON `{ ingredients_text }`)
+   - image → `POST /api/analyze-label` (multipart, OCR + analysis)
+   The `backend-ml` `/api/analyze-text` endpoint was added so text from
+   Open Food Facts can be scored without an image.
+3. **ML field names** — route reads the exact keys the ML returns
+   (`"structured ingredients"`, `matched_ingredients`, `unknown_ingredients`,
+   `data.score`, `extract text`) via small `buildAnalysis` / `buildScores` /
+   `structuredFromML` helpers.
+4. **`/manual` validation** — `structuredIngredients` no longer requires ≥1 item,
+   so manual/photo scans save correctly even when the parser finds nothing.
+5. **Error handling** — external OFC/ML failures now return `404` / `502`
+   with a clear message instead of crashing.
+6. **`scores` detail** — ML returns a single `score`; `realness/goodness/harmness`
+   stay `0` until the ML engine is extended to return them (the schema already
+   supports them).
 
-> See the chat summary for the full explanation and suggested fixes.
+> `barcode` is documented as unique but `unique` is not enforced on the schema —
+> safe to add later if you want to prevent duplicate scans of the same barcode.

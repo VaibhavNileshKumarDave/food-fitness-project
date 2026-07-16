@@ -5,6 +5,7 @@ import Container from "../ui/Container";
 import Button from "../ui/Button";
 import HeroCard from "./HeroCard";
 import slides from "./slides";
+import { useNavigate } from "react-router-dom";
 import useScrollReveal from "../hooks/useScrollReveal";
 
 const containerVariants = {
@@ -36,11 +37,12 @@ const Hero = () => {
     return () => clearInterval(interval);
   }, []);
 
+  const navigate = useNavigate();
   return (
     <section
       ref={ref}
       id="hero"
-      className="relative min-h-screen w-full snap-start overflow-hidden bg-cornsilk flex items-center pt-14 md:pt-0"
+      className="relative min-h-screen w-full overflow-hidden bg-cornsilk flex items-center pt-14 md:pt-0"
     >
       {/* Decorative background elements */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -122,6 +124,7 @@ const Hero = () => {
               </div>
             </motion.div>
           </div>
+          
 
           {/* Right Section - Hero Card */}
           <motion.div

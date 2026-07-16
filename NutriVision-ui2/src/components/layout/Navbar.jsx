@@ -72,6 +72,9 @@ const Navbar = () => {
             <NavLink to="/" className={linkClass}>
               Home
             </NavLink>
+            <NavLink to="/scan" className={linkClass}>
+              Scan
+            </NavLink>
             <NavLink to="/products" className={linkClass}>
               Products
             </NavLink>
@@ -82,9 +85,9 @@ const Navbar = () => {
 
           {/* Right Side */}
           <div className="hidden items-center gap-3 md:flex">
-            <Button className="text-xs px-5 py-2">
-              Login
-            </Button>
+            <Link to="/scan">
+              <Button className="text-xs px-5 py-2">Scan a Product</Button>
+            </Link>
           </div>
 
           {/* Mobile Menu Toggle */}
@@ -112,6 +115,9 @@ const Navbar = () => {
                 <NavLink to="/" className={mobileLinkClass}>
                   Home
                 </NavLink>
+                <NavLink to="/scan" className={mobileLinkClass}>
+                  Scan
+                </NavLink>
                 <NavLink to="/products" className={mobileLinkClass}>
                   Products
                 </NavLink>
@@ -119,9 +125,11 @@ const Navbar = () => {
                   About
                 </NavLink>
                 <div className="pt-2">
-                  <Button className="w-full text-sm">
-                    Login
-                  </Button>
+                  <Link to="/scan" className="block">
+                    <Button className="w-full text-sm">
+                      Scan a Product
+                    </Button>
+                  </Link>
                 </div>
               </div>
             </motion.div>

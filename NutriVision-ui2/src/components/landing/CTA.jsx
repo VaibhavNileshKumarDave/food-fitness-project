@@ -10,7 +10,7 @@ const CTA = () => {
     <section
       ref={ref}
       id="cta"
-      className="relative min-h-screen w-full snap-start overflow-hidden bg-cornsilk flex items-center"
+      className="relative min-h-screen w-full overflow-hidden bg-cornsilk flex items-center"
     >
       {/* Decorative elements */}
       <div className="pointer-events-none absolute inset-0">

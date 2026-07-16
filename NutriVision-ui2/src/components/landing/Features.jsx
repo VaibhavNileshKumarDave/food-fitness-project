@@ -12,7 +12,7 @@ const Features = () => {
     <section
       ref={ref}
       id="features"
-      className="relative min-h-screen w-full snap-start overflow-hidden bg-porcelain flex items-center"
+      className="relative min-h-screen w-full overflow-hidden bg-porcelain flex items-center"
     >
       {/* Background decorations */}
       <div className="pointer-events-none absolute inset-0">

@@ -61,7 +61,7 @@ const Footer = () => {
   };
 
   return (
-    <footer className="relative overflow-hidden bg-black-forest text-cornsilk snap-start">
+    <footer className="relative overflow-hidden bg-black-forest text-cornsilk">
       {/* Decorative background elements – now with subtle rotation */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="absolute -top-40 -right-40 h-80 w-80 rounded-full bg-olive-leaf/10 blur-3xl animate-[spin_20s_linear_infinite]" />

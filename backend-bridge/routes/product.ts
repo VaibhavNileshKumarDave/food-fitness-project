@@ -34,7 +34,7 @@ app.post("/scan", async (c) => {
   try {
     ofcData = await fetchByBarcode(barcode);
   } catch (e: any) {
-    return c.json({ error: e.message || "Product not found" }, 404);
+    return c.json({ error: e.message || "Product not found", canAddManually: true }, 404);
   }
 
   // Step 3: Send to ML
@@ -72,7 +72,7 @@ app.post("/search", async (c) => {
   try {
     ofcData = await fetchByName(query);
   } catch (e: any) {
-    return c.json({ error: e.message || "Product not found" }, 404);
+    return c.json({ error: e.message || "Product not found", canAddManually: true }, 404);
   }
 
   let mlData: any;
@@ -92,7 +92,23 @@ app.post("/search", async (c) => {
 // ═══════════════════════════════════════════════════
 
 app.post("/manual", async (c) => {
-  const { productName, ingredientsText, imageBase64, source } = await c.req.json();
+  const body = await c.req.json();
+  const {
+    barcode,
+    productName,
+    brand,
+    category,
+    imageUrl,
+    servingSize,
+    allergens,
+    novaGroup,
+    nutriscoreGrade,
+    nutriscoreScore,
+    nutriments,
+    ingredientsText,
+    imageBase64,
+    source,
+  } = body;
 
   if (!ingredientsText && !imageBase64) {
     return c.json({ error: "Text or image required" }, 400);
@@ -116,21 +132,21 @@ app.post("/manual", async (c) => {
 
   if (!rawText) return c.json({ error: "Could not extract text" }, 400);
 
-  // Save — no OFC data for manual products
+  // Save the FULL manually-entered form (no OFC data)
   const scores = buildScores(mlData);
   const product = await Product.create({
-    barcode: null,
+    barcode: barcode || null,
     name: productName || "Unknown Product",
-    brand: null,
-    category: null,
-    imageUrl: null,
-    source: source || "manual_text",
-    servingSize: null,
-    allergens: null,
-    novaGroup: null,
-    nutriscoreGrade: null,
-    nutriscoreScore: null,
-    nutriments: null,
+    brand: brand || null,
+    category: category || null,
+    imageUrl: imageUrl || null,
+    source: source || (imageBase64 && !ingredientsText ? "manual_ocr" : "manual_text"),
+    servingSize: servingSize || null,
+    allergens: allergens || null,
+    novaGroup: novaGroup ?? null,
+    nutriscoreGrade: nutriscoreGrade || null,
+    nutriscoreScore: nutriscoreScore ?? null,
+    nutriments: nutriments || null,
     extractedText: rawText,
     structuredIngredients: structuredFromML(mlData),
     analysis: buildAnalysis(mlData),
@@ -216,6 +232,23 @@ function structuredFromML(ml: any) {
   return ml?.["structured ingredients"] ?? [];
 }
 
+/** Teach the ML a new ingredient (so unrecognized items get classified). */
+export async function teachMLIngredient(ingredient: {
+  name: string;
+  category: string;
+  penalty?: number;
+  bonus?: number;
+  reason?: string;
+}) {
+  const res = await fetch(`${ML_URL}/api/add-ingredient`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(ingredient),
+  });
+  return res.json();
+}
+
+
 /** Create product from OFC + ML data */
 async function createProduct(ofcData: any, mlData: any) {
   const scores = buildScores(mlData);
@@ -261,11 +294,8 @@ async function createProduct(ofcData: any, mlData: any) {
 // GET ROUTES
 // ═══════════════════════════════════════════════════
 
-app.get("/:id", async (c) => {
-  const p = await Product.findById(c.req.param("id"));
-  if (!p) return c.json({ error: "Not found" }, 404);
-  return c.json({ data: p });
-});
+// NOTE: literal routes MUST be declared before the `/:id` catch-all,
+// otherwise "/recent" and "/top" get captured by `/:id` and fail ObjectId cast.
 
 app.get("/recent", async (c) => {
   return c.json({ data: await Product.find().sort({ createdAt: -1 }).limit(20).lean() });
@@ -273,6 +303,85 @@ app.get("/recent", async (c) => {
 
 app.get("/top", async (c) => {
   return c.json({ data: await Product.find().sort({ "scores.overall": -1 }).limit(10).lean() });
+});
+
+app.get("/:id", async (c) => {
+  const id = c.req.param("id");
+  // Guard: only accept valid 24-char hex ObjectIds
+  if (!/^[a-fA-F0-9]{24}$/.test(id)) {
+    return c.json({ error: "Not found" }, 404);
+  }
+  const p = await Product.findById(id);
+  if (!p) return c.json({ error: "Not found" }, 404);
+  return c.json({ data: p });
+});
+
+// ── EDIT a product (full update of editable fields) ──────────────
+const EDITABLE_FIELDS = [
+  "name", "brand", "category", "imageUrl", "servingSize",
+  "allergens", "novaGroup", "nutriscoreGrade", "nutriscoreScore",
+  "nutriments", "extractedText",
+] as const;
+
+app.patch("/:id", async (c) => {
+  const id = c.req.param("id");
+  if (!/^[a-fA-F0-9]{24}$/.test(id)) {
+    return c.json({ error: "Not found" }, 404);
+  }
+
+  const body = await c.req.json().catch(() => ({}));
+  const update: Record<string, unknown> = {};
+
+  for (const key of EDITABLE_FIELDS) {
+    if (body[key] !== undefined) update[key] = body[key];
+  }
+  // barcode can also be updated (e.g. link a manually-added product)
+  if (body.barcode !== undefined) update.barcode = body.barcode || null;
+
+  if (Object.keys(update).length === 0) {
+    return c.json({ error: "No valid fields to update" }, 400);
+  }
+
+  const updated = await Product.findByIdAndUpdate(id, update, {
+    new: true,
+    runValidators: true,
+  });
+  if (!updated) return c.json({ error: "Not found" }, 404);
+
+  return c.json({ data: updated, message: "Updated" });
+});
+
+// ── RE-ANALYZE a product ─────────────────────────────────────────
+// Re-runs the ML model on the product's stored ingredient text. Useful
+// after teaching a new ingredient: the previously "unrecognized" item
+// is now classified, so analysis + score get refreshed.
+app.post("/:id/reanalyze", async (c) => {
+  const id = c.req.param("id");
+  if (!/^[a-fA-F0-9]{24}$/.test(id)) {
+    return c.json({ error: "Not found" }, 404);
+  }
+
+  const product = await Product.findById(id);
+  if (!product) return c.json({ error: "Not found" }, 404);
+
+  const text = product.extractedText;
+  if (!text) return c.json({ error: "No ingredient text to analyze" }, 400);
+
+  let mlData: any;
+  try {
+    mlData = await callML(text);
+  } catch (e: any) {
+    return c.json({ error: e.message || "ML analysis failed" }, 502);
+  }
+
+  const scores = buildScores(mlData);
+  product.analysis = buildAnalysis(mlData) as any;
+  product.structuredIngredients = structuredFromML(mlData);
+  product.scores = scores as any;
+  product.verdict = getVerdictFromScore(scores.overall);
+  await product.save();
+
+  return c.json({ data: product, message: "Re-analyzed" });
 });
 
 export default app;

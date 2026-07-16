@@ -1,0 +1,8 @@
+{
+  "name": "food-fitness-project",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun run dev.ts"
+  }
+}

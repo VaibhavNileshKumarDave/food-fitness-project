@@ -1,32 +1,27 @@
 // ═══════════════════════════════════════════════════════════════
 // FILE: src/models/product.ts
-// NutriVision — Complete Mongoose Schemas (Bun + Hono + MongoDB)
+// Odoo-style structured ingredient representation
 // ═══════════════════════════════════════════════════════════════
 
 import mongoose, { Schema, Document, Model, Types } from "mongoose";
 
 
-// ───────────────────────────────────────────────────────────────
-// 1. ENUMS — Fixed values, no typos!
-// ───────────────────────────────────────────────────────────────
-
-/** Kya source thi product aayo */
+// ===== ENUMS — consistent, no wildcards =====
 export enum Source {
-  BARCODE = "barcode",           // Open Food Facts via barcode
-  SEARCH = "search",             // Open Food Facts via name search
-  MANUAL_OCR = "manual_ocr",     // User photo → EasyOCR → parse
-  MANUAL_TEXT = "manual_text",   // User ne text type karyu
+  BARCODE = "barcode",
+  SEARCH = "search",
+  MANUAL_OCR = "manual_ocr",
+  MANUAL_TEXT = "manual_text",
 }
 
-/** Ingredient ni category — ML model return kare */
 export enum IngredientCategory {
   GOOD = "good",
   NEUTRAL = "neutral",
   WARNING = "warning",
   HARMFUL = "harmful",
+  RISK_FACTOR = "risk factor",
 }
 
-/** Verdict label — score base par */
 export enum VerdictLabel {
   EXCELLENT = "Excellent",
   GOOD = "Good",
@@ -35,7 +30,6 @@ export enum VerdictLabel {
   AVOID = "Avoid",
 }
 
-/** Verdict color — frontend mate */
 export enum VerdictColor {
   EXCELLENT = "#606c38",
   GOOD = "#7a8a4a",
@@ -44,7 +38,6 @@ export enum VerdictColor {
   AVOID = "#dc3232",
 }
 
-/** Verdict emoji */
 export enum VerdictEmoji {
   EXCELLENT = "🟢",
   GOOD = "🟢",
@@ -53,7 +46,6 @@ export enum VerdictEmoji {
   AVOID = "🔴",
 }
 
-/** Quantity unit types */
 export enum QuantityUnit {
   PERCENTAGE = "%",
   GRAM = "g",
@@ -61,42 +53,34 @@ export enum QuantityUnit {
 }
 
 
-// ───────────────────────────────────────────────────────────────
-// 2. TYPESCRIPT INTERFACES — Hono response type-safety
-// ───────────────────────────────────────────────────────────────
-
-/** Ek structured ingredient — parser output */
+// ===== INTERFACES — strong typing =====
 export interface IStructuredIngredient {
-  name: string;           // clean ingredient name
-  position: number;       // 0-indexed order
-  value: number | null;   // extracted number (37, 25, etc.)
-  unit: QuantityUnit | null; // "%", "g", "mg", null
+  name: string;
+  position: number;
+  value: number | null;
+  unit: QuantityUnit | null;
 }
 
-/** Ek matched ingredient — ML model output */
 export interface IMatchedIngredient {
   category: IngredientCategory;
-  ingredient: string;     // "masala seasoning (OCR Match: 'masala')"
-  reason: string;         // "Seasoning blend [Index 1: 1.7x Penalty Applied]"
+  ingredient: string;
+  reason: string;
 }
 
-/** ML analysis data — `data` field */
 export interface IAnalysisData {
-  color: string;                      // "Yellow", "Green", "Red"
+  color: string;
   matchedIngredients: IMatchedIngredient[];
-  score: number;                      // 0-100
-  unknownIngredients: string[];       // ["tnkgreidieinis", "iunch flavur"]
+  score: number;
+  unknownIngredients: string[];
 }
 
-/** Score breakdown — separate scores */
 export interface IScoreBreakdown {
-  realness: number;       // 0-100
-  goodness: number;       // 0-100
-  harmness: number;       // 0-100
-  overall: number;        // 0-100
+  realness: number;
+  goodness: number;
+  harmness: number;
+  overall: number;
 }
 
-/** Verdict object */
 export interface IVerdict {
   label: VerdictLabel;
   color: VerdictColor;
@@ -104,7 +88,6 @@ export interface IVerdict {
   message: string;
 }
 
-/** Open Food Facts nutriment data (optional) */
 export interface INutriment {
   energy_kcal_100g?: number;
   proteins_100g?: number;
@@ -117,7 +100,6 @@ export interface INutriment {
   [key: string]: number | undefined;
 }
 
-/** Alternative product suggestion */
 export interface IAlternative {
   name: string;
   brand?: string;
@@ -127,457 +109,373 @@ export interface IAlternative {
   imageUrl?: string;
 }
 
-
-// ───────────────────────────────────────────────────────────────
-// 3. MONGOOSE SUB-SCHEMAS
-// ───────────────────────────────────────────────────────────────
-
-/** Structured Ingredient Sub-Schema */
-const StructuredIngredientSchema = new Schema<IStructuredIngredient>({
-  name: {
-    type: String,
-    required: true,
-    trim: true,
-    lowercase: true,
-    minlength: 1,
-    maxlength: 200,
-    index: true,                          // ingredient name par search
-  },
-  position: {
-    type: Number,
-    required: true,
-    min: 0,
-  },
-  value: {
-    type: Number,
-    default: null,
-    min: 0,
-  },
-  unit: {
-    type: String,
-    enum: Object.values(QuantityUnit),
-    default: null,
-  },
-}, { _id: false });                       // sub-document ma _id nai chahiye
-
-
-/** Matched Ingredient Sub-Schema */
-const MatchedIngredientSchema = new Schema<IMatchedIngredient>({
-  category: {
-    type: String,
-    enum: Object.values(IngredientCategory),
-    required: true,
-  },
-  ingredient: {
-    type: String,
-    required: true,
-    trim: true,
-  },
-  reason: {
-    type: String,
-    required: true,
-    trim: true,
-  },
-}, { _id: false });
-
-
-/** Score Breakdown Sub-Schema */
-const ScoreBreakdownSchema = new Schema<IScoreBreakdown>({
-  realness: {
-    type: Number,
-    required: true,
-    min: 0,
-    max: 100,
-  },
-  goodness: {
-    type: Number,
-    required: true,
-    min: 0,
-    max: 100,
-  },
-  harmness: {
-    type: Number,
-    required: true,
-    min: 0,
-    max: 100,
-  },
-  overall: {
-    type: Number,
-    required: true,
-    min: 0,
-    max: 100,
-  },
-}, { _id: false });
-
-
-/** Verdict Sub-Schema */
-const VerdictSchema = new Schema<IVerdict>({
-  label: {
-    type: String,
-    enum: Object.values(VerdictLabel),
-    required: true,
-  },
-  color: {
-    type: String,
-    required: true,
-  },
-  emoji: {
-    type: String,
-    required: true,
-  },
-  message: {
-    type: String,
-    required: true,
-    trim: true,
-  },
-}, { _id: false });
-
-
-/** Nutriment Sub-Schema */
-const NutrimentSchema = new Schema<INutriment>({
-  energy_kcal_100g: { type: Number, min: 0 },
-  proteins_100g: { type: Number, min: 0 },
-  carbohydrates_100g: { type: Number, min: 0 },
-  fat_100g: { type: Number, min: 0 },
-  saturated_fat_100g: { type: Number, min: 0 },
-  sugars_100g: { type: Number, min: 0 },
-  sodium_100g: { type: Number, min: 0 },
-  fiber_100g: { type: Number, min: 0 },
-}, { _id: false, strict: false });     // strict: false = extra fields allow
-
-
-/** Alternative Sub-Schema */
-const AlternativeSchema = new Schema<IAlternative>({
-  name: {
-    type: String,
-    required: true,
-    trim: true,
-  },
-  brand: {
-    type: String,
-    trim: true,
-    default: null,
-  },
-  score: {
-    type: Number,
-    required: true,
-    min: 0,
-    max: 100,
-  },
-  reason: {
-    type: String,
-    trim: true,
-    default: null,
-  },
-  barcode: {
-    type: String,
-    trim: true,
-    default: null,
-  },
-  imageUrl: {
-    type: String,
-    trim: true,
-    default: null,
-  },
-}, { _id: false });
-
-
-/** Analysis Data Sub-Schema (ML response `data` field) */
-const AnalysisDataSchema = new Schema<IAnalysisData>({
-  color: {
-    type: String,
-    required: true,
-    trim: true,
-  },
-  matchedIngredients: {
-    type: [MatchedIngredientSchema],
-    required: true,
-    default: [],
-  },
-  score: {
-    type: Number,
-    required: true,
-    min: 0,
-    max: 100,
-  },
-  unknownIngredients: {
-    type: [String],
-    required: true,
-    default: [],
-  },
-}, { _id: false });
-
-
-// ───────────────────────────────────────────────────────────────
-// 4. MAIN PRODUCT SCHEMA — The Big One!
-// ───────────────────────────────────────────────────────────────
-
 export interface IProduct extends Document {
-  // Identification
   barcode: string | null;
   name: string;
   brand: string | null;
   category: string | null;
   imageUrl: string | null;
 
-  // Source
   source: Source;
 
-  // OCR
   extractedText: string | null;
 
-  // Parsed
   structuredIngredients: IStructuredIngredient[];
 
-  // ML Analysis
   analysis: IAnalysisData;
 
-  // Scores (detailed — tumaro scoring engine ni output)
   scores: IScoreBreakdown;
   verdict: IVerdict;
 
-  // Nutrition (from Open Food Facts)
   nutriments: INutriment | null;
   nutriscoreGrade: string | null;
   servingSize: string | null;
 
-  // OFC enrichments
   allergens: string[] | null;
   novaGroup: number | null;
   nutriscoreScore: number | null;
 
-  // Alternatives
   alternatives: IAlternative[];
 
-  // Metadata
   timesScanned: number;
   lastScannedAt: Date;
   createdAt: Date;
   updatedAt: Date;
 
-  // Methods
   toPublicJSON(): Partial<IProduct>;
 }
 
-const ProductSchema = new Schema<IProduct>({
-
-  // ── IDENTIFICATION ──────────────────────────────────────
-
-  barcode: {
-    type: String,
-    trim: true,
-    default: null,
-    sparse: true,                         // unique but null allow
-    index: true,                          // barcode lookup fast
+// ===== SUB-SCHEMAS =====
+const StructuredIngredientSchema = new Schema<IStructuredIngredient>(
+  {
+    name: {
+      type: String,
+      required: true,
+      trim: true,
+      lowercase: true,
+      minlength: 1,
+      maxlength: 200,
+      index: true,
+    },
+    position: {
+      type: Number,
+      required: true,
+      min: 0,
+      index: true, // optional optimization for ordering
+    },
+    value: {
+      type: Number,
+      default: null,
+      min: 0,
+    },
+    unit: {
+      type: String,
+      enum: Object.values(QuantityUnit),
+      default: null,
+    },
   },
-  name: {
-    type: String,
-    required: true,
-    trim: true,
-    minlength: 1,
-    maxlength: 300,
-    index: true,                          // name search fast
+  { _id: false }
+);
+
+const MatchedIngredientSchema = new Schema<IMatchedIngredient>(
+  {
+    category: {
+      type: String,
+      enum: Object.values(IngredientCategory),
+      required: true,
+    },
+    ingredient: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    reason: {
+      type: String,
+      required: true,
+      trim: true,
+    },
   },
-  brand: {
-    type: String,
-    trim: true,
-    default: null,
-    index: true,
+  { _id: false }
+);
+
+const ScoreBreakdownSchema = new Schema<IScoreBreakdown>(
+  {
+    realness: {
+      type: Number,
+      required: true,
+      min: 0,
+      max: 100,
+    },
+    goodness: {
+      type: Number,
+      required: true,
+      min: 0,
+      max: 100,
+    },
+    harmness: {
+      type: Number,
+      required: true,
+      min: 0,
+      max: 100,
+    },
+    overall: {
+      type: Number,
+      required: true,
+      min: 0,
+      max: 100,
+    },
   },
-  category: {
-    type: String,
-    trim: true,
-    default: null,
-    index: true,
+  { _id: false }
+);
+
+const VerdictSchema = new Schema<IVerdict>(
+  {
+    label: {
+      type: String,
+      enum: Object.values(VerdictLabel),
+      required: true,
+    },
+    color: {
+      type: String,
+      required: true,
+    },
+    emoji: {
+      type: String,
+      required: true,
+    },
+    message: {
+      type: String,
+      required: true,
+      trim: true,
+    },
   },
-  imageUrl: {
-    type: String,
-    trim: true,
-    default: null,
+  { _id: false }
+);
+
+const NutrimentSchema = new Schema<INutriment>(
+  {
+    energy_kcal_100g: { type: Number, min: 0 },
+    proteins_100g: { type: Number, min: 0 },
+    carbohydrates_100g: { type: Number, min: 0 },
+    fat_100g: { type: Number, min: 0 },
+    saturated_fat_100g: { type: Number, min: 0 },
+    sugars_100g: { type: Number, min: 0 },
+    sodium_100g: { type: Number, min: 0 },
+    fiber_100g: { type: Number, min: 0 },
   },
+  { _id: false, strict: false }
+);
 
-  // ── SOURCE ──────────────────────────────────────────────
-
-  source: {
-    type: String,
-    enum: Object.values(Source),
-    required: true,
-    index: true,
+const AlternativeSchema = new Schema<IAlternative>(
+  {
+    name: { type: String, required: true, trim: true },
+    brand: { type: String, trim: true, default: null },
+    score: { type: Number, required: true, min: 0, max: 100 },
+    reason: { type: String, trim: true, default: null },
+    barcode: { type: String, trim: true, default: null },
+    imageUrl: { type: String, trim: true, default: null },
   },
+  { _id: false }
+);
 
-  // ── OCR DATA ────────────────────────────────────────────
-
-  extractedText: {
-    type: String,
-    trim: true,
-    default: null,
+const AnalysisDataSchema = new Schema<IAnalysisData>(
+  {
+    color: { type: String, required: true, trim: true },
+    matchedIngredients: {
+      type: [MatchedIngredientSchema],
+      required: true,
+      default: [],
+    },
+    score: {
+      type: Number,
+      required: true,
+      min: 0,
+      max: 100,
+    },
+    unknownIngredients: {
+      type: [String],
+      required: true,
+      default: [],
+    },
   },
+  { _id: false }
+);
 
-  // ── PARSED INGREDIENTS ─────────────────────────────────
+// ===== MAIN PRODUCT SCHEMA =====
+const ProductSchema = new Schema<IProduct>(
+  {
+    barcode: {
+      type: String,
+      trim: true,
+      default: null,
+      sparse: true,
+      index: true,
+    },
+    name: {
+      type: String,
+      required: true,
+      trim: true,
+      minlength: 1,
+      maxlength: 300,
+      index: true,
+    },
+    brand: {
+      type: String,
+      trim: true,
+      default: null,
+      index: true,
+    },
+    category: {
+      type: String,
+      trim: true,
+      default: null,
+      index: true,
+    },
+    imageUrl: {
+      type: String,
+      trim: true,
+      default: null,
+    },
 
-  structuredIngredients: {
-    type: [StructuredIngredientSchema],
-    required: true,
-    default: [],
-    validate: [
-      {
-        validator: (v: IStructuredIngredient[]) => {
-          const positions = v.map((i) => i.position);
-          const unique = new Set(positions);
-          return unique.size === positions.length;
-        },
-        message: "Duplicate positions found in ingredients",
-      },
-    ],
+    source: {
+      type: String,
+      enum: Object.values(Source),
+      required: true,
+      index: true,
+    },
+
+    extractedText: {
+      type: String,
+      trim: true,
+      default: null,
+    },
+
+    structuredIngredients: {
+      type: [StructuredIngredientSchema],
+      required: true,
+      default: [],
+    },
+
+    analysis: {
+      type: AnalysisDataSchema,
+      required: true,
+    },
+
+    scores: {
+      type: ScoreBreakdownSchema,
+      required: true,
+    },
+
+    verdict: {
+      type: VerdictSchema,
+      required: true,
+    },
+
+    nutriments: {
+      type: NutrimentSchema,
+      default: null,
+    },
+    nutriscoreGrade: {
+      type: String,
+      trim: true,
+      default: null,
+      enum: ["a", "b", "c", "d", "e", "unknown", null],
+    },
+    servingSize: {
+      type: String,
+      trim: true,
+      default: null,
+    },
+
+    alternatives: {
+      type: [AlternativeSchema],
+      default: [],
+    },
+
+    timesScanned: {
+      type: Number,
+      required: true,
+      default: 1,
+      min: 1,
+    },
+    lastScannedAt: {
+      type: Date,
+      required: true,
+      default: Date.now,
+      index: true,
+    },
+    allergens: {
+      type: [String],
+      default: null,
+    },
+    novaGroup: {
+      type: Number,
+      default: null,
+      min: 1,
+      max: 4,
+    },
+    nutriscoreScore: {
+      type: Number,
+      default: null,
+      min: 0,
+      max: 100,
+    },
   },
+  {
+    timestamps: true,
+    strict: true,
+  }
+);
 
-  // ── ML ANALYSIS ─────────────────────────────────────────
-
-  analysis: {
-    type: AnalysisDataSchema,
-    required: true,
-  },
-
-  // ── DETAILED SCORES (tumaro scoring engine) ─────────────
-
-  scores: {
-    type: ScoreBreakdownSchema,
-    required: true,
-  },
-
-  verdict: {
-    type: VerdictSchema,
-    required: true,
-  },
-
-  // ── NUTRITION (Open Food Facts) ────────────────────────
-
-  nutriments: {
-    type: NutrimentSchema,
-    default: null,
-  },
-  nutriscoreGrade: {
-    type: String,
-    trim: true,
-    default: null,
-    enum: ["a", "b", "c", "d", "e", "unknown", null],
-  },
-  servingSize: {
-    type: String,
-    trim: true,
-    default: null,
-  },
-
-  // ── ALTERNATIVES ────────────────────────────────────────
-
-  alternatives: {
-    type: [AlternativeSchema],
-    default: [],
-  },
-
-  // ── METADATA ────────────────────────────────────────────
-
-  timesScanned: {
-    type: Number,
-    required: true,
-    default: 1,
-    min: 1,
-  },
-  lastScannedAt: {
-    type: Date,
-    required: true,
-    default: Date.now,
-    index: true,                          // "recently scanned" queries
-  },
-  // ── Allergens (OFC enriched) ──
-  allergens: {
-    type: [String],
-    default: null,
-  },
-
-  // ── NOVA Group (processing level, OFC) ──
-  novaGroup: {
-    type: Number,
-    default: null,
-    min: 1,
-    max: 4,
-  },
-
-  // ── Nutriscore Score (OFC numeric) ──
-  nutriscoreScore: {
-    type: Number,
-    default: null,
-    min: 0,
-    max: 100,
-  },
-
-}, {
-  timestamps: true,                       // auto createdAt + updatedAt
-  strict: true,
+// ===== PRE-VALIDATE HOOK: sanitize arrays before schema validation =====
+ProductSchema.pre("validate", function (next) {
+  if (this.structuredIngredients) {
+    this.structuredIngredients = this.structuredIngredients.filter(
+      (si) => si.name && typeof si.name === "string" && si.name.trim().length > 0
+    );
+  }
+  if (this.analysis?.matchedIngredients) {
+    this.analysis.matchedIngredients = this.analysis.matchedIngredients.filter(
+      (mi) => mi.ingredient && typeof mi.ingredient === "string" && mi.ingredient.trim().length > 0
+    );
+  }
+  next();
 });
 
-
-// ───────────────────────────────────────────────────────────────
-// 5. COMPOUND INDEXES — Query performance
-// ───────────────────────────────────────────────────────────────
-
+// ===== INDEXES =====
 ProductSchema.index({ barcode: 1, source: 1 });
 ProductSchema.index({ brand: 1, category: 1 });
-ProductSchema.index({ "scores.overall": -1 });         // top/worst products
-ProductSchema.index({ source: 1, lastScannedAt: -1 }); // recent scans by source
-ProductSchema.index({ "analysis.matchedIngredients.category": 1 }); // filter by ingredient type
-ProductSchema.index({ "structuredIngredients.name": 1 });     // find products with specific ingredient
+ProductSchema.index({ "scores.overall": -1 });
+ProductSchema.index({ source: 1, lastScannedAt: -1 });
 
-
-// ───────────────────────────────────────────────────────────────
-// 6. VIRTUALS — Computed fields
-// ───────────────────────────────────────────────────────────────
-
-/** Total ingredient count */
+// ===== VIRTUALS =====
 ProductSchema.virtual("totalIngredients").get(function () {
   return this.structuredIngredients.length;
 });
 
-/** Good ingredient count */
 ProductSchema.virtual("goodCount").get(function () {
-  return this.analysis.matchedIngredients.filter(
-    (i) => i.category === IngredientCategory.GOOD
-  ).length;
+  return this.analysis.matchedIngredients.filter((i) => i.category === IngredientCategory.GOOD).length;
 });
 
-/** Harmful ingredient count */
 ProductSchema.virtual("harmfulCount").get(function () {
-  return this.analysis.matchedIngredients.filter(
-    (i) => i.category === IngredientCategory.HARMFUL
-  ).length;
+  return this.analysis.matchedIngredients.filter((i) => i.category === IngredientCategory.HARMFUL).length;
 });
 
-/** Unknown ingredient count */
 ProductSchema.virtual("unknownCount").get(function () {
   return this.analysis.unknownIngredients.length;
 });
 
-/** Has unknown ingredients? */
 ProductSchema.virtual("hasUnknowns").get(function () {
   return this.analysis.unknownIngredients.length > 0;
 });
 
-/** Is from OCR? (noisy data possible) */
 ProductSchema.virtual("isOCR").get(function () {
   return this.source === Source.MANUAL_OCR;
 });
 
-
-// ───────────────────────────────────────────────────────────────
-// 7. INSTANCE METHODS
-// ───────────────────────────────────────────────────────────────
-
-/**
- * Frontend mate clean JSON — internal fields hide karo
- */
+// ===== INSTANCE METHODS =====
 ProductSchema.methods.toPublicJSON = function (): Record<string, unknown> {
   const obj = this.toObject({ virtuals: true });
-  // Internal fields remove karo
   delete obj._id;
   delete obj.__v;
   delete obj.createdAt;
@@ -585,122 +483,49 @@ ProductSchema.methods.toPublicJSON = function (): Record<string, unknown> {
   return obj;
 };
 
-
-// ───────────────────────────────────────────────────────────────
-// 8. STATIC METHODS — Common queries
-// ───────────────────────────────────────────────────────────────
-
-/**
- * Barcode find — barcode scan mate
- * Agar nahi male → null return karo
- */
-ProductSchema.statics.findByBarcode = async function (
-  barcode: string
-): Promise<IProduct | null> {
+// ===== STATIC METHODS =====
+ProductSchema.statics.findByBarcode = async function (barcode: string): Promise<IProduct | null> {
   return this.findOne({ barcode: barcode.toUpperCase().trim() });
 };
 
-/**
- * Name search — fuzzy match
- */
-ProductSchema.statics.searchByName = async function (
-  query: string,
-  limit: number = 10
-): Promise<IProduct[]> {
+ProductSchema.statics.searchByName = async function (query: string, limit: number = 10): Promise<IProduct[]> {
   const regex = new RegExp(query.trim(), "i");
-  return this.find({ name: regex })
-    .sort({ timesScanned: -1 })          // popular first
-    .limit(limit)
-    .lean();
+  return this.find({ name: regex }).sort({ timesScanned: -1 }).limit(limit).lean();
 };
 
-/**
- * Brand ni products
- */
-ProductSchema.statics.findByBrand = async function (
-  brand: string,
-  limit: number = 20
-): Promise<IProduct[]> {
+ProductSchema.statics.findByBrand = async function (brand: string, limit: number = 20): Promise<IProduct[]> {
   const regex = new RegExp(brand.trim(), "i");
-  return this.find({ brand: regex })
-    .sort({ "scores.overall": -1 })      // best first
-    .limit(limit)
-    .lean();
+  return this.find({ brand: regex }).sort({ "scores.overall": -1 }).limit(limit).lean();
 };
 
-/**
- * Top products — highest scores
- */
-ProductSchema.statics.findTopProducts = async function (
-  limit: number = 10,
-  category?: string
-): Promise<IProduct[]> {
+ProductSchema.statics.findTopProducts = async function (limit: number = 10, category?: string): Promise<IProduct[]> {
   const filter: Record<string, unknown> = {};
   if (category) filter.category = new RegExp(category, "i");
 
-  return this.find(filter)
-    .sort({ "scores.overall": -1 })
-    .limit(limit)
-    .lean();
+  return this.find(filter).sort({ "scores.overall": -1 }).limit(limit).lean();
 };
 
-/**
- * Worst products — lowest scores
- */
-ProductSchema.statics.findWorstProducts = async function (
-  limit: number = 10,
-  category?: string
-): Promise<IProduct[]> {
+ProductSchema.statics.findWorstProducts = async function (limit: number = 10, category?: string): Promise<IProduct[]> {
   const filter: Record<string, unknown> = {};
   if (category) filter.category = new RegExp(category, "i");
 
-  return this.find(filter)
-    .sort({ "scores.overall": 1 })
-    .limit(limit)
-    .lean();
+  return this.find(filter).sort({ "scores.overall": 1 }).limit(limit).lean();
 };
 
-/**
- * Products containing specific ingredient
- */
-ProductSchema.statics.findByIngredient = async function (
-  ingredientName: string,
-  limit: number = 20
-): Promise<IProduct[]> {
+ProductSchema.statics.findByIngredient = async function (ingredientName: string, limit: number = 20): Promise<IProduct[]> {
   const regex = new RegExp(ingredientName.trim(), "i");
-  return this.find({
-    "structuredIngredients.name": regex,
-  })
-    .sort({ timesScanned: -1 })
-    .limit(limit)
-    .lean();
+  return this.find({ "structuredIngredients.name": regex }).sort({ timesScanned: -1 }).limit(limit).lean();
 };
 
-/**
- * Recent scans
- */
-ProductSchema.statics.findRecentScans = async function (
-  limit: number = 20
-): Promise<IProduct[]> {
-  return this.find()
-    .sort({ lastScannedAt: -1 })
-    .limit(limit)
-    .lean();
+ProductSchema.statics.findRecentScans = async function (limit: number = 20): Promise<IProduct[]> {
+  return this.find().sort({ lastScannedAt: -1 }).limit(limit).lean();
 };
 
-/**
- * Stats — dashboard mate
-
-/**
- */
 ProductSchema.statics.getStats = async function () {
   const total = await this.countDocuments();
   const ocrCount = await this.countDocuments({ source: Source.MANUAL_OCR });
   const barcodeCount = await this.countDocuments({ source: Source.BARCODE });
-  const avgScore = await this.aggregate([
-    { $group: { _id: null, avg: { $avg: "$scores.overall" } } },
-  ]);
-
+  const avgScore = await this.aggregate([{ $group: { _id: null, avg: { $avg: "$scores.overall" } } }]);
   const categoryBreakdown = await this.aggregate([
     { $group: { _id: "$category", count: { $sum: 1 } } },
     { $sort: { count: -1 } },
@@ -716,20 +541,11 @@ ProductSchema.statics.getStats = async function () {
   };
 };
 
-/**
- * Upsert — barcode scan ma
- * Agar same barcode exist kare → update
- * Nahi toh → create
- */
-ProductSchema.statics.upsertByBarcode = async function (
-  barcode: string,
-  data: Partial<IProduct>
-): Promise<IProduct> {
+ProductSchema.statics.upsertByBarcode = async function (barcode: string, data: Partial<IProduct>): Promise<IProduct> {
   const bc = barcode.toUpperCase().trim();
   const existing = await this.findOne({ barcode: bc });
 
   if (existing) {
-    // Update existing
     Object.assign(existing, data, {
       timesScanned: existing.timesScanned + 1,
       lastScannedAt: new Date(),
@@ -737,28 +553,13 @@ ProductSchema.statics.upsertByBarcode = async function (
     await existing.save();
     return existing;
   } else {
-    // Create new
     const product = new this({ barcode: bc, ...data });
     await product.save();
     return product;
   }
 };
 
-
-// ───────────────────────────────────────────────────────────────
-// 9. MODEL EXPORT
-// ───────────────────────────────────────────────────────────────
-
-export const Product = mongoose.model<IProduct>("Product", ProductSchema) as Model<
-  IProduct,
-  typeof ProductSchema
->;
-
-
-// ───────────────────────────────────────────────────────────────
-// 10. HELPER — Score → Verdict convert
-// ───────────────────────────────────────────────────────────────
-
+// ===== VERDICT HELPER =====
 export function getVerdictFromScore(score: number): IVerdict {
   if (score >= 75) {
     return {
@@ -797,11 +598,6 @@ export function getVerdictFromScore(score: number): IVerdict {
     };
   }
 }
-
-
-// ───────────────────────────────────────────────────────────────
-// 11. HELPER — ML Response → Mongoose Document convert
-// ───────────────────────────────────────────────────────────────
 
 export interface IMLResponse {
   data: {
@@ -851,7 +647,7 @@ export function mlResponseToProduct(
     },
 
     scores: overrides.scores ?? {
-      realness: 0,     // scoring engine fill kare
+      realness: 0,
       goodness: 0,
       harmness: 0,
       overall: mlResponse.data.score,
@@ -867,3 +663,5 @@ export function mlResponseToProduct(
     lastScannedAt: new Date(),
   };
 }
+
+export const Product = mongoose.model<IProduct>("Product", ProductSchema) as Model<IProduct, typeof ProductSchema>;

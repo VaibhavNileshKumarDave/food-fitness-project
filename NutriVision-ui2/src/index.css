@@ -125,15 +125,10 @@
   }
 }
 
-/* ── Snap Scroll (window-level, so footer scrolls naturally) ── */
+/* ── Smooth scroll only (snap removed — it hijacked scrolling) ── */
 html {
-  scroll-snap-type: y mandatory;
   scroll-behavior: smooth;
   scroll-padding-top: 64px; /* offset for fixed navbar (h-16 = 64px) */
-}
-
-section[id] {
-  scroll-snap-align: start;
 }
 
 /* Hide scrollbar */

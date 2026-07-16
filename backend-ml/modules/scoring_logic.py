@@ -1,13 +1,13 @@
 import json
 import os
 from rapidfuzz import process, fuzz
-from functools import lru_cache
 
 
-@lru_cache(maxsize=1)
 def load_ingredients_db(json_path="data/ingredients_db.json"):
     """
     Load the ingredients database from JSON safely.
+    Called fresh on every analysis so newly-added ingredients take effect
+    immediately (no server restart needed).
     """
 
     # Defensive check to give you a clear warning if the folder/file is missing
@@ -16,13 +16,11 @@ def load_ingredients_db(json_path="data/ingredients_db.json"):
             f"Database file not found at '{json_path}'. "
             f"Please ensure your directory layout contains a 'data' folder with 'ingredients_db.json'."
         )
-        
+
     with open(json_path, "r", encoding="utf-8") as file:
         return json.load(file)
 
-# Load the ingredient database only once when the module starts
-DB = load_ingredients_db()
-DB_KEYS = list(DB.keys())
+# Loaded lazily inside calculate_score() so the DB can be hot-reloaded.
 
 def calculate_score(ingredients):
     """
@@ -35,9 +33,9 @@ def calculate_score(ingredients):
     Returns:
         dict: Final score and evaluation matrix matching app.py expectations.
     """
-    # Load your local JSON master list
-    # db = load_ingredients_db()
-    # db_keys = list(db.keys())
+    # Load your local JSON master list (fresh each call → hot-reload support)
+    DB = load_ingredients_db()
+    DB_KEYS = list(DB.keys())
 
     # Redesign Rule 1: Always start fresh at 100 points
     base_score = 100
@@ -155,6 +153,11 @@ def calculate_score(ingredients):
         u for u in unknown
         if len(u) > 2 and not u.isdigit()
     ]
+
+    # Note: AI classification of unrecognized ingredients is handled by the
+    # Node bridge (backend-bridge/services/gemini.service.ts). When the user
+    # clicks "Add with AI", the bridge classifies + writes to this DB, then
+    # re-analyzes — so newly learned items get picked up here on hot-reload.
 
     if len(valid_unknown) > 2:
         # Deduct 3 points for every unidentifiable chemical item over the threshold
