@@ -95,7 +95,7 @@ def calculate_score(ingredients):
             ingredient_clean,
             DB_KEYS,
             scorer=fuzz.WRatio
-)
+        )
 
         # 75% match threshold filters out completely unrelated messy words
         if match and match[1] >= threshold:
@@ -104,7 +104,7 @@ def calculate_score(ingredients):
             category = data.get("category", "neutral")
             
             # Redesign Rule 2: Only subtract penalties for harmful and neutral items
-            if category in ["harmful", "neutral"]:
+            if category in ["harmful", "neutral", "warning"]:
                 base_penalty = data.get("penalty", 0)
                 
                 # Redesign Rule 3: Dynamic weight multipliers based on packaging placement
@@ -149,7 +149,7 @@ def calculate_score(ingredients):
             unknown.append(ingredient_clean)
 
     # Redesign Rule 5: Apply minor deductions if there are too many unknown elements
-        valid_unknown = [
+    valid_unknown = [
         u for u in unknown
         if len(u) > 2 and not u.isdigit()
     ]
@@ -161,7 +161,7 @@ def calculate_score(ingredients):
 
     if len(valid_unknown) > 2:
         # Deduct 3 points for every unidentifiable chemical item over the threshold
-        unknown_clutter_penalty = len(valid_unknown) * 3
+        unknown_clutter_penalty = min(len(valid_unknown)*3, 20)
         base_score -= unknown_clutter_penalty
         
         # Add notification note inside the matched array so app.py outputs it cleanly

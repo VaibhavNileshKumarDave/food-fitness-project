@@ -1,4 +1,5 @@
 import os
+import json
 from flask import Flask, request, jsonify
 from werkzeug.utils import secure_filename
 
@@ -168,9 +169,9 @@ def analyze_text():
 
         return jsonify({
             "status": "success",
-            "data": final_result,
-            "extract text": text,
-            "structured ingredients": structured_ingredients
+            "analysis": final_result,
+            "extract_text": text,
+            "structured_ingredients": structured_ingredients
         }), 200
 
     except Exception as e:
