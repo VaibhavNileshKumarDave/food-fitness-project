@@ -41,3 +41,6 @@ __pycache__/
 .vscode/
 .idea/
 *.suo
+
+__pycache__/
+*.pyc

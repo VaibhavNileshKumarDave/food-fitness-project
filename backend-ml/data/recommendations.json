@@ -11,7 +11,6 @@
       "palmolein",
       "seasoning"
     ],
-
     "avoid": [
       "palm oil",
       "palmolein",
@@ -19,94 +18,238 @@
       "maltodextrin",
       "artificial flavor"
     ],
-
+    "recommend_to": [
+      "healthy_snacks"
+    ]
+  },
+  
+  "healthy_snacks": {
     "recommendations": {
-
       "general": [
         {
           "name": "Roasted Chana",
-          "reason": "High protein and low fat."
+          "reason": "High protein and low fat.",
+          "contains": [
+            "chickpea"
+          ],
+          "tags": [
+            "general",
+            "high_protein",
+            "weight_loss",
+            "vegetarian",
+            "vegan"
+          ]
         },
         {
           "name": "Roasted Makhana",
-          "reason": "Light and nutrient-rich snack."
+          "reason": "Light and nutrient-rich snack.",
+          "contains": [
+            "fox nut"
+          ],
+          "tags": [
+            "general",
+            "weight_loss",
+            "hypertension_friendly",
+            "vegetarian",
+            "vegan"
+          ]
         },
         {
           "name": "Baked Multigrain Chips",
-          "reason": "Lower oil than fried chips."
+          "reason": "Lower oil than fried chips.",
+          "contains": [
+            "wheat",
+            "corn",
+            "rice",
+            "soy"
+          ],
+          "tags": [
+            "general",
+            "vegetarian"
+          ]
         }
       ],
-
       "weight_loss": [
         {
           "name": "Roasted Chana",
-          "reason": "Keeps you full for longer."
+          "reason": "Keeps you full for longer.",
+          "contains": [
+            "chickpea"
+          ],
+          "tags": [
+            "weight_loss",
+            "high_protein",
+            "vegetarian",
+            "vegan"
+          ]
         },
         {
           "name": "Roasted Makhana",
-          "reason": "Low calorie alternative."
+          "reason": "Low calorie alternative.",
+          "contains": [
+            "fox nut"
+          ],
+          "tags": [
+            "weight_loss",
+            "general",
+            "vegetarian",
+            "vegan"
+          ]
         },
         {
           "name": "Sprouts",
-          "reason": "High protein and fiber."
+          "reason": "High protein and fiber.",
+          "contains": [
+            "mung bean",
+            "lentil",
+            "chickpea"
+          ],
+          "tags": [
+            "weight_loss",
+            "vegetarian",
+            "vegan"
+          ]
         }
       ],
-
       "weight_gain": [
         {
           "name": "Mixed Nuts",
-          "reason": "Healthy calorie source."
+          "reason": "Healthy calorie source.",
+          "contains": [
+            "almond",
+            "cashew",
+            "peanut",
+            "walnut"
+          ],
+          "tags": [
+            "weight_gain",
+            "high_protein",
+            "vegetarian",
+            "vegan"
+          ]
         },
         {
           "name": "Peanut Chikki",
-          "reason": "Protein and healthy fats."
+          "reason": "Protein and healthy fats.",
+          "contains": [
+            "peanut",
+            "jaggery"
+          ],
+          "tags": [
+            "weight_gain",
+            "vegetarian"
+          ]
         }
       ],
-
       "diabetes": [
         {
           "name": "Unsalted Almonds",
-          "reason": "Low glycemic snack."
+          "reason": "Low glycemic snack.",
+          "contains": [
+            "almond"
+          ],
+          "tags": [
+            "diabetes",
+            "vegetarian",
+            "vegan"
+          ]
         },
         {
           "name": "Roasted Chickpeas",
-          "reason": "Rich in fiber."
+          "reason": "Rich in fiber.",
+          "contains": [
+            "chickpea"
+          ],
+          "tags": [
+            "diabetes",
+            "high_protein",
+            "vegetarian",
+            "vegan"
+          ]
         }
       ],
-
       "hypertension": [
         {
           "name": "Unsalted Makhana",
-          "reason": "Much lower sodium."
+          "reason": "Much lower sodium.",
+          "contains": [
+            "fox nut"
+          ],
+          "tags": [
+            "hypertension",
+            "vegetarian",
+            "vegan"
+          ]
         },
         {
           "name": "Fresh Fruits",
-          "reason": "Naturally low in sodium."
+          "reason": "Naturally low in sodium.",
+          "contains": [
+            "fruit"
+          ],
+          "tags": [
+            "hypertension",
+            "vegetarian",
+            "vegan"
+          ]
         }
       ],
-
       "high_protein": [
         {
           "name": "Roasted Soy Nuts",
-          "reason": "Excellent protein source."
+          "reason": "Excellent protein source.",
+          "contains": [
+            "soy"
+          ],
+          "tags": [
+            "high_protein",
+            "vegetarian",
+            "vegan"
+          ]
         },
         {
           "name": "Protein Trail Mix",
-          "reason": "Higher protein than chips."
+          "reason": "Higher protein than chips.",
+          "contains": [
+            "almond",
+            "peanut",
+            "soy",
+            "seed"
+          ],
+          "tags": [
+            "high_protein",
+            "vegetarian"
+          ]
         }
       ],
-
       "vegetarian": [
         {
           "name": "Roasted Chana",
-          "reason": "Protein-rich vegetarian snack."
+          "reason": "Protein-rich vegetarian snack.",
+          "contains": [
+            "chickpea"
+          ],
+          "tags": [
+            "vegetarian",
+            "high_protein",
+            "weight_loss",
+            "vegan"
+          ]
         }
       ],
-
       "vegan": [
         {
           "name": "Roasted Makhana",
-          "reason": "Naturally vegan snack."
+          "reason": "Naturally vegan snack.",
+          "contains": [
+            "fox nut"
+          ],
+          "tags": [
+            "vegan",
+            "vegetarian",
+            "weight_loss",
+            "general"
+          ]
         }
       ]
     }
