@@ -1,0 +1,43 @@
+# ==========================
+# Node.js & Frontend (React/Next/Vue etc.)
+# ==========================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+dist/
+build/
+.next/
+out/
+.cache/
+
+# ==========================
+# Python & Machine Learning (backend-ml)
+# ==========================
+backend-ml/venv/
+backend-ml/env/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.log
+
+# ==========================
+# Environment Variables (Secrets)
+# ==========================
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# ==========================
+# Editor & OS Files
+# ==========================
+.DS_Store
+.vscode/
+.idea/
+*.suo
