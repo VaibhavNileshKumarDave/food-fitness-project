@@ -109,6 +109,56 @@ def analyze_text():
     except Exception as e:
         return jsonify({"status": "error", "message": str(e)}), 500
 
+@app.route('/api/add-ingredient', methods=['POST'])
+def add_ingredient():
+    """
+    Add (or update) an ingredient in the AI database so unrecognized items
+    can be taught. Expects JSON:
+      { "name": "hindustan unilever", "category": "harmful",
+        "penalty": 10, "bonus": 0, "reason": "..." }
+    category must be one of: good, neutral, warning, harmful
+    Saves to data/ingredients_db.json and takes effect on the next analysis.
+    """
+    data = request.get_json(silent=True) or {}
+    name = (data.get('name') or '').strip().lower()
+    category = (data.get('category') or '').strip().lower()
+
+    if not name:
+        return jsonify({"status": "error", "message": "name is required"}), 400
+    if category not in ("good", "neutral", "warning", "harmful"):
+        return jsonify({
+            "status": "error",
+            "message": "category must be one of: good, neutral, warning, harmful"
+        }), 400
+
+    penalty = data.get('penalty', 0)
+    bonus = data.get('bonus', 0)
+    reason = data.get('reason', f"User-added {category} ingredient.")
+
+    db_path = "data/ingredients_db.json"
+    try:
+        with open(db_path, "r", encoding="utf-8") as f:
+            db = json.load(f)
+    except FileNotFoundError:
+        db = {}
+
+    db[name] = {
+        "category": category,
+        "penalty": penalty,
+        "bonus": bonus,
+        "reason": reason,
+    }
+
+    with open(db_path, "w", encoding="utf-8") as f:
+        json.dump(db, f, indent=2, ensure_ascii=False)
+
+    return jsonify({
+        "status": "success",
+        "message": f"Saved '{name}' as '{category}'",
+        "total": len(db)
+    }), 200
+
+
 @app.route("/health")
 def health():
     return {

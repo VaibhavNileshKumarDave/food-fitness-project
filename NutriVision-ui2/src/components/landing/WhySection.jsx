@@ -66,7 +66,7 @@ const WhySection = () => {
     <section
       ref={ref}
       id="why"
-      className="relative min-h-screen w-full snap-start overflow-hidden bg-porcelain flex items-center"
+      className="relative min-h-screen w-full overflow-hidden bg-porcelain flex items-center"
     >
       {/* Background decoration */}
       <div className="pointer-events-none absolute inset-0">

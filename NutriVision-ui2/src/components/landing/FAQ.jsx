@@ -18,7 +18,7 @@ const FAQ = () => {
     <section
       ref={ref}
       id="faq"
-      className="relative min-h-screen w-full snap-start overflow-hidden bg-cornsilk flex items-center"
+      className="relative min-h-screen w-full overflow-hidden bg-cornsilk flex items-center"
     >
       {/* Background decoration */}
       <div className="pointer-events-none absolute inset-0">

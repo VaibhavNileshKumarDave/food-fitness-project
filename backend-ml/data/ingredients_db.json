@@ -455,245 +455,246 @@
     "reason": "Cereal grain"
   },
   "skim milk": {
-  "category": "good",
-  "bonus": 3,
-  "reason": "Low-fat dairy source"
-},
-"cocoa": {
-  "category": "good",
-  "bonus": 3,
-  "reason": "Contains natural antioxidants"
-},
-"wheat flour": {
-  "category": "neutral",
-  "penalty": 1,
-  "reason": "Refined flour"
-},
-"enriched wheat flour": {
-  "category": "neutral",
-  "penalty": 2,
-  "reason": "Refined flour fortified with vitamins"
-},
-"niacin": {
-  "category": "good",
-  "bonus": 2,
-  "reason": "Vitamin B3"
-},
-"thiamine mononitrate": {
-  "category": "good",
-  "bonus": 2,
-  "reason": "Vitamin B1"
-},
-"riboflavin": {
-  "category": "good",
-  "bonus": 2,
-  "reason": "Vitamin B2"
-},
-"folic acid": {
-  "category": "good",
-  "bonus": 3,
-  "reason": "Vitamin B9"
-},
-"modified starch": {
-  "category": "neutral",
-  "penalty": 2,
-  "reason": "Processed starch"
-},
-"modified food starch": {
-  "category": "neutral",
-  "penalty": 2,
-  "reason": "Food thickener"
-},
-"modified sago starch": {
-  "category": "neutral",
-  "penalty": 2,
-  "reason": "Processed starch"
-},
-"tapioca starch": {
-  "category": "neutral",
-  "penalty": 1,
-  "reason": "Natural starch"
-},
-"corn syrup": {
-  "category": "harmful",
-  "penalty": 18,
-  "reason": "Added sugar"
-},
-"invert sugar": {
-  "category": "harmful",
-  "penalty": 18,
-  "reason": "Added sugar"
-},
-"brown sugar": {
-  "category": "harmful",
-  "penalty": 18,
-  "reason": "Added sugar"
-},
-"fructose": {
-  "category": "harmful",
-  "penalty": 18,
-  "reason": "Simple sugar"
-},
-"sucrose": {
-  "category": "harmful",
-  "penalty": 18,
-  "reason": "Table sugar"
-},
-"soybean oil": {
-  "category": "neutral",
-  "penalty": 4,
-  "reason": "Refined vegetable oil"
-},
-"cottonseed oil": {
-  "category": "neutral",
-  "penalty": 5,
-  "reason": "Refined vegetable oil"
-},
-"rice bran oil": {
-  "category": "good",
-  "bonus": 2,
-  "reason": "Contains antioxidants"
-},
-"baking soda": {
-  "category": "neutral",
-  "penalty": 0,
-  "reason": "Leavening agent"
-},
-"ammonium bicarbonate": {
-  "category": "neutral",
-  "penalty": 1,
-  "reason": "Leavening agent"
-},
-"leavening": {
-  "category": "neutral",
-  "penalty": 0,
-  "reason": "Baking aid"
-},
-"red 40": {
-  "category": "harmful",
-  "penalty": 10,
-  "reason": "Artificial food color"
-},
-"red 40 lake": {
-  "category": "harmful",
-  "penalty": 10,
-  "reason": "Artificial food color"
-},
-"yellow 5": {
-  "category": "harmful",
-  "penalty": 10,
-  "reason": "Artificial food color"
-},
-"yellow 6": {
-  "category": "harmful",
-  "penalty": 10,
-  "reason": "Artificial food color"
-},
-"yellow 6 lake": {
-  "category": "harmful",
-  "penalty": 10,
-  "reason": "Artificial food color"
-},
-"blue 1": {
-  "category": "harmful",
-  "penalty": 10,
-  "reason": "Artificial food color"
-},
-"blue 1 lake": {
-  "category": "harmful",
-  "penalty": 10,
-  "reason": "Artificial food color"
-},
-"blue 2": {
-  "category": "harmful",
-  "penalty": 10,
-  "reason": "Artificial food color"
-},
-"blue 2 lake": {
-  "category": "harmful",
-  "penalty": 10,
-  "reason": "Artificial food color"
-},"gum acacia": {
-  "category": "neutral",
-  "penalty": 1,
-  "reason": "Natural stabilizer"
-},
-"guar gum": {
-  "category": "neutral",
-  "penalty": 1,
-  "reason": "Natural thickener"
-},
-"xanthan gum": {
-  "category": "neutral",
-  "penalty": 1,
-  "reason": "Food stabilizer"
-},
-"carnauba wax": {
-  "category": "neutral",
-  "penalty": 1,
-  "reason": "Food glazing agent"
-},
-"beeswax": {
-  "category": "neutral",
-  "penalty": 1,
-  "reason": "Natural glazing agent"
-},
-"barley malt extract": {
-  "category": "neutral",
-  "penalty": 2,
-  "reason": "Natural malt sweetener"
-},
-"malt extract": {
-  "category": "neutral",
-  "penalty": 2,
-  "reason": "Natural flavoring"
-},
-"spice extract": {
-  "category": "good",
-  "bonus": 2,
-  "reason": "Natural flavor extract"
-},
-"corn meal": {
-  "category": "neutral",
-  "penalty": 0,
-  "reason": "Whole grain cereal"
-},
-"edible vegetable oil": {
-  "category": "neutral",
-  "penalty": 3,
-  "reason": "Depends on oil source"
-},
-"anticaking agent": {
-  "category": "neutral",
-  "penalty": 1,
-  "reason": "Prevents clumping"
-},
-"antioxidant": {
-  "category": "good",
-  "bonus": 2,
-  "reason": "Helps prevent oxidation"
-},
-"color": {
-  "category": "neutral",
-  "penalty": 0,
-  "reason": "Food coloring declaration"
-},
-"flavor": {
-  "category": "neutral",
-  "penalty": 0,
-  "reason": "Flavor declaration"
-},
-"seasoning": {
-  "category": "neutral",
-  "penalty": 1,
-  "reason": "Blend of spices and additives"
-},
-"masala seasoning": {
-  "category": "neutral",
-  "penalty": 1,
-  "reason": "Seasoning blend"
-},
-"cereal flakes": {
+    "category": "good",
+    "bonus": 3,
+    "reason": "Low-fat dairy source"
+  },
+  "cocoa": {
+    "category": "good",
+    "bonus": 3,
+    "reason": "Contains natural antioxidants"
+  },
+  "wheat flour": {
+    "category": "neutral",
+    "penalty": 1,
+    "reason": "Refined flour"
+  },
+  "enriched wheat flour": {
+    "category": "neutral",
+    "penalty": 2,
+    "reason": "Refined flour fortified with vitamins"
+  },
+  "niacin": {
+    "category": "good",
+    "bonus": 2,
+    "reason": "Vitamin B3"
+  },
+  "thiamine mononitrate": {
+    "category": "good",
+    "bonus": 2,
+    "reason": "Vitamin B1"
+  },
+  "riboflavin": {
+    "category": "good",
+    "bonus": 2,
+    "reason": "Vitamin B2"
+  },
+  "folic acid": {
+    "category": "good",
+    "bonus": 3,
+    "reason": "Vitamin B9"
+  },
+  "modified starch": {
+    "category": "neutral",
+    "penalty": 2,
+    "reason": "Processed starch"
+  },
+  "modified food starch": {
+    "category": "neutral",
+    "penalty": 2,
+    "reason": "Food thickener"
+  },
+  "modified sago starch": {
+    "category": "neutral",
+    "penalty": 2,
+    "reason": "Processed starch"
+  },
+  "tapioca starch": {
+    "category": "neutral",
+    "penalty": 1,
+    "reason": "Natural starch"
+  },
+  "corn syrup": {
+    "category": "harmful",
+    "penalty": 18,
+    "reason": "Added sugar"
+  },
+  "invert sugar": {
+    "category": "harmful",
+    "penalty": 18,
+    "reason": "Added sugar"
+  },
+  "brown sugar": {
+    "category": "harmful",
+    "penalty": 18,
+    "reason": "Added sugar"
+  },
+  "fructose": {
+    "category": "harmful",
+    "penalty": 18,
+    "reason": "Simple sugar"
+  },
+  "sucrose": {
+    "category": "harmful",
+    "penalty": 18,
+    "reason": "Table sugar"
+  },
+  "soybean oil": {
+    "category": "neutral",
+    "penalty": 4,
+    "reason": "Refined vegetable oil"
+  },
+  "cottonseed oil": {
+    "category": "neutral",
+    "penalty": 5,
+    "reason": "Refined vegetable oil"
+  },
+  "rice bran oil": {
+    "category": "good",
+    "bonus": 2,
+    "reason": "Contains antioxidants"
+  },
+  "baking soda": {
+    "category": "neutral",
+    "penalty": 0,
+    "reason": "Leavening agent"
+  },
+  "ammonium bicarbonate": {
+    "category": "neutral",
+    "penalty": 1,
+    "reason": "Leavening agent"
+  },
+  "leavening": {
+    "category": "neutral",
+    "penalty": 0,
+    "reason": "Baking aid"
+  },
+  "red 40": {
+    "category": "harmful",
+    "penalty": 10,
+    "reason": "Artificial food color"
+  },
+  "red 40 lake": {
+    "category": "harmful",
+    "penalty": 10,
+    "reason": "Artificial food color"
+  },
+  "yellow 5": {
+    "category": "harmful",
+    "penalty": 10,
+    "reason": "Artificial food color"
+  },
+  "yellow 6": {
+    "category": "harmful",
+    "penalty": 10,
+    "reason": "Artificial food color"
+  },
+  "yellow 6 lake": {
+    "category": "harmful",
+    "penalty": 10,
+    "reason": "Artificial food color"
+  },
+  "blue 1": {
+    "category": "harmful",
+    "penalty": 10,
+    "reason": "Artificial food color"
+  },
+  "blue 1 lake": {
+    "category": "harmful",
+    "penalty": 10,
+    "reason": "Artificial food color"
+  },
+  "blue 2": {
+    "category": "harmful",
+    "penalty": 10,
+    "reason": "Artificial food color"
+  },
+  "blue 2 lake": {
+    "category": "harmful",
+    "penalty": 10,
+    "reason": "Artificial food color"
+  },
+  "gum acacia": {
+    "category": "neutral",
+    "penalty": 1,
+    "reason": "Natural stabilizer"
+  },
+  "guar gum": {
+    "category": "neutral",
+    "penalty": 1,
+    "reason": "Natural thickener"
+  },
+  "xanthan gum": {
+    "category": "neutral",
+    "penalty": 1,
+    "reason": "Food stabilizer"
+  },
+  "carnauba wax": {
+    "category": "neutral",
+    "penalty": 1,
+    "reason": "Food glazing agent"
+  },
+  "beeswax": {
+    "category": "neutral",
+    "penalty": 1,
+    "reason": "Natural glazing agent"
+  },
+  "barley malt extract": {
+    "category": "neutral",
+    "penalty": 2,
+    "reason": "Natural malt sweetener"
+  },
+  "malt extract": {
+    "category": "neutral",
+    "penalty": 2,
+    "reason": "Natural flavoring"
+  },
+  "spice extract": {
+    "category": "good",
+    "bonus": 2,
+    "reason": "Natural flavor extract"
+  },
+  "corn meal": {
+    "category": "neutral",
+    "penalty": 0,
+    "reason": "Whole grain cereal"
+  },
+  "edible vegetable oil": {
+    "category": "neutral",
+    "penalty": 3,
+    "reason": "Depends on oil source"
+  },
+  "anticaking agent": {
+    "category": "neutral",
+    "penalty": 1,
+    "reason": "Prevents clumping"
+  },
+  "antioxidant": {
+    "category": "good",
+    "bonus": 2,
+    "reason": "Helps prevent oxidation"
+  },
+  "color": {
+    "category": "neutral",
+    "penalty": 0,
+    "reason": "Food coloring declaration"
+  },
+  "flavor": {
+    "category": "neutral",
+    "penalty": 0,
+    "reason": "Flavor declaration"
+  },
+  "seasoning": {
+    "category": "neutral",
+    "penalty": 1,
+    "reason": "Blend of spices and additives"
+  },
+  "masala seasoning": {
+    "category": "neutral",
+    "penalty": 1,
+    "reason": "Seasoning blend"
+  },
+  "cereal flakes": {
     "category": "neutral",
     "penalty": 0,
     "reason": "Processed mixed grain"
@@ -777,5 +778,167 @@
     "category": "good",
     "bonus": 3,
     "reason": "Traditional spice that supports digestion"
+  },
+  "potato": {
+    "category": "good",
+    "penalty": 0,
+    "bonus": 6,
+    "reason": "A nutrient-dense whole food rich in potassium, fiber, and essential vitamins."
+  },
+  "eans flour": {
+    "category": "good",
+    "penalty": 0,
+    "bonus": 8,
+    "reason": "A nutritious, gluten-free flour alternative rich in plant-based protein and dietary fiber."
+  },
+  "contain peanot": {
+    "category": "good",
+    "penalty": 0,
+    "bonus": 5,
+    "reason": "Peanuts are a wholesome source of plant-based protein, healthy fats, and essential nutrients."
+  },
+  "tree": {
+    "category": "warning",
+    "penalty": 20,
+    "bonus": 0,
+    "reason": "This is a non-edible plant structure and not a valid food ingredient."
+  },
+  "e3301": {
+    "category": "warning",
+    "penalty": 10,
+    "bonus": 0,
+    "reason": "Unrecognized or invalid E-number additive code."
+  },
+  "gluten sesame seed": {
+    "category": "good",
+    "penalty": 0,
+    "bonus": 8,
+    "reason": "Sesame seeds are highly nutritious, providing healthy fats, protein, fiber, and essential minerals."
+  },
+  "tapan": {
+    "category": "neutral",
+    "penalty": 0,
+    "bonus": 0,
+    "reason": "Unrecognized ingredient, assumed harmless staple."
+  },
+  "clove": {
+    "category": "good",
+    "penalty": 0,
+    "bonus": 8,
+    "reason": "Natural spice with antioxidant and antimicrobial properties."
+  },
+  "cardamom": {
+    "category": "good",
+    "penalty": 0,
+    "bonus": 7,
+    "reason": "Natural aromatic spice with digestive benefits."
+  },
+  "suczi": {
+    "category": "neutral",
+    "penalty": 0,
+    "bonus": 0,
+    "reason": "Unrecognized ingredient, assumed harmless."
+  },
+  "cumin forsder": {
+    "category": "good",
+    "penalty": 0,
+    "bonus": 6,
+    "reason": "Cumin is natural spice; suffix ignored as unrecognized."
+  },
+  "bay": {
+    "category": "good",
+    "penalty": 0,
+    "bonus": 5,
+    "reason": "Bay leaf is natural herb used for flavor."
+  },
+  "leaves": {
+    "category": "good",
+    "penalty": 0,
+    "bonus": 3,
+    "reason": "Generic plant leaves, generally natural and harmless."
+  },
+  "hulmed": {
+    "category": "neutral",
+    "penalty": 0,
+    "bonus": 0,
+    "reason": "Unrecognized ingredient, assumed neutral."
+  },
+  "cinnamon mint leaves": {
+    "category": "good",
+    "penalty": 0,
+    "bonus": 7,
+    "reason": "Natural herb blend with soothing properties."
+  },
+  "mature identical": {
+    "category": "warning",
+    "penalty": 10,
+    "bonus": 0,
+    "reason": "Vague processed term suggesting artificial replication."
+  },
+  "mint": {
+    "category": "good",
+    "penalty": 0,
+    "bonus": 6,
+    "reason": "Natural herb with refreshing and digestive benefits."
+  },
+  "may": {
+    "category": "neutral",
+    "penalty": 0,
+    "bonus": 0,
+    "reason": "Likely filler or unrecognized, assumed neutral."
+  },
+  "nuls": {
+    "category": "neutral",
+    "penalty": 0,
+    "bonus": 0,
+    "reason": "Unrecognized ingredient, assumed harmless."
+  },
+  "invert syrup": {
+    "category": "warning",
+    "penalty": 10,
+    "bonus": 0,
+    "reason": "Refined sugar syrup with high fructose, should be limited in diet."
+  },
+  "atta": {
+    "category": "good",
+    "penalty": 0,
+    "bonus": 8,
+    "reason": "Whole wheat flour, natural and wholesome staple."
+  },
+  "wheat bran": {
+    "category": "good",
+    "penalty": 0,
+    "bonus": 10,
+    "reason": "High-fiber natural byproduct, beneficial for digestion."
+  },
+  "vanilla": {
+    "category": "neutral",
+    "penalty": 0,
+    "bonus": 0,
+    "reason": "Natural flavoring, harmless in typical use."
+  },
+  "flavouring substances and dough conditioner": {
+    "category": "warning",
+    "penalty": 10,
+    "bonus": 0,
+    "reason": "Processed additives to limit in regular consumption."
+  },
+  "numbers in brackets as per international numbering system": {
+    "category": "warning",
+    "penalty": 8,
+    "bonus": 0,
+    "reason": "Refers to additives coded INS, mild concern."
+  },
+  "contains wheat": {
+    "category": "neutral",
+    "penalty": 0,
+    "bonus": 0,
+    "reason": "Allergen label, harmless for non-sensitive users."
+  },
+  "barley and sulfite": {
+    "category": "warning",
+    "penalty": 12,
+    "bonus": 0,
+    "reason": "Barley allergen, sulfite preservative to limit."
   }
 }
