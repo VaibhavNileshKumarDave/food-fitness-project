@@ -7,7 +7,6 @@ import ProductsPage from "../pages/ProductsPage";
 import ProductDetailsPage from "../pages/ProductDetailsPage";
 import EditProductPage from "../pages/EditProductPage";
 import AboutPage from "../pages/AboutPage";
-
 const AppRoutes = () => {
   return (
     <Routes>
