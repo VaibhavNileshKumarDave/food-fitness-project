@@ -208,7 +208,8 @@ async function callMLImage(imageBase64: string) {
 
 /** Map raw ML response → our analysis sub-document (correct field names!) */
 function buildAnalysis(ml: any) {
-  const d = ml?.data ?? {};
+  // ML returns { analysis: { score, color, matched_ingredients, unknown_ingredients } }
+  const d = ml?.analysis ?? ml?.data ?? {};
   return {
     color: d.color ?? "Yellow",
     matchedIngredients: d.matched_ingredients ?? [],
@@ -219,17 +220,18 @@ function buildAnalysis(ml: any) {
 
 /** ML returns a single score; build the full breakdown (detailed = 0). */
 function buildScores(ml: any) {
+  const d = ml?.analysis ?? ml?.data;
   return ml?.scores ?? {
     realness: 0,
     goodness: 0,
     harmness: 0,
-    overall: ml?.data?.score ?? 0,
+    overall: d?.score ?? 0,
   };
 }
 
-/** Structured ingredients from ML (key has a space!). */
+/** Structured ingredients from ML (uses underscore, not space). */
 function structuredFromML(ml: any) {
-  return ml?.["structured ingredients"] ?? [];
+  return ml?.structured_ingredients ?? ml?.["structured ingredients"] ?? [];
 }
 
 /** Teach the ML a new ingredient (so unrecognized items get classified). */
@@ -376,7 +378,11 @@ app.post("/:id/reanalyze", async (c) => {
 
   const scores = buildScores(mlData);
   product.analysis = buildAnalysis(mlData) as any;
-  product.structuredIngredients = structuredFromML(mlData);
+
+  // Don't touch structuredIngredients — it comes from Open Food Facts with
+  // proper percent_estimate values. ML's structured_ingredients re-parses
+  // raw text differently and loses all percentage data.
+
   product.scores = scores as any;
   product.verdict = getVerdictFromScore(scores.overall);
   await product.save();

@@ -23,7 +23,7 @@
 @layer base {
   body {
     font-family: var(--font-body);
-    background-color: var(--color-cornsilk);
+    background-color: var(--color-porcelain);
     color: var(--color-black-forest);
   }
 

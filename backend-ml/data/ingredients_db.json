@@ -940,5 +940,194 @@
     "penalty": 12,
     "bonus": 0,
     "reason": "Barley allergen, sulfite preservative to limit."
+  },
+  "maida": {
+    "category": "harmful",
+    "value": null,
+    "severity": 2,
+    "is_natural": false,
+    "reason": "Refined wheat flour, low fiber, spikes blood sugar."
+  },
+  "472e": {
+    "category": "harmful",
+    "value": null,
+    "severity": 1,
+    "is_natural": false,
+    "reason": "Synthetic emulsifier, processed food additive."
+  },
+  "ins 471": {
+    "category": "neutral",
+    "value": null,
+    "severity": null,
+    "is_natural": false,
+    "reason": "Emulsifier derived from fats, generally regarded as safe."
+  },
+  "flavour enhancer": {
+    "category": "harmful",
+    "value": null,
+    "severity": 2,
+    "is_natural": false,
+    "reason": "Artificial additive used to intensify taste, avoid excess."
+  },
+  "ins 627": {
+    "category": "harmful",
+    "value": null,
+    "severity": 2,
+    "is_natural": false,
+    "reason": "Disodium guanylate flavour enhancer, avoid in excess."
+  },
+  "ins 631": {
+    "category": "harmful",
+    "value": null,
+    "severity": 2,
+    "is_natural": false,
+    "reason": "Disodium inosinate flavour enhancer, avoid in excess."
+  },
+  "banana": {
+    "category": "good",
+    "value": 0.9,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Natural fruit rich in potassium and fiber."
+  },
+  "tapary beans": {
+    "category": "good",
+    "value": 0.7,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Natural legume providing fiber and plant protein."
+  },
+  "ins 330": {
+    "category": "neutral",
+    "value": null,
+    "severity": null,
+    "is_natural": false,
+    "reason": "Citric acid, common safe acidity regulator."
+  },
+  "nutmeg": {
+    "category": "good",
+    "value": 0.4,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Natural spice with antioxidant properties."
+  },
+  "cotton seed": {
+    "category": "neutral",
+    "value": null,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Raw seed not typically consumed; not harmful but not wholesome food."
+  },
+  "chickpeas flour": {
+    "category": "good",
+    "value": 0.8,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Natural legume flour rich in protein and fiber."
+  },
+  "moth bean flour": {
+    "category": "good",
+    "value": 0.7,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Natural pulse flour with good protein and nutrients."
+  },
+  "lemon powder": {
+    "category": "good",
+    "value": 0.6,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Dried lemon provides vitamin C and natural flavor."
+  },
+  "e 330": {
+    "category": "neutral",
+    "value": null,
+    "severity": null,
+    "is_natural": false,
+    "reason": "Citric acid additive, harmless acidity regulator."
+  },
+  "silicon dioxide": {
+    "category": "neutral",
+    "value": null,
+    "severity": null,
+    "is_natural": false,
+    "reason": "Anti-caking agent, generally recognized as safe."
+  },
+  "dark chocolate": {
+    "category": "good",
+    "value": 0.8,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Rich in antioxidants and minerals from cocoa."
+  },
+  "crystallized ginger": {
+    "category": "neutral",
+    "value": null,
+    "severity": null,
+    "is_natural": false,
+    "reason": "Ginger with added sugar; mildly beneficial but sugar-coated."
+  },
+  "margarine": {
+    "category": "harmful",
+    "value": null,
+    "severity": 4,
+    "is_natural": false,
+    "reason": "Processed spread often with unhealthy fats."
+  },
+  "rapeseed oil": {
+    "category": "good",
+    "value": 0.7,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Natural oil with beneficial fatty acids."
+  },
+  "palm stearn": {
+    "category": "neutral",
+    "value": null,
+    "severity": null,
+    "is_natural": false,
+    "reason": "Fractionated palm fat, used as base."
+  },
+  "maize starch": {
+    "category": "neutral",
+    "value": null,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Natural carbohydrate thickener, harmless."
+  },
+  "pectin": {
+    "category": "good",
+    "value": 0.6,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Natural fiber aiding digestion."
+  },
+  "sodium chlorate": {
+    "category": "harmful",
+    "value": null,
+    "severity": 5,
+    "is_natural": false,
+    "reason": "Toxic chemical, banned in food."
+  },
+  "lemon oil": {
+    "category": "good",
+    "value": 0.5,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Natural flavoring with antioxidants."
+  },
+  "betacarotene": {
+    "category": "good",
+    "value": 0.8,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Natural precursor of vitamin A."
+  },
+  "lutein": {
+    "category": "good",
+    "value": 0.7,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Natural antioxidant for eye health."
   }
 }

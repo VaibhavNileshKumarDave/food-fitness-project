@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import Container from "../ui/Container";
 import Button from "../ui/Button";
-import { Menu, X, Sparkles } from "lucide-react";
+import { Menu, X } from "lucide-react";
 
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
@@ -56,12 +56,12 @@ const Navbar = () => {
         <nav className="flex h-14 md:h-16 items-center justify-between">
           {/* Logo */}
           <Link to="/" className="group flex items-center gap-2">
-            <motion.div
-              className="flex h-8 w-8 items-center justify-center rounded-lg bg-olive-leaf transition-all duration-300 group-hover:bg-copperwood"
+            <motion.img
+              src="/NutriVisionLight.svg"
+              alt="NutriVision"
+              className="h-8 w-8"
               whileHover={{ rotate: 15, scale: 1.1 }}
-            >
-              <Sparkles size={16} className="text-cornsilk" />
-            </motion.div>
+            />
             <h3 className="text-cornsilk font-main-headline text-xl md:text-2xl leading-none">
               Nutri<span className="text-copperwood">Vision</span>
             </h3>

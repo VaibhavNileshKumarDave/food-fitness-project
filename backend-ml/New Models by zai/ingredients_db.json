@@ -1,0 +1,33 @@
+{
+  "milk powder": {
+    "category": "good",
+    "value": 0.8,
+    "is_natural": true,
+    "reason": "Good source of protein and calcium."
+  },
+  "sugar": {
+    "category": "harmful",
+    "severity": 2,
+    "is_natural": true,
+    "reason": "High sugar content is bad for health."
+  },
+  "palmolein oil": {
+    "category": "harmful",
+    "severity": 4,
+    "is_natural": false,
+    "reason": "Highly processed cheap oil, bad for heart."
+  },
+  "water": {
+    "category": "neutral",
+    "value": 0,
+    "is_natural": true,
+    "reason": "Base solvent."
+  }
+}
+
+
+Problem Su Chhe? 🚨
+
+Aapne pachi waat kari hati ke tamari database (ingredients_db.json) no structure badlu chhe. Aapde penalty ane bonus hatai ne value (0 to 1), severity (1 to 5), ane is_natural (true/false) laagyu chhe. 
+
+Pan tame ahiyo ai.service.ts ma AI ne jo OLD schema (penalty, bonus) mokli chhe! AI e rite j data nakhshe, ane pela walo scoring_logic.py crash thai jashe ke pan 0 score aaptshe.

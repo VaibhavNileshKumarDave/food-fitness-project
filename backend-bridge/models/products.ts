@@ -379,7 +379,7 @@ const ProductSchema = new Schema<IProduct>(
       type: String,
       trim: true,
       default: null,
-      enum: ["a", "b", "c", "d", "e", "unknown", null],
+      enum: ["a", "b", "c", "d", "e", "unknown", "not-applicable", null],
     },
     servingSize: {
       type: String,

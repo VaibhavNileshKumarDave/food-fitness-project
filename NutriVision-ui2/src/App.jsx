@@ -1,24 +1,11 @@
-import { Routes, Route } from "react-router-dom";
-
-import LandingPage from "./pages/LandingPage";
-import ProductsPage from "./pages/ProductsPage";
+import AppRoutes from "./routes/AppRoutes"; // Tamaru routes file no path
 
 function App() {
   return (
-  <Routes>
-
-    <Route
-      path="/"
-      element={<LandingPage />}
-    />
-
-    <Route
-      path="/products"
-      element={<ProductsPage />}
-    />
-
-  </Routes>
-);
+    <div>
+      <AppRoutes /> {/* Badha routes ahiya render thashe */}
+    </div>
+  );
 }
 
 export default App;

@@ -173,8 +173,9 @@ function extractFromOFC(p: OFCProduct, source: "barcode" | "search"): CleanProdu
     : null;
 
   // Nutriscore: "d" → "d", score: 12 → 12
-  const nutriscoreGrade = clean(p.nutriscore_grade) || null;
-  const nutriscoreScore = p.nutriscore_score ?? null;
+  let nutriscoreGrade = clean(p.nutriscore_grade) || null;
+  if (nutriscoreGrade === "not-applicable") nutriscoreGrade = null;
+  const nutriscoreScore = (p.nutriscore_score != null && p.nutriscore_score >= 0) ? p.nutriscore_score : null;
 
   // NOVA group: 4 = ultra-processed
   const novaGroup = p.nova_group || null;

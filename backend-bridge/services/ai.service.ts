@@ -1,12 +1,6 @@
 // ═══════════════════════════════════════════════════════
 // FILE: src/services/ai.service.ts
-// Auto-classifies unrecognized ingredients with OpenRouter and
-// writes them into the ML ingredient database
-// (backend-ml/data/ingredients_db.json), which the ML service
-// hot-reloads on the next analysis.
-//
-// All unknown ingredients are sent in ONE request; the model returns
-// classifications for all of them at once.
+// Auto-classifies unrecognized ingredients (OLD SCHEMA: penalty/bonus)
 // ═══════════════════════════════════════════════════════
 
 import { resolve } from "path";
@@ -51,10 +45,19 @@ function extractJson(text: string): any {
 function normalizeEntry(raw: any, originalName: string): IngredientEntry | null {
   const cat = String(raw?.category || "").toLowerCase() as Category;
   if (!VALID.includes(cat)) return null;
+  
+  // Ensure penalty is 0-25 and bonus is 0-12 strictly
+  const penalty = clamp(Number(raw?.penalty) || 0, 0, 25);
+  const bonus = clamp(Number(raw?.bonus) || 0, 0, 12);
+
+  // Logical check: Good items shouldn't have penalty, Harmful shouldn't have bonus
+  if (cat === "good" && penalty > 0) return null;
+  if ((cat === "harmful" || cat === "warning") && bonus > 0) return null;
+
   return {
     category: cat,
-    penalty: clamp(Number(raw?.penalty) || 0, 0, 25),
-    bonus: clamp(Number(raw?.bonus) || 0, 0, 12),
+    penalty: penalty,
+    bonus: bonus,
     reason: String(raw?.reason || `AI-classified as ${cat}.`).trim(),
   };
 }
@@ -65,16 +68,16 @@ export async function classifyIngredients(names: string[]): Promise<Record<strin
   );
   if (cleaned.length === 0 || !API_KEY) return {};
 
-  const prompt = `You are a food-science classifier for a health-scoring app.
+  const prompt = `You are a STRICT food-science classifier for a health-scoring app.
 Classify EACH of these food ingredients:
-${cleaned.map((n, i) => `${i + 1}. ${n}`).join("\n")}
+ ${cleaned.map((n, i) => `${i + 1}. ${n}`).join("\n")}
 
 Rules for each ingredient:
 - category: exactly one of "good", "neutral", "warning", "harmful"
   (good = beneficial/natural/wholesome; neutral = harmless processed staple;
    warning = mildly processed/additive to limit; harmful = additive/preservative/chemical to avoid)
-- penalty: integer 0-25 (how much it lowers the health score; 0 if good/neutral)
-- bonus: integer 0-12 (how much it raises the score; 0 if not good)
+- penalty: integer 0-25 (how much it lowers the health score; MUST be 0 if good/neutral)
+- bonus: integer 0-12 (how much it raises the score; MUST be 0 if warning/harmful)
 - reason: one short sentence (max ~15 words)
 
 Respond with ONLY a JSON object mapping each ingredient name (lowercase) to its classification.

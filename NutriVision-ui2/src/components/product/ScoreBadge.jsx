@@ -1,12 +1,12 @@
 import { motion } from "framer-motion";
 
-// Verdict label → fallback hex (matches backend VerdictColor enum)
+// Verdict label → fallback hex (matches our Natural Earthy Palette)
 const FALLBACK = {
-  Excellent: "#606c38",
-  Good: "#7a8a4a",
-  Moderate: "#dda15e",
-  Caution: "#bc6c25",
-  Avoid: "#dc3232",
+  Excellent: "#606c38", // Olive Leaf
+  Good: "#7a8a4a",      // Lighter Olive
+  Moderate: "#dda15e",  // Copper Wood
+  Caution: "#bc6c25",   // Darker Brown/Orange
+  Avoid: "#c1121f",     // Deep Natural Red (instead of harsh #dc3232)
 };
 
 function labelFromScore(score) {
@@ -24,20 +24,30 @@ export default function ScoreBadge({ score = 0, verdict, className = "" }) {
   const emoji = verdict?.emoji || "";
 
   return (
-    <div className={`flex items-center gap-3 ${className}`}>
+    <div className={`flex items-center gap-4 ${className}`}>
+      {/* Score Box with 3D Ring Effect */}
       <div
-        className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl text-2xl font-bold text-white shadow-md"
-        style={{ backgroundColor: color }}
+        className="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-[1.25rem] text-3xl font-extrabold text-white shadow-lg ring-4 ring-white"
+        style={{ 
+          backgroundColor: color,
+          boxShadow: `0 10px 15px -3px ${color}40` // Subtle shadow of the same color
+        }}
       >
         {score}
       </div>
-      <div>
-        <div className="flex items-center gap-1.5 text-lg font-semibold" style={{ color }}>
-          <span>{emoji}</span>
-          <span>{label}</span>
+      
+      {/* Verdict & Message */}
+      <div className="space-y-1">
+        <div className="flex items-center gap-2">
+          {emoji && <span className="text-xl">{emoji}</span>}
+          <span className="text-xl font-bold" style={{ color }}>
+            {label}
+          </span>
         </div>
         {verdict?.message && (
-          <p className="max-w-xs text-sm text-gray-500">{verdict.message}</p>
+          <p className="max-w-xs text-sm leading-relaxed text-[#606c38]/70">
+            {verdict.message}
+          </p>
         )}
       </div>
     </div>
@@ -51,19 +61,32 @@ export function ScoreBar({ score = 0, verdict }) {
 
   return (
     <div>
-      <div className="mb-1.5 flex items-center justify-between text-sm">
-        <span className="font-medium text-black-forest">Health Score</span>
-        <span className="font-bold" style={{ color }}>
-          {score} / 100
-        </span>
+      <div className="mb-2 flex items-center justify-between text-sm">
+        <span className="font-semibold text-[#283618]">Health Score</span>
+        <div className="flex items-center gap-2">
+          <span 
+            className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider" 
+            style={{ backgroundColor: `${color}20`, color: color }}
+          >
+            {label}
+          </span>
+          <span className="font-extrabold text-[#283618]">
+            {score} / 100
+          </span>
+        </div>
       </div>
-      <div className="h-3 w-full overflow-hidden rounded-full bg-vanilla-cream">
+      
+      {/* Track */}
+      <div className="relative h-4 w-full overflow-hidden rounded-full bg-[#fefae0] ring-1 ring-inset ring-[#e4e2c7]">
         <motion.div
           initial={{ width: 0 }}
           animate={{ width: `${score}%` }}
-          transition={{ duration: 0.9, ease: "easeOut" }}
-          className="h-3 rounded-full"
-          style={{ backgroundColor: color }}
+          transition={{ duration: 1, ease: "easeInOut" }}
+          className="h-full rounded-full"
+          style={{ 
+            backgroundColor: color,
+            boxShadow: `0 0 8px ${color}80` // Glowing effect at the end of the bar
+          }}
         />
       </div>
     </div>

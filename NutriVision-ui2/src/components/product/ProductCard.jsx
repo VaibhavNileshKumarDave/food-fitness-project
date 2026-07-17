@@ -6,45 +6,58 @@ export default function ProductCard({ product }) {
   const verdict = product?.verdict;
   const img = product?.imageUrl;
 
+  // Color logic based on score (Green, Amber, Brown/Red)
+  const scoreBg = verdict?.color === "Green" || score >= 55 
+    ? "#606c38" 
+    : verdict?.color === "Yellow" || score >= 40 
+    ? "#dda15e" 
+    : "#bc6c25";
+
   return (
     <Link
       to={`/products/${product._id}`}
-      className="group flex flex-col overflow-hidden rounded-3xl bg-white/80 p-4 shadow-sm ring-1 ring-vanilla-cream backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+      className="group flex flex-col overflow-hidden rounded-3xl bg-white p-4 shadow-sm ring-1 ring-[#e4e2c7] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:ring-[#dda15e]"
     >
-      <div className="relative mb-3 h-40 overflow-hidden rounded-2xl bg-gradient-to-br from-olive-leaf/5 to-copperwood/5">
+      {/* Image Section */}
+      <div className="relative mb-4 h-40 overflow-hidden rounded-2xl bg-[#fefae0]">
         {img ? (
           <img
             src={img}
             alt={product.name}
-            className="h-full w-full object-contain p-2 transition-transform duration-500 group-hover:scale-105"
+            className="h-full w-full object-contain p-3 transition-transform duration-500 group-hover:scale-110"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-olive-leaf/30">
-            <span className="text-4xl">🍎</span>
+          <div className="flex h-full w-full items-center justify-center text-[#606c38]/30">
+            <span className="text-5xl">🥦</span>
           </div>
         )}
       </div>
 
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <h5 className="truncate font-semibold text-black-forest">{product.name}</h5>
+      {/* Info & Score Section */}
+      <div className="flex flex-grow items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <h5 className="truncate text-base font-bold text-[#283618]">
+            {product.name}
+          </h5>
           {product.brand && (
-            <p className="truncate text-sm text-gray-500">{product.brand}</p>
+            <p className="truncate text-sm text-[#606c38]/80">
+              {product.brand}
+            </p>
           )}
         </div>
+
+        {/* Score Badge */}
         <div
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-bold text-white"
-          style={{
-            backgroundColor:
-              verdict?.color || (score >= 55 ? "#606c38" : score >= 40 ? "#dda15e" : "#dc3232"),
-          }}
+          className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-2xl text-lg font-extrabold text-white shadow-md transition-transform duration-300 group-hover:scale-110"
+          style={{ backgroundColor: scoreBg }}
         >
           {score}
         </div>
       </div>
 
+      {/* Category Tag */}
       {product.category && (
-        <span className="mt-2 inline-block w-fit rounded-full bg-cornsilk px-3 py-1 text-xs font-medium text-olive-leaf">
+        <span className="mt-4 inline-block w-fit rounded-full bg-[#f6e4c0] px-3 py-1 text-xs font-semibold text-[#606c38] capitalize">
           {product.category}
         </span>
       )}

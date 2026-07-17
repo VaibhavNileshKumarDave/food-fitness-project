@@ -1,11 +1,15 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
-import { Loader2, ArrowLeft, Save } from "lucide-react";
+import { Loader2, ArrowLeft, Save, Pencil } from "lucide-react";
 import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
 import Container from "../components/ui/Container";
 import Button from "../components/ui/Button";
 import { getProduct, updateProduct } from "../services/api";
+
+// Consistent Input Styles
+const inputClass = "w-full rounded-xl border border-[#e4e2c7] bg-[#fefae0]/30 px-4 py-2.5 text-[#283618] placeholder:text-[#606c38]/40 outline-none transition focus:border-[#dda15e] focus:ring-2 focus:ring-[#dda15e]/30";
+const disabledClass = "w-full cursor-not-allowed rounded-xl border border-[#e4e2c7] bg-[#f6e4c0]/30 px-4 py-2.5 text-[#606c38]/50 outline-none";
 
 const EditProductPage = () => {
   const { id } = useParams();
@@ -53,133 +57,136 @@ const EditProductPage = () => {
     }
   };
 
+  // 1. Loading State
   if (loading) {
     return (
       <>
         <Navbar />
-        <div className="flex min-h-screen items-center justify-center bg-cornsilk text-olive-leaf">
+        <div className="flex min-h-screen items-center justify-center bg-[#f4f4f0] text-[#606c38]">
           <Loader2 size={32} className="animate-spin" />
         </div>
       </>
     );
   }
 
+  // 2. Error State
   if (!form) {
     return (
       <>
         <Navbar />
-        <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-cornsilk">
-          <p className="text-gray-600">{error || "Product not found."}</p>
+        <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#f4f4f0]">
+          <p className="text-lg font-medium text-[#bc6c25]">{error || "Product not found."}</p>
           <Link to="/products">
-            <Button>Back to products</Button>
+            <Button className="bg-[#606c38] text-white hover:bg-[#283618]">Back to products</Button>
           </Link>
         </main>
       </>
     );
   }
 
+  // 3. Main Render
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-cornsilk pt-28 pb-20">
+      <main className="min-h-screen bg-[#f4f4f0] pt-28 pb-20">
         <Container className="max-w-3xl">
           <Link
             to={`/products/${id}`}
-            className="mb-4 inline-flex items-center gap-1.5 text-sm text-olive-leaf hover:underline"
+            className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-[#606c38] transition hover:text-[#bc6c25]"
           >
             <ArrowLeft size={16} /> Back to product
           </Link>
-          <h2>Edit Product</h2>
+
+          <div className="flex items-center gap-3">
+            <div className="rounded-xl bg-[#dda15e] p-2 text-white">
+              <Pencil size={24} />
+            </div>
+            <h2 className="text-3xl font-bold text-[#283618]">Edit Product</h2>
+          </div>
 
           <form
             onSubmit={handleSubmit}
-            className="mt-8 space-y-6 rounded-3xl bg-white/80 p-6 shadow-sm ring-1 ring-vanilla-cream backdrop-blur-sm sm:p-8"
+            className="mt-8 space-y-8 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-[#e4e2c7] sm:p-8"
           >
-            <div className="grid gap-4 sm:grid-cols-2">
+            {/* Basic Info Grid */}
+            <div className="grid gap-5 sm:grid-cols-2">
               <Field label="Product name">
-                <input value={form.name} onChange={set("name")} />
+                <input className={inputClass} value={form.name} onChange={set("name")} />
               </Field>
-              <Field label="Barcode">
-                <input value={form.barcode || ""} disabled className="opacity-60" />
+              <Field label="Barcode (Locked)">
+                <input className={disabledClass} value={form.barcode || ""} disabled />
               </Field>
               <Field label="Brand">
-                <input value={form.brand || ""} onChange={set("brand")} />
+                <input className={inputClass} value={form.brand || ""} onChange={set("brand")} />
               </Field>
               <Field label="Category">
-                <input value={form.category || ""} onChange={set("category")} />
+                <input className={inputClass} value={form.category || ""} onChange={set("category")} />
               </Field>
               <Field label="Image URL">
-                <input
-                  value={form.imageUrl || ""}
-                  onChange={set("imageUrl")}
-                  placeholder="https://…"
-                />
+                <input className={inputClass} value={form.imageUrl || ""} onChange={set("imageUrl")} placeholder="https://…" />
               </Field>
               <Field label="Serving size">
-                <input
-                  value={form.servingSize || ""}
-                  onChange={set("servingSize")}
-                />
+                <input className={inputClass} value={form.servingSize || ""} onChange={set("servingSize")} />
               </Field>
               <Field label="Allergens (comma separated)">
-                <input value={form.allergens || ""} onChange={set("allergens")} />
+                <input className={inputClass} value={form.allergens || ""} onChange={set("allergens")} />
               </Field>
               <Field label="NOVA group">
-                <select value={form.novaGroup || ""} onChange={set("novaGroup")}>
+                <select className={inputClass} value={form.novaGroup || ""} onChange={set("novaGroup")}>
                   <option value="">Unknown</option>
                   {[1, 2, 3, 4].map((n) => (
-                    <option key={n} value={n}>
-                      {n}
-                    </option>
+                    <option key={n} value={n}>Group {n}</option>
                   ))}
                 </select>
               </Field>
               <Field label="Nutri-Score grade">
-                <select
-                  value={form.nutriscoreGrade || ""}
-                  onChange={set("nutriscoreGrade")}
-                >
+                <select className={inputClass} value={form.nutriscoreGrade || ""} onChange={set("nutriscoreGrade")}>
                   <option value="">Unknown</option>
                   {["a", "b", "c", "d", "e"].map((g) => (
-                    <option key={g} value={g}>
-                      {g.toUpperCase()}
-                    </option>
+                    <option key={g} value={g}>{g.toUpperCase()}</option>
                   ))}
                 </select>
               </Field>
               <Field label="Nutri-Score score">
-                <input
-                  value={form.nutriscoreScore || ""}
-                  onChange={set("nutriscoreScore")}
-                  placeholder="0-100"
-                />
+                <input className={inputClass} type="number" value={form.nutriscoreScore || ""} onChange={set("nutriscoreScore")} placeholder="0-100" />
               </Field>
             </div>
 
-            <label className="block">
-              <span className="mb-2 block">Extracted / Ingredient Text</span>
+            {/* Extracted Text Area */}
+            <div className="border-t border-[#e4e2c7] pt-6">
+              <span className="mb-2 block text-sm font-semibold text-[#283618]">
+                Extracted / Ingredient Text
+              </span>
               <textarea
                 value={form.extractedText || ""}
                 onChange={set("extractedText")}
-                rows={4}
-                className="w-full"
+                rows={5}
+                className={`${inputClass} resize-none`}
               />
-            </label>
+              <p className="mt-2 text-xs text-[#606c38]/60">
+                Editing this text will update the raw ingredients list for future analysis.
+              </p>
+            </div>
 
+            {/* Error & Submit */}
             {error && (
-              <p className="rounded-xl bg-red-50 px-4 py-2 text-sm text-red-600">
+              <p className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-600 ring-1 ring-red-200">
                 {error}
               </p>
             )}
 
-            <Button type="submit" className="w-full" disabled={saving}>
+            <Button 
+              type="submit" 
+              className="w-full bg-[#606c38] py-3 text-base font-bold text-white hover:bg-[#283618] disabled:opacity-50" 
+              disabled={saving}
+            >
               {saving ? (
                 <>
-                  <Loader2 size={16} className="animate-spin" /> Saving…
+                  <Loader2 size={18} className="animate-spin" /> Saving…
                 </>
               ) : (
                 <>
-                  <Save size={16} /> Save Changes
+                  <Save size={18} /> Save Changes
                 </>
               )}
             </Button>
@@ -191,6 +198,7 @@ const EditProductPage = () => {
   );
 };
 
+// Helper: Convert DB product to form state
 function toForm(p) {
   return {
     name: p.name || "",
@@ -209,7 +217,7 @@ function toForm(p) {
 
 const Field = ({ label, children }) => (
   <label className="block">
-    <span className="mb-2 block">{label}</span>
+    <span className="mb-2 block text-sm font-medium text-[#283618]">{label}</span>
     {children}
   </label>
 );

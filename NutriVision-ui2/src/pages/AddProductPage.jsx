@@ -1,12 +1,15 @@
 import { useState } from "react";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Loader2, ImagePlus, X, ArrowLeft } from "lucide-react";
+import { Loader2, ImagePlus, X, ArrowLeft, Sparkles } from "lucide-react";
 import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
 import Container from "../components/ui/Container";
 import Button from "../components/ui/Button";
 import { addManualProduct, fileToBase64 } from "../services/api";
+
+// Common input class for consistency
+const inputClass = "w-full rounded-xl border border-[#e4e2c7] bg-[#fefae0]/30 px-4 py-2.5 text-[#283618] placeholder:text-[#606c38]/40 outline-none transition focus:border-[#dda15e] focus:ring-2 focus:ring-[#dda15e]/30";
 
 const AddProductPage = () => {
   const [params] = useSearchParams();
@@ -37,7 +40,6 @@ const AddProductPage = () => {
     const b64 = await fileToBase64(file);
     setImageBase64(b64);
     setImagePreview(b64);
-    // also use the photo as the product image if no URL given
     if (!form.imageUrl) setForm((f) => ({ ...f, imageUrl: b64 }));
   };
 
@@ -91,57 +93,64 @@ const AddProductPage = () => {
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-cornsilk pt-28 pb-20">
+      <main className="min-h-screen bg-[#f4f4f0] pt-28 pb-20">
         <Container className="max-w-3xl">
           <Link
             to="/scan"
-            className="mb-4 inline-flex items-center gap-1.5 text-sm text-olive-leaf hover:underline"
+            className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-[#606c38] transition hover:text-[#bc6c25]"
           >
             <ArrowLeft size={16} /> Back to scan
           </Link>
 
-          <h2>Add a Product Manually</h2>
-          <p className="mt-3 text-gray-600">
+          <div className="flex items-center gap-3">
+            <div className="rounded-xl bg-[#606c38] p-2 text-white">
+              <Sparkles size={24} />
+            </div>
+            <h2 className="text-3xl font-bold text-[#283618]">Add a Product Manually</h2>
+          </div>
+          
+          <p className="mt-3 text-[#606c38]/80">
             Fill in the details. Add ingredients by typing them or by uploading a
             photo — we'll run OCR and analyze them for you.
           </p>
 
           <motion.form
             onSubmit={handleSubmit}
-            className="mt-8 space-y-6 rounded-3xl bg-white/80 p-6 shadow-sm ring-1 ring-vanilla-cream backdrop-blur-sm sm:p-8"
+            className="mt-8 space-y-8 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-[#e4e2c7] sm:p-8"
           >
-            <div className="grid gap-4 sm:grid-cols-2">
+            {/* Basic Info Grid */}
+            <div className="grid gap-5 sm:grid-cols-2">
               <Field label="Product name *">
-                <input value={form.productName} onChange={set("productName")} placeholder="e.g. Homemade Granola" />
+                <input className={inputClass} value={form.productName} onChange={set("productName")} placeholder="e.g. Homemade Granola" />
               </Field>
               <Field label="Barcode">
-                <input value={form.barcode} onChange={set("barcode")} placeholder="optional" />
+                <input className={inputClass} value={form.barcode} onChange={set("barcode")} placeholder="optional" />
               </Field>
               <Field label="Brand">
-                <input value={form.brand} onChange={set("brand")} placeholder="optional" />
+                <input className={inputClass} value={form.brand} onChange={set("brand")} placeholder="optional" />
               </Field>
               <Field label="Category">
-                <input value={form.category} onChange={set("category")} placeholder="e.g. Biscuits" />
+                <input className={inputClass} value={form.category} onChange={set("category")} placeholder="e.g. Biscuits" />
               </Field>
               <Field label="Serving size">
-                <input value={form.servingSize} onChange={set("servingSize")} placeholder="e.g. 100g" />
+                <input className={inputClass} value={form.servingSize} onChange={set("servingSize")} placeholder="e.g. 100g" />
               </Field>
               <Field label="Image URL">
-                <input value={form.imageUrl} onChange={set("imageUrl")} placeholder="https://…" />
+                <input className={inputClass} value={form.imageUrl} onChange={set("imageUrl")} placeholder="https://…" />
               </Field>
               <Field label="Allergens (comma separated)">
-                <input value={form.allergens} onChange={set("allergens")} placeholder="gluten, milk" />
+                <input className={inputClass} value={form.allergens} onChange={set("allergens")} placeholder="gluten, milk" />
               </Field>
               <Field label="NOVA group">
-                <select value={form.novaGroup} onChange={set("novaGroup")}>
+                <select className={inputClass} value={form.novaGroup} onChange={set("novaGroup")}>
                   <option value="">Unknown</option>
                   {[1, 2, 3, 4].map((n) => (
-                    <option key={n} value={n}>{n}</option>
+                    <option key={n} value={n}>Group {n}</option>
                   ))}
                 </select>
               </Field>
               <Field label="Nutri-Score grade">
-                <select value={form.nutriscoreGrade} onChange={set("nutriscoreGrade")}>
+                <select className={inputClass} value={form.nutriscoreGrade} onChange={set("nutriscoreGrade")}>
                   <option value="">Unknown</option>
                   {["a", "b", "c", "d", "e"].map((g) => (
                     <option key={g} value={g}>{g.toUpperCase()}</option>
@@ -150,54 +159,63 @@ const AddProductPage = () => {
               </Field>
             </div>
 
-            {/* Ingredients */}
-            <div>
-              <span className="mb-2 block font-medium">Ingredients *</span>
+            {/* Ingredients Section */}
+            <div className="border-t border-[#e4e2c7] pt-6">
+              <span className="mb-2 block text-sm font-semibold text-[#283618]">
+                Ingredients *
+              </span>
               <textarea
                 value={form.ingredientsText}
                 onChange={set("ingredientsText")}
                 rows={4}
                 placeholder="Type ingredients separated by commas, OR upload a photo below."
-                className="w-full"
+                className={`${inputClass} resize-none`}
               />
 
-              {/* Photo upload */}
-              <div className="mt-3">
+              {/* Photo upload UI */}
+              <div className="mt-4">
                 {imagePreview ? (
                   <div className="relative inline-block">
                     <img
                       src={imagePreview}
                       alt="preview"
-                      className="h-40 rounded-2xl object-contain ring-1 ring-vanilla-cream"
+                      className="h-40 rounded-2xl object-contain ring-1 ring-[#e4e2c7] bg-[#fefae0]"
                     />
                     <button
                       type="button"
                       onClick={removeImage}
-                      className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-red-500 text-white shadow"
+                      className="absolute -right-3 -top-3 flex h-8 w-8 items-center justify-center rounded-full bg-[#bc6c25] text-white shadow-md transition hover:bg-red-600"
                     >
-                      <X size={14} />
+                      <X size={16} />
                     </button>
                   </div>
                 ) : (
-                  <label className="flex w-fit cursor-pointer items-center gap-2 rounded-full bg-olive-leaf/10 px-4 py-2 text-sm font-semibold text-olive-leaf transition hover:bg-olive-leaf/20">
-                    <ImagePlus size={16} /> Upload ingredient photo (OCR)
+                  <label className="flex w-fit cursor-pointer items-center gap-2 rounded-xl bg-[#606c38]/10 px-4 py-2.5 text-sm font-semibold text-[#606c38] transition hover:bg-[#606c38]/20">
+                    <ImagePlus size={18} /> Upload ingredient photo (OCR)
                     <input type="file" accept="image/*" className="hidden" onChange={handleImage} />
                   </label>
                 )}
-                <p className="mt-1 text-xs text-gray-500">
-                  We'll extract the text from the photo and analyze it.
+                <p className="mt-2 text-xs text-[#606c38]/60">
+                  We'll extract the text from the photo and analyze it automatically.
                 </p>
               </div>
             </div>
 
+            {/* Error & Submit */}
             {error && (
-              <p className="rounded-xl bg-red-50 px-4 py-2 text-sm text-red-600">{error}</p>
+              <p className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-600 ring-1 ring-red-200">
+                {error}
+              </p>
             )}
 
-            <Button type="submit" className="w-full" disabled={loading}>
+            <Button 
+              type="submit" 
+              className="w-full bg-[#606c38] py-3 text-base font-bold hover:bg-[#283618] disabled:opacity-50" 
+              disabled={loading}
+            >
               {loading ? (
                 <>
-                  <Loader2 size={16} className="animate-spin" /> Analyzing & saving…
+                  <Loader2 size={18} className="animate-spin" /> Analyzing & saving…
                 </>
               ) : (
                 "Submit & Analyze"
@@ -213,7 +231,7 @@ const AddProductPage = () => {
 
 const Field = ({ label, children }) => (
   <label className="block">
-    <span className="mb-2 block">{label}</span>
+    <span className="mb-2 block text-sm font-medium text-[#283618]">{label}</span>
     {children}
   </label>
 );
