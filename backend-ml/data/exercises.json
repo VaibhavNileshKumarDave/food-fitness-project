@@ -1,0 +1,122 @@
+{
+  "goals": {
+    "Weight Loss": {
+      "focus": "Fat Loss & Metabolic Conditioning",
+      "routines": [
+        {
+          "exercise": "Brisk Walking",
+          "type": "Cardio",
+          "duration": "45 mins",
+          "frequency": { "days_per_week": 5 },
+          "difficulty": "Beginner",
+          "equipment": "None",
+          "estimated_calories_per_hour": 300
+        },
+        {
+          "exercise": "Full Body Dumbbell Circuit",
+          "type": "Strength & Cardio",
+          "duration": "30 mins",
+          "frequency": { "days_per_week": 4 },
+          "difficulty": "Intermediate",
+          "equipment": "Dumbbells",
+          "estimated_calories_per_hour": 450
+        },
+        {
+          "exercise": "HIIT Sprints",
+          "type": "Cardio",
+          "duration": "20 mins",
+          "frequency": { "days_per_week": 3 },
+          "difficulty": "Advanced",
+          "equipment": "None",
+          "estimated_calories_per_hour": 600
+        }
+      ]
+    },
+    "Weight Gain": {
+      "focus": "Hypertrophy & Strength Training",
+      "routines": [
+        {
+          "exercise": "Bodyweight Squats & Pushups",
+          "type": "Strength",
+          "duration": "30 mins",
+          "frequency": { "days_per_week": 3 },
+          "difficulty": "Beginner",
+          "equipment": "None",
+          "estimated_calories_per_hour": 250
+        },
+        {
+          "exercise": "Upper/Lower Body Split",
+          "type": "Strength",
+          "duration": "60 mins",
+          "frequency": { "days_per_week": 4 },
+          "difficulty": "Intermediate",
+          "equipment": "Gym",
+          "estimated_calories_per_hour": 350
+        }
+      ]
+    },
+    "Maintain": {
+      "focus": "Overall Health, Mobility & Endurance",
+      "routines": [
+        {
+          "exercise": "Yoga or Pilates",
+          "type": "Mobility & Core",
+          "duration": "45 mins",
+          "frequency": { "days_per_week": 3 },
+          "difficulty": "Beginner",
+          "equipment": "Mat",
+          "estimated_calories_per_hour": 200
+        },
+        {
+          "exercise": "Moderate Swimming or Cycling",
+          "type": "Cardio",
+          "duration": "45 mins",
+          "frequency": { "days_per_week": 3 },
+          "difficulty": "Intermediate",
+          "equipment": "Pool or Bicycle",
+          "estimated_calories_per_hour": 400
+        }
+      ]
+    }
+  },
+  "modifications": {
+    "medical": {
+      "hypertension": [
+        "Avoid heavy lifting that causes straining or breath-holding (Valsalva maneuver).",
+        "Prioritize Low-Intensity Steady State (LISS) cardio."
+      ],
+      "diabetes": [
+        "Exercise at the same time daily to help stabilize blood sugar.",
+        "Keep fast-acting carbohydrates nearby during workouts."
+      ]
+    },
+    "bmi": {
+      "Obese": [
+        "Avoid high-impact jumping exercises initially to protect joints.",
+        "Start with walking, swimming, or stationary cycling."
+      ],
+      "Underweight": [
+        "Limit excessive steady-state cardio.",
+        "Focus on resistance training to build muscle mass."
+      ]
+    },
+    "age": {
+      "Senior": [
+        "Prioritize low-impact exercises and mobility work.",
+        "Incorporate balance training to prevent falls."
+      ]
+    }
+  },
+  "intensity_notes": {
+    "Beginner": "Focus heavily on form and consistency. Start with lighter weights and lower volume.",
+    "Intermediate": "Maintain a challenging but sustainable intensity. Focus on steady volume progression.",
+    "Advanced": "Incorporate progressive overload, drop sets, and higher intensity intervals to break plateaus."
+  },
+  "safety_notes": {
+    "general": [
+      "Always include a 5-10 minute dynamic warm-up before starting.",
+      "Stay hydrated throughout your workout.",
+      "Stop immediately if you feel sharp pain, dizziness, or shortness of breath."
+    ]
+  }
+}

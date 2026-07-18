@@ -131,3 +131,190 @@ def extract_text(image_path, preprocess=None):
 
     except Exception as e:
         raise RuntimeError(f"OCR extraction failed: {e}")
+    
+# What I Would Improve
+
+# These aren't bugs—they'll make the recommender much smarter.
+
+# 1. Don't Store Routines as Plain Strings ⭐⭐⭐⭐⭐
+
+# Current:
+
+# "routines": [
+#     "High-Intensity Interval Training (HIIT) - 15-20 mins"
+# ]
+
+# The Python code will later need to parse this text.
+
+# Instead, make it structured.
+
+# Example:
+
+# {
+#     "exercise": "HIIT",
+#     "duration": "15-20 mins",
+#     "type": "Cardio",
+#     "intensity": "High"
+# }
+
+# Then your recommender can do things like:
+
+# Only show cardio
+
+# OR
+
+# Only show strength
+
+# OR
+
+# Change duration
+
+# without string parsing.
+
+# 2. Frequency
+
+# Current
+
+# "frequency"
+
+# ↓
+
+# "4-5 days per week"
+
+# Better
+
+# "frequency": {
+#     "days_per_week": 5
+# }
+
+# or
+
+# "frequency": "5 days/week"
+
+# A consistent format is easier to display and process.
+
+# 3. Calories Burned
+
+# Very useful later.
+
+# Example
+
+# {
+#     "exercise": "Walking",
+#     "duration": "45 min",
+#     "estimated_calories": "250-350"
+# }
+
+# Users love seeing this.
+
+# 4. Difficulty
+
+# Instead of relying only on
+
+# intensity_notes
+
+# I'd add each exercise's difficulty.
+
+# Example
+
+# {
+#     "exercise": "Pushups",
+
+#     "difficulty":"Intermediate"
+# }
+
+# Then
+
+# Beginner
+
+# ↓
+
+# Automatically excluded.
+
+# 5. Equipment
+
+# Example
+
+# {
+#     "equipment":"None"
+# }
+
+# or
+
+# "equipment":"Gym"
+
+# Some users don't have gym access.
+
+# 6. BMI Modifications
+
+# Right now
+
+# Weight Loss
+
+# ↓
+
+# Same plan
+
+# for
+
+# Overweight
+
+# and
+
+# Obese
+
+# That's not ideal.
+
+# Eventually add
+
+# "bmi_modifications": {
+#     "Obese":[
+#         "Avoid jumping exercises initially.",
+#         "Start with walking and cycling."
+#     ],
+#     "Underweight":[
+#         "Avoid excessive cardio."
+#     ]
+# }
+# 7. Age Modifications
+
+# Very useful.
+
+# Example
+
+# "age_modifications": {
+#     "Senior":[
+#         "Low impact exercises.",
+#         "Balance training."
+#     ]
+# }
+# 8. Safety Notes
+
+# Instead of mixing them inside modifications,
+
+# I'd create
+
+# "safety_notes": {
+#     "general":[
+#         "...",
+#         "..."
+#     ]
+# }
+
+# Then every recommendation automatically includes them.
+
+# Suggested Structure
+
+# I'd slightly redesign each routine like this:
+
+# {
+#   "exercise": "Brisk Walking",
+#   "type": "Cardio",
+#   "duration": "45 mins",
+#   "frequency": "5 days/week",
+#   "difficulty": "Beginner",
+#   "equipment": "None",
+#   "estimated_calories": "250-350"
+# }
+
+# This gives your recommender much more flexibility without complicating the JSON.

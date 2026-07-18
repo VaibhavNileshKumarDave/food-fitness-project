@@ -24,7 +24,7 @@ def load_ingredients_db(json_path="data/ingredients_db.json"):
 
 def calculate_score(ingredients):
     """
-    Calculate food health score based on position-weighted penalties 
+    Calculate food health score based on position-weighted penalties
     and fuzzy string matching.
 
     Args:

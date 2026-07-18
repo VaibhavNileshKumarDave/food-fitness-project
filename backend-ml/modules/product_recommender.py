@@ -2,6 +2,7 @@ import json
 import os
 from functools import lru_cache
 
+from modules import nutrition_rules
 
 # -----------------------------
 # Global Fallback Constants
@@ -129,6 +130,38 @@ def detect_product_category(
 
     return best_category
 
+# Future improvement
+
+# Currently:
+
+# if keyword in searchable_text:
+#     score += 1
+
+# All keywords have equal weight.
+
+# Example
+
+# chips
+
+# and
+
+# potato
+
+# both contribute
+
+# +1
+
+# Later you could support weighted keywords in recommendations.json.
+
+# Example
+
+# "keywords":[
+#     {"name":"chips","weight":3},
+#     {"name":"potato","weight":1}
+# ]
+
+# Not necessary now.
+
 def _select_recommendations(category, user_profile, recommendation_db):
     """
     Select recommendation lists based on the user's profile.
@@ -147,32 +180,57 @@ def _select_recommendations(category, user_profile, recommendation_db):
         recommendation_sets.get("general", [])
     )
 
-    # Goal-based recommendations
-    goal = user_profile.get("goal", "").lower().replace(" ", "_")
+    # 2. Goal-based recommendations
+    if nutrition_rules.is_weight_loss(user_profile):
+        recommendations.extend(recommendation_sets.get("weight_loss", []))
+        
+    if nutrition_rules.is_weight_gain(user_profile):
+        recommendations.extend(recommendation_sets.get("weight_gain", []))
 
-    if goal:
-        recommendations.extend(
-            recommendation_sets.get(goal, [])
-        )
+    # 3. Medical condition recommendations
+    if nutrition_rules.is_diabetes(user_profile):
+        recommendations.extend(recommendation_sets.get("diabetes", []))
+        
+    if nutrition_rules.is_hypertension(user_profile):
+        recommendations.extend(recommendation_sets.get("hypertension", []))
 
-    # Medical-condition recommendations
-    for condition in user_profile.get("medical_conditions", []):
+    # 4. Specific nutrient requirements
+    if nutrition_rules.is_high_protein(user_profile):
+        recommendations.extend(recommendation_sets.get("high_protein", []))
 
-        key = condition.lower().replace(" ", "_")
-
-        recommendations.extend(
-            recommendation_sets.get(key, [])
-        )
-
-    # Diet-based recommendations
-    diet = user_profile.get("diet", "").lower()
-
-    if diet:
-        recommendations.extend(
-            recommendation_sets.get(diet, [])
-        )
+    # 5. Diet-based recommendations
+    diet = str(user_profile.get("diet", "")).lower()
+    
+    if "vegetarian" in diet:
+        recommendations.extend(recommendation_sets.get("vegetarian", []))
+        
+    if "vegan" in diet:
+        recommendations.extend(recommendation_sets.get("vegan", []))
 
     return recommendations
+
+# Small improvement
+
+# Instead of
+
+# diet = ...
+
+# then
+
+# if "vegetarian" in diet
+
+# I'd use
+
+# nutrition_rules.is_vegetarian(profile)
+
+# nutrition_rules.is_vegan(profile)
+
+# You already wrote those helper functions.
+
+# Use them here too.
+
+# That keeps all diet logic inside one file.
+
 
 def _deduplicate_recommendations(recommendations):
     """
@@ -191,6 +249,20 @@ def _deduplicate_recommendations(recommendations):
             unique.append(item)
 
     return unique
+
+# Tiny suggestion
+
+# If there are no medical conditions, you currently skip that section.
+
+# That's perfectly fine.
+
+# Later you might also mention diet.
+
+# Example
+
+# Applied Vegetarian preferences.
+
+# Not required.
 
 def _filter_allergies(recommendations, user_profile):
     """
@@ -318,55 +390,145 @@ def recommend_products(product, user_profile):
         "alternatives": final_recommendations
     }
 
-# load_recommendations()
-# detect_product_category(
-#     product_name,
-#     matched_ingredients,
-#     recommendation_db
-# )
-# recommend_products(product, user_profile)
+# Minor Improvements
+# 1. Normalize User Profile
 
-# Expected Final Inpul JSON
+# Currently
 
-# {
-#     "product": {
-#         "name": "Kurkure Masala Munch",
-#         "score": 42,
-#         "color": "Red",
-#         "ingredients": [...]
-#     },
+# recommend_products(product,user_profile)
 
-#     "user": {
-#         "age": 23,
-#         "gender": "Male",
-#         "height": 180,
-#         "weight": 92,
+# assumes the profile is already normalized.
 
-#         "goal": "Weight Loss",
+# I'd do this at the beginning:
 
-#         "medical_conditions": [
-#             "Diabetes"
-#         ],
+# user_profile = user_profile.normalize_user_profile(user_profile)
 
-#         "allergies": [
-#             "Peanut"
-#         ],
+# (or whatever name you imported).
 
-#         "diet": "Vegetarian"
-#     }
-# }
+# That guarantees every caller gets the same behavior.
 
-# THREE INPUTS
-# Product
+# 2. Better Category Matching
+
+# Current
+
+# keyword in searchable_text
+
+# can produce false positives.
+
+# Example
+
+# bar
 
 # ↓
 
-# Product Rating
+# protein bar
 
 # ↓
 
-# User Health Profile
+# energy bar
 
 # ↓
 
-# Recommendation
+# chocolate bar
+
+# Later
+
+# Regex word boundaries would be even better.
+
+# Not necessary now.
+
+# 3. Recommendation Ranking
+
+# Right now
+
+# general
+
+# ↓
+
+# weight_loss
+
+# ↓
+
+# vegetarian
+
+# ↓
+
+# ...
+
+# are simply concatenated.
+
+# Later you can score each recommendation.
+
+# Example
+
+# Weight Loss
+
+# +5
+
+# Vegetarian
+
+# +3
+
+# High Protein
+
+# +2
+
+# Then sort.
+
+# That will be Phase 3.
+
+# 4. BMI Integration
+
+# You created
+
+# BMI
+
+# BMI Category
+
+# Calories
+
+# in user_profile.py.
+
+# But they aren't used yet.
+
+# Example
+
+# if nutrition_rules.is_obese(profile):
+
+# recommend
+
+# Low calorie snacks
+
+# instead of
+
+# Mixed Nuts
+
+# Similarly,
+
+# if nutrition_rules.is_underweight(profile):
+
+# prioritize energy-dense but healthy foods.
+
+# This is the biggest missing piece in personalization.
+
+# 5. Daily Calories
+
+# You compute
+
+# daily_calorie_target
+
+# but don't use it yet.
+
+# Future idea:
+
+# 1200 kcal target
+
+# ↓
+
+# Recommend low-calorie snacks
+
+# 3000 kcal target
+
+# ↓
+
+# Recommend calorie-dense snacks

@@ -41,6 +41,7 @@ def calculate_score(ingredients):
         # Case 1: Agar % ma quantity chhe (e.g., 40%)
         if unit == "%" and value is not None:
             weightage = value / 100.0
+            
         # Case 2: Agar grams (g) chhe, to total weight khabar nathi, etle position assumption lo
         else:
             weightage = POSITION_WEIGHTS[min(index, 3)]
