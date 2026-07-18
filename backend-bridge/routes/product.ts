@@ -37,7 +37,15 @@ app.post("/scan", async (c) => {
     return c.json({ error: e.message || "Product not found", canAddManually: true }, 404);
   }
 
-  // Step 3: Send to ML
+  // Step 3: Check ingredients before calling ML
+  if (!ofcData.ingredientsText?.trim()) {
+    return c.json({
+      error: "This product was found on Open Food Facts but has no ingredient data listed. Please add it manually with ingredients text or a photo.",
+      canAddManually: true,
+    }, 400);
+  }
+
+  // Step 4: Send to ML
   let mlData: any;
   try {
     mlData = await callML(ofcData.ingredientsText);
@@ -45,7 +53,7 @@ app.post("/scan", async (c) => {
     return c.json({ error: e.message || "ML analysis failed" }, 502);
   }
 
-  // Step 4: Save to DB
+  // Step 5: Save to DB
   const product = await createProduct(ofcData, mlData);
   return c.json({ data: product, message: "Analyzed and saved" });
 });
@@ -73,6 +81,13 @@ app.post("/search", async (c) => {
     ofcData = await fetchByName(query);
   } catch (e: any) {
     return c.json({ error: e.message || "Product not found", canAddManually: true }, 404);
+  }
+
+  if (!ofcData.ingredientsText?.trim()) {
+    return c.json({
+      error: "This product was found on Open Food Facts but has no ingredient data listed. Please add it manually with ingredients text or a photo.",
+      canAddManually: true,
+    }, 400);
   }
 
   let mlData: any;
@@ -121,7 +136,7 @@ app.post("/manual", async (c) => {
     // If photo → OCR + analysis in one ML call
     if (imageBase64 && !rawText) {
       mlData = await callMLImage(imageBase64);
-      rawText = mlData["extract text"];
+      rawText = mlData["extract_text"];
     } else {
       // Text (or text + image, prefer given text) → analyze directly
       mlData = await callML(rawText);
@@ -170,11 +185,15 @@ app.post("/manual", async (c) => {
  *               "extract text", "structured ingredients":[...] }
  */
 async function callML(ingredientsText: string) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 30000);
   const res = await fetch(`${ML_URL}/api/analyze-text`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ ingredients_text: ingredientsText }),
+    signal: controller.signal,
   });
+  clearTimeout(timeout);
   const data: any = await res.json();
   if (data.status === "error") {
     throw new Error(data.message || "ML analysis failed");
@@ -195,10 +214,14 @@ async function callMLImage(imageBase64: string) {
   const form = new FormData();
   form.append("image", file);
 
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 60000);
   const res = await fetch(`${ML_URL}/api/analyze-label`, {
     method: "POST",
     body: form,
+    signal: controller.signal,
   });
+  clearTimeout(timeout);
   const data: any = await res.json();
   if (data.status === "error") {
     throw new Error(data.message || "OCR / ML analysis failed");
@@ -208,7 +231,6 @@ async function callMLImage(imageBase64: string) {
 
 /** Map raw ML response → our analysis sub-document (correct field names!) */
 function buildAnalysis(ml: any) {
-  // ML returns { analysis: { score, color, matched_ingredients, unknown_ingredients } }
   const d = ml?.analysis ?? ml?.data ?? {};
   return {
     color: d.color ?? "Yellow",
@@ -254,6 +276,8 @@ export async function teachMLIngredient(ingredient: {
 /** Create product from OFC + ML data */
 async function createProduct(ofcData: any, mlData: any) {
   const scores = buildScores(mlData);
+  const analysis = buildAnalysis(mlData);
+  const verdict = getVerdictFromScore(scores.overall);
 
   // Find alternatives from DB
   const alternatives = await Product.find({
@@ -280,9 +304,9 @@ async function createProduct(ofcData: any, mlData: any) {
     nutriments: ofcData.nutriments,
     extractedText: ofcData.ingredientsText,
     structuredIngredients: ofcData.structuredIngredients,
-    analysis: buildAnalysis(mlData),
+    analysis,
     scores,
-    verdict: getVerdictFromScore(scores.overall),
+    verdict,
     alternatives: alternatives.map((a: any) => ({
       name: a.name, brand: a.brand, score: a.scores.overall,
       imageUrl: a.imageUrl, barcode: a.barcode,
@@ -309,13 +333,51 @@ app.get("/top", async (c) => {
 
 app.get("/:id", async (c) => {
   const id = c.req.param("id");
-  // Guard: only accept valid 24-char hex ObjectIds
   if (!/^[a-fA-F0-9]{24}$/.test(id)) {
     return c.json({ error: "Not found" }, 404);
   }
   const p = await Product.findById(id);
   if (!p) return c.json({ error: "Not found" }, 404);
-  return c.json({ data: p });
+
+  const currentScore = p.scores?.overall || 0;
+  const category = p.category;
+
+  // 1) Try same-category products with a higher score
+  let alternatives = category
+    ? await Product.find({
+        _id: { $ne: p._id },
+        category,
+        "scores.overall": { $gt: currentScore + 5 },
+      })
+        .sort({ "scores.overall": -1 })
+        .limit(4)
+        .select("name brand scores.overall imageUrl barcode _id")
+        .lean()
+    : [];
+
+  // 2) Fallback — any product with a higher score (regardless of category)
+  if (alternatives.length === 0) {
+    alternatives = await Product.find({
+      _id: { $ne: p._id },
+      "scores.overall": { $gt: currentScore },
+    })
+      .sort({ "scores.overall": -1 })
+      .limit(4)
+      .select("name brand scores.overall imageUrl barcode _id")
+      .lean();
+  }
+
+  const data = p.toObject();
+  data.alternatives = alternatives.map((a: any) => ({
+    _id: a._id,
+    name: a.name,
+    brand: a.brand,
+    score: a.scores.overall,
+    imageUrl: a.imageUrl,
+    barcode: a.barcode,
+  }));
+
+  return c.json({ data });
 });
 
 // ── EDIT a product (full update of editable fields) ──────────────
@@ -351,6 +413,72 @@ app.patch("/:id", async (c) => {
   if (!updated) return c.json({ error: "Not found" }, 404);
 
   return c.json({ data: updated, message: "Updated" });
+});
+
+// ── ML RECOMMENDATIONS for a product ────────────────────────────
+// Calls the ML model's /api/recommend-products endpoint to get
+// personalized healthier alternatives based on the product & default profile.
+app.post("/:id/recommend", async (c) => {
+  const id = c.req.param("id");
+  if (!/^[a-fA-F0-9]{24}$/.test(id)) {
+    return c.json({ error: "Not found" }, 404);
+  }
+  const p = await Product.findById(id);
+  if (!p) return c.json({ error: "Not found" }, 404);
+
+  const userProfile = {
+    goal: "Weight Loss",
+    diet: "Vegetarian",
+    medical_conditions: [] as string[],
+    allergies: (p.allergens || []) as string[],
+  };
+
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    const res = await fetch(`${ML_URL}/api/recommend-products`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        product: {
+          product_name: p.name,
+          score: p.scores?.overall || 0,
+          matched_ingredients: p.analysis?.matchedIngredients || [],
+        },
+        user_profile: userProfile,
+      }),
+      signal: controller.signal,
+    });
+    clearTimeout(timeout);
+    const data: any = await res.json();
+    return c.json({ data });
+  } catch (e: any) {
+    return c.json({ error: e.message || "ML recommendation failed" }, 502);
+  }
+});
+
+// ── ML RECOMMENDATIONS for a guest user (exercise + food) ───────
+app.post("/recommendations", async (c) => {
+  const profile = await c.req.json();
+
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 30000);
+    const res = await fetch(`${ML_URL}/api/recommendations`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(profile),
+      signal: controller.signal,
+    });
+    clearTimeout(timeout);
+    const data: any = await res.json();
+    if (data.status === "error" || data.status === "fail") {
+      return c.json({ error: data.message || "Recommendation failed" }, 400);
+    }
+    return c.json(data);
+  } catch (e: any) {
+    return c.json({ error: e.message || "ML recommendation failed" }, 502);
+  }
 });
 
 // ── RE-ANALYZE a product ─────────────────────────────────────────

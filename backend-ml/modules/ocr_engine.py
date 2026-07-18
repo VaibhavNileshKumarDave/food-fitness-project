@@ -24,14 +24,15 @@ def preprocess_image(image_path):
     if img is None:
         raise FileNotFoundError(f"Image not found: {image_path}")
 
-    # Resize (improves OCR)
-    img = cv2.resize(
-        img,
-        None,
-        fx=2,
-        fy=2,
-        interpolation=cv2.INTER_CUBIC
-    )
+    h, w = img.shape[:2]
+
+    # Resize DOWN if too large (prevents OOM on CPU)
+    max_dim = 1200
+    if h > max_dim or w > max_dim:
+        scale = max_dim / max(h, w)
+        new_w = int(w * scale)
+        new_h = int(h * scale)
+        img = cv2.resize(img, (new_w, new_h), interpolation=cv2.INTER_AREA)
 
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
 
@@ -98,13 +99,12 @@ def extract_text(image_path, preprocess=None):
             image,
             detail=1,
             paragraph=False,
-            decoder="beamsearch",
-            batch_size=8,
-            mag_ratio=3,
+            decoder="greedy",
+            batch_size=4,
             width_ths=0.5,
             height_ths=0.5,
             contrast_ths=0.05,
-            adjust_contrast=0.7
+            adjust_contrast=0.5
         )
 
         filtered = []

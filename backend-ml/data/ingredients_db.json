@@ -1129,5 +1129,397 @@
     "severity": null,
     "is_natural": true,
     "reason": "Natural antioxidant for eye health."
-  }
+  },
+  "palm kernel oil": {
+    "category": "harmful",
+    "value": null,
+    "severity": 3,
+    "is_natural": false,
+    "reason": "Highly saturated, heavily processed oil linked to heart disease."
+  },
+  "chocolate chips": {
+    "category": "harmful",
+    "value": null,
+    "severity": 2,
+    "is_natural": false,
+    "reason": "Contains added sugar and processed fats, low nutritional value."
+  },
+  "golden rolled oats net weight lot no mrp": {
+    "category": "good",
+    "value": 0.9,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Whole grain oats are natural and nutritious."
+  },
+  "incl of all taxes": {
+    "category": "neutral",
+    "value": null,
+    "severity": null,
+    "is_natural": false,
+    "reason": "Pricing text, not a food ingredient."
+  },
+  "whole grain": {
+    "category": "good",
+    "value": 0.9,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Natural wholesome grain rich in fiber and nutrients."
+  },
+  "dehydrated fruits": {
+    "category": "good",
+    "value": 0.7,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Natural fruit with nutrients, some sugar concentrated."
+  },
+  "seeds nuts": {
+    "category": "good",
+    "value": 0.8,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Natural source of healthy fats and protein."
+  },
+  "dates": {
+    "category": "good",
+    "value": 0.8,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Natural sweet fruit with fiber and minerals."
+  },
+  "almonds": {
+    "category": "good",
+    "value": 0.85,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Natural nut rich in healthy fats and vitamin E."
+  },
+  "pumpkin chia seeds": {
+    "category": "good",
+    "value": 0.85,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Natural seeds high in omega-3 and fiber."
+  },
+  "protein blend": {
+    "category": "neutral",
+    "value": null,
+    "severity": null,
+    "is_natural": false,
+    "reason": "Processed mix of proteins, not whole food."
+  },
+  "wpi soy protein": {
+    "category": "neutral",
+    "value": null,
+    "severity": null,
+    "is_natural": false,
+    "reason": "Isolated processed protein from soy."
+  },
+  "bacillus coagulans snz 1969": {
+    "category": "good",
+    "value": 0.6,
+    "severity": null,
+    "is_natural": false,
+    "reason": "Probiotic culture aiding gut health."
+  },
+  "butter fat": {
+    "category": "neutral",
+    "value": null,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Natural milk fat, calorie-dense but not harmful."
+  },
+  "soy": {
+    "category": "good",
+    "value": 0.7,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Whole soy is nutritious plant protein."
+  },
+  "vanillin": {
+    "category": "harmful",
+    "value": null,
+    "severity": 2,
+    "is_natural": false,
+    "reason": "Artificial flavor chemical, no nutritional value."
+  },
+  "hazelnuts": {
+    "category": "good",
+    "value": 0.8,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Nutritious nuts with healthy fats."
+  },
+  "semibitter chocolate": {
+    "category": "good",
+    "value": 0.6,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Contains cocoa with antioxidants."
+  },
+  "soybean vanillin": {
+    "category": "harmful",
+    "value": null,
+    "severity": 2,
+    "is_natural": false,
+    "reason": "Synthetic vanillin derived via processing."
+  },
+  "vanilin": {
+    "category": "harmful",
+    "value": null,
+    "severity": 2,
+    "is_natural": false,
+    "reason": "Misspelled artificial vanilla compound, chemically made."
+  },
+  "paim oil": {
+    "category": "harmful",
+    "value": null,
+    "severity": 3,
+    "is_natural": false,
+    "reason": "High saturated fat, processed palm oil harms heart health."
+  },
+  "wheat gluten": {
+    "category": "neutral",
+    "value": null,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Natural wheat protein, harmless for most people."
+  },
+  "thickeners": {
+    "category": "neutral",
+    "value": null,
+    "severity": null,
+    "is_natural": false,
+    "reason": "Generic additives, generally harmless texturizers."
+  },
+  "and humectant": {
+    "category": "neutral",
+    "value": null,
+    "severity": null,
+    "is_natural": false,
+    "reason": "Moisture-retaining additive, typically harmless."
+  },
+  "turmerie newder": {
+    "category": "good",
+    "value": 0.7,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Turmeric powder has anti-inflammatory benefits."
+  },
+  "thickener": {
+    "category": "neutral",
+    "value": null,
+    "severity": null,
+    "is_natural": false,
+    "reason": "Single texturizing additive, generally harmless."
+  },
+  "150d": {
+    "category": "harmful",
+    "value": null,
+    "severity": 2,
+    "is_natural": false,
+    "reason": "Synthetic caramel color additive, mild risk."
+  },
+  "508 412": {
+    "category": "harmful",
+    "value": null,
+    "severity": 2,
+    "is_natural": false,
+    "reason": "Food additives (potassium chloride and guanylate) used as flavor enhancers."
+  },
+  "humectants": {
+    "category": "harmful",
+    "value": null,
+    "severity": 2,
+    "is_natural": false,
+    "reason": "Processed additives retaining moisture, often chemically derived."
+  },
+  "coriander turmeric": {
+    "category": "good",
+    "value": 0.9,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Natural spices with anti-inflammatory and antioxidant properties."
+  },
+  "aniseed": {
+    "category": "good",
+    "value": 0.7,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Natural seed spice aiding digestion and flavor."
+  },
+  "fenugreek ginger": {
+    "category": "good",
+    "value": 0.85,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Natural spices with digestive and anti-inflammatory benefits."
+  },
+  "aniseed powder": {
+    "category": "good",
+    "value": 0.7,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Ground natural aniseed spice, beneficial for digestion."
+  },
+  "capsicum extract": {
+    "category": "good",
+    "value": 0.6,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Natural pepper extract with metabolism-boosting compounds."
+  },
+  "dehydrated vegetables": {
+    "category": "good",
+    "value": 0.5,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Dried natural vegetables retain most nutrients."
+  },
+  "carrot bits": {
+    "category": "good",
+    "value": 0.8,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Natural carrot pieces rich in beta-carotene."
+  },
+  "green peas": {
+    "category": "good",
+    "value": 0.8,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Natural legumes high in fiber and protein."
+  },
+  "ins 415": {
+    "category": "harmful",
+    "value": null,
+    "severity": 2,
+    "is_natural": false,
+    "reason": "Emulsifier gum arabinogalactan, chemically processed additive."
+  },
+  "ins 500": {
+    "category": "neutral",
+    "value": null,
+    "severity": null,
+    "is_natural": false,
+    "reason": "Sodium carbonate, common harmless raising agent."
+  },
+  "ins 501": {
+    "category": "neutral",
+    "value": null,
+    "severity": null,
+    "is_natural": false,
+    "reason": "Potassium carbonate, harmless mineral base."
+  },
+  "ins 319": {
+    "category": "harmful",
+    "value": null,
+    "severity": 3,
+    "is_natural": false,
+    "reason": "TBHQ antioxidant preservative linked to health risks."
+  },
+  "garlic %": {
+    "category": "good",
+    "value": 0.8,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Natural antimicrobial and beneficial spice."
+  },
+  "chilli %": {
+    "category": "good",
+    "value": 0.7,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Natural spice with metabolism benefits."
+  },
+  "turmeric %": {
+    "category": "good",
+    "value": 0.9,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Anti-inflammatory natural spice."
+  },
+  "coriander %": {
+    "category": "good",
+    "value": 0.6,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Natural herb with antioxidant properties."
+  },
+  "licorice": {
+    "category": "good",
+    "value": 0.5,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Natural root with soothing properties."
+  },
+  "ginger pepper": {
+    "category": "good",
+    "value": 0.7,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Natural spices with digestive benefits."
+  },
+  "leaf": {
+    "category": "good",
+    "value": 0.4,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Generic plant leaf, natural and benign."
+  },
+  "lodized": {
+    "category": "neutral",
+    "value": null,
+    "severity": null,
+    "is_natural": false,
+    "reason": "Likely iodized salt, harmless fortificant."
+  },
+  "vegetable protein": {
+    "category": "good",
+    "value": 0.8,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Plant-based protein source."
+  },
+  "hydrolyzed": {
+    "category": "harmful",
+    "value": null,
+    "severity": 2,
+    "is_natural": false,
+    "reason": "Hydrolyzed protein may contain MSG-like additives."
+  },
+  "cabbage": {
+    "category": "good",
+    "value": 0.7,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Nutritious natural cruciferous vegetable."
+  },
+  "ins 551": {
+    "category": "harmful",
+    "value": null,
+    "severity": 2,
+    "is_natural": false,
+    "reason": "Silicon dioxide anti-caking agent, processed."
+  },
+  "lentils": {
+    "category": "good",
+    "value": 0.9,
+    "severity": null,
+    "is_natural": true,
+    "reason": "High-fiber nutritious legume."
+  },
+  "dehydrated herb": {
+    "category": "good",
+    "value": 0.5,
+    "severity": null,
+    "is_natural": true,
+    "reason": "Dried natural herb, retains benefits."
+  },
+  "e322": {
+    "category": "neutral",
+    "value": null,
+    "severity": null,
+    "is_natural": false,
+    "reason": "Lecithin emulsifier, generally harmless processed additive."
+  },
 }

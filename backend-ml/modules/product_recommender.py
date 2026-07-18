@@ -188,7 +188,7 @@ def _select_recommendations(category, user_profile, recommendation_db):
         recommendations.extend(recommendation_sets.get("weight_gain", []))
 
     # 3. Medical condition recommendations
-    if nutrition_rules.is_diabetes(user_profile):
+    if nutrition_rules.is_diabetic(user_profile):
         recommendations.extend(recommendation_sets.get("diabetes", []))
         
     if nutrition_rules.is_hypertension(user_profile):
@@ -199,12 +199,10 @@ def _select_recommendations(category, user_profile, recommendation_db):
         recommendations.extend(recommendation_sets.get("high_protein", []))
 
     # 5. Diet-based recommendations
-    diet = str(user_profile.get("diet", "")).lower()
-    
-    if "vegetarian" in diet:
+    if nutrition_rules.is_vegetarian(user_profile):
         recommendations.extend(recommendation_sets.get("vegetarian", []))
         
-    if "vegan" in diet:
+    if nutrition_rules.is_vegan(user_profile):
         recommendations.extend(recommendation_sets.get("vegan", []))
 
     return recommendations
@@ -389,6 +387,29 @@ def recommend_products(product, user_profile):
         "recommendation_reason": explanation,
         "alternatives": final_recommendations
     }
+
+def recommend_for_user_profile(profile):
+    """
+    Generate general food recommendations based ONLY on user profile
+    (no specific product). Good for the guest / recommendations-first flow.
+
+    Iterates all categories, collects profile-filtered recommendations,
+    deduplicates, and returns the top results.
+    """
+    recommendation_db = load_recommendations()
+
+    raw = []
+    for category, cat_data in recommendation_db.items():
+        target_cats = cat_data.get("recommend_to", [category])
+        for tcat in target_cats:
+            raw.extend(_select_recommendations(tcat, profile, recommendation_db))
+
+    raw = _filter_allergies(raw, profile)
+    recs = _deduplicate_recommendations(raw)
+
+    # Return a sensible number
+    return {"alternatives": recs[:10], "recommendation_reason": ["General recommendations based on your profile."]}
+
 
 # Minor Improvements
 # 1. Normalize User Profile

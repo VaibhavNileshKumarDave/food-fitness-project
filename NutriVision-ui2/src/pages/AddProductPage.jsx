@@ -6,7 +6,7 @@ import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
 import Container from "../components/ui/Container";
 import Button from "../components/ui/Button";
-import { addManualProduct, fileToBase64 } from "../services/api";
+import { addManualProduct, fileToBase64, compressImage } from "../services/api";
 
 // Common input class for consistency
 const inputClass = "w-full rounded-xl border border-[#e4e2c7] bg-[#fefae0]/30 px-4 py-2.5 text-[#283618] placeholder:text-[#606c38]/40 outline-none transition focus:border-[#dda15e] focus:ring-2 focus:ring-[#dda15e]/30";
@@ -37,7 +37,7 @@ const AddProductPage = () => {
   const handleImage = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const b64 = await fileToBase64(file);
+    const b64 = await compressImage(file, 800);
     setImageBase64(b64);
     setImagePreview(b64);
     if (!form.imageUrl) setForm((f) => ({ ...f, imageUrl: b64 }));

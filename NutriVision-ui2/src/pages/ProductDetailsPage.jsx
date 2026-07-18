@@ -3,7 +3,7 @@ import { useParams, Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   Loader2, ArrowLeft, Leaf, Flame, Beef, Droplet, Wheat,
-  Star, Pencil, PlusCircle, PackageSearch, ListTree, FileText, Info,
+  Star, Pencil, PlusCircle, PackageSearch, ListTree, FileText, Info, Sparkles,
 } from "lucide-react";
 import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
@@ -11,7 +11,7 @@ import Container from "../components/ui/Container";
 import Button from "../components/ui/Button";
 import ScoreBadge, { ScoreBar } from "../components/product/ScoreBadge";
 import IngredientList from "../components/product/IngredientList";
-import { getProduct, teachIngredient, classifyIngredients, reanalyzeProduct } from "../services/api";
+import { getProduct, teachIngredient, classifyIngredients, reanalyzeProduct, getRecommendations } from "../services/api";
 
 const NUTRI_LABELS = {
   energy_kcal: { label: "Energy", unit: "kcal", icon: Flame },
@@ -36,6 +36,8 @@ const ProductDetailsPage = () => {
   const [teachOpen, setTeachOpen] = useState(false);
   const [teach, setTeach] = useState({ name: "", category: "good", reason: "" });
   const [teachMsg, setTeachMsg] = useState("");
+  const [recommendations, setRecommendations] = useState(null);
+  const [recsLoading, setRecsLoading] = useState(false);
 
   useEffect(() => {
     getProduct(id)
@@ -43,6 +45,15 @@ const ProductDetailsPage = () => {
       .catch(() => setNotFound(true))
       .finally(() => setLoading(false));
   }, [id]);
+
+  useEffect(() => {
+    if (!product) return;
+    setRecsLoading(true);
+    getRecommendations(id)
+      .then((r) => setRecommendations(r.data))
+      .catch(() => setRecommendations(null))
+      .finally(() => setRecsLoading(false));
+  }, [id, product]);
 
   const handleAddAll = async (names) => {
     const res = await classifyIngredients(names);
@@ -270,20 +281,74 @@ const ProductDetailsPage = () => {
           </div>
 
           {/* Alternatives */}
-          {alt.length > 0 && (
-            <Panel title="Healthier Alternatives" icon={<PackageSearch size={20} />} className="mt-6">
-              <div className="grid gap-4 sm:grid-cols-3">
+          <Panel title="Healthier Alternatives" icon={<PackageSearch size={20} />} className="mt-6">
+            {alt.length > 0 ? (
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {alt.map((a, i) => (
-                  <div key={i} className="rounded-2xl border border-[#e4e2c7] bg-[#fefae0] p-4 transition hover:shadow-md hover:border-[#dda15e]">
-                    <div className="flex items-center gap-2">
-                      <Star size={16} className="text-[#dda15e]" />
-                      <span className="font-bold text-[#283618]">{a.name}</span>
+                  <Link
+                    key={i}
+                    to={`/products/${a._id}`}
+                    className="group rounded-2xl border border-[#e4e2c7] bg-[#fefae0] p-4 transition hover:shadow-md hover:border-[#dda15e] hover:-translate-y-1"
+                  >
+                    <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center overflow-hidden rounded-xl bg-[#f4f4f0] ring-1 ring-[#e4e2c7]">
+                      {a.imageUrl ? (
+                        <img src={a.imageUrl} alt={a.name} className="h-full w-full object-contain p-1" />
+                      ) : (
+                        <span className="text-2xl">🥦</span>
+                      )}
                     </div>
-                    {a.brand && <p className="text-sm text-[#606c38]/70">{a.brand}</p>}
-                    <div className="mt-3 flex items-center gap-2">
-                      <span className="text-xs font-medium text-[#606c38]/80">Score:</span>
-                      <span className="rounded-full bg-[#606c38] px-2 py-0.5 text-xs font-bold text-white">{a.score}</span>
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <span className="block truncate font-bold text-[#283618] group-hover:text-[#606c38]">
+                          {a.name}
+                        </span>
+                        {a.brand && (
+                          <span className="text-xs text-[#606c38]/60">{a.brand}</span>
+                        )}
+                      </div>
+                      <span className="shrink-0 rounded-full bg-[#606c38] px-2 py-0.5 text-xs font-bold text-white">
+                        {a.score}
+                      </span>
                     </div>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <div className="rounded-2xl bg-[#f4f4f0] p-6 text-center">
+                <p className="text-sm text-[#606c38]/60">
+                  No better alternatives found in the database yet.
+                </p>
+              </div>
+            )}
+          </Panel>
+
+          {/* ML Recommendations */}
+          {recommendations && recommendations.alternatives?.length > 0 && (
+            <Panel title="AI Food Suggestions" icon={<Sparkles size={20} />} className="mt-6">
+              {recommendations.recommendation_reason?.length > 0 && (
+                <div className="mb-4 rounded-xl bg-[#f6e4c0]/40 p-3">
+                  <p className="text-xs font-medium text-[#606c38]/70">Why these?</p>
+                  <ul className="mt-1 space-y-0.5">
+                    {recommendations.recommendation_reason.map((r, i) => (
+                      <li key={i} className="text-sm text-[#283618]">• {r}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {recommendations.alternatives.map((a, i) => (
+                  <div key={i} className="rounded-2xl border border-[#e4e2c7] bg-[#fefae0] p-4 transition hover:shadow-md">
+                    <p className="font-bold text-[#283618]">{a.name}</p>
+                    <p className="mt-1 text-xs leading-relaxed text-[#606c38]/70">{a.reason}</p>
+                    {a.tags?.length > 0 && (
+                      <div className="mt-2 flex flex-wrap gap-1">
+                        {a.tags.map((t, j) => (
+                          <span key={j} className="rounded-full bg-[#e4e2c7] px-2 py-0.5 text-[10px] font-medium text-[#606c38]">
+                            {t.replace("_", " ")}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>

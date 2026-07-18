@@ -26,7 +26,7 @@ const TechStackSection = () => {
               key={tech.name}
               className="rounded-3xl bg-cornsilk p-6 text-center shadow transition duration-300 hover:-translate-y-2 hover:shadow-xl"
             >
-              <div className="text-4xl">{tech.icon}</div>
+              <img src={tech.icon} alt={tech.name} className="mx-auto h-12 w-12 object-contain" />
 
               <h4 className="mt-4 text-lg font-semibold">
                 {tech.name}

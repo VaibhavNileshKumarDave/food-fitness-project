@@ -84,7 +84,10 @@ const Navbar = () => {
           </div>
 
           {/* Right Side */}
-          <div className="hidden items-center gap-3 md:flex">
+          <div className="hidden items-center gap-2 md:flex">
+            <Link to="/recommendations">
+              <Button variant="secondary" className="text-xs px-4 py-2">Guest</Button>
+            </Link>
             <Link to="/scan">
               <Button className="text-xs px-5 py-2">Scan a Product</Button>
             </Link>
@@ -123,6 +126,9 @@ const Navbar = () => {
                 </NavLink>
                 <NavLink to="/about" className={mobileLinkClass}>
                   About
+                </NavLink>
+                <NavLink to="/recommendations" className={mobileLinkClass}>
+                  Recommendations
                 </NavLink>
                 <div className="pt-2">
                   <Link to="/scan" className="block">

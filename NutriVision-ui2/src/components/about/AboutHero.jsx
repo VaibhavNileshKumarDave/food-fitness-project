@@ -1,3 +1,4 @@
+import { Leaf } from "lucide-react";
 import Container from "../ui/Container";
 import Button from "../ui/Button";
 
@@ -12,8 +13,8 @@ const AboutHero = () => {
 
           <div>
 
-            <span className="rounded-full bg-pearl-beige px-5 py-2 text-sm font-medium text-olive-leaf">
-              🌿 About NutriVision
+            <span className="inline-flex items-center gap-2 rounded-full bg-pearl-beige px-5 py-2 text-sm font-medium text-olive-leaf">
+              <Leaf size={16} /> About NutriVision
             </span>
 
             <h1 className="mt-8">

@@ -18,7 +18,7 @@ const AboutCTA = () => {
 
           <Link
             to="/products"
-            className="mt-10 inline-block rounded-full bg-yellow px-8 py-4 font-semibold text-black transition hover:scale-105"
+            className="mt-10 inline-block rounded-full bg-yellow px-8 py-4 font-semibold text-black-forest transition hover:scale-105"
           >
             Explore Products
           </Link>

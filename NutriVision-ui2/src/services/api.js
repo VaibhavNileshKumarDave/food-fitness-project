@@ -29,11 +29,17 @@ export const classifyIngredients = (names) =>
 export const reanalyzeProduct = (id) =>
   client.post(`/api/product/${id}/reanalyze`).then((r) => r.data);
 
+export const getRecommendations = (id) =>
+  client.post(`/api/product/${id}/recommend`).then((r) => r.data);
+
 export const getRecent = () =>
   client.get("/api/product/recent").then((r) => r.data);
 
 export const getTop = () =>
   client.get("/api/product/top").then((r) => r.data);
+
+export const getGuestRecommendations = (profile) =>
+  client.post("/api/product/recommendations", profile).then((r) => r.data);
 
 /** Read a File/Blob and resolve to a base64 data URL (for OCR upload). */
 export function fileToBase64(file) {
@@ -42,6 +48,29 @@ export function fileToBase64(file) {
     reader.onload = () => resolve(reader.result);
     reader.onerror = reject;
     reader.readAsDataURL(file);
+  });
+}
+
+/** Compress image to max dimension and return base64 (avoids ML OOM on large photos). */
+export function compressImage(file, maxDim = 800) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      let { width, height } = img;
+      if (width > maxDim || height > maxDim) {
+        const ratio = Math.min(maxDim / width, maxDim / height);
+        width = Math.round(width * ratio);
+        height = Math.round(height * ratio);
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, width, height);
+      resolve(canvas.toDataURL("image/jpeg", 0.8));
+    };
+    img.onerror = reject;
+    img.src = URL.createObjectURL(file);
   });
 }
 

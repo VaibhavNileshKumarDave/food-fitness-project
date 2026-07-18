@@ -7,6 +7,7 @@ import ProductsPage from "../pages/ProductsPage";
 import ProductDetailsPage from "../pages/ProductDetailsPage";
 import EditProductPage from "../pages/EditProductPage";
 import AboutPage from "../pages/AboutPage";
+import RecommendationsPage from "../pages/RecommendationsPage";
 const AppRoutes = () => {
   return (
     <Routes>
@@ -17,6 +18,7 @@ const AppRoutes = () => {
       <Route path="/products/:id" element={<ProductDetailsPage />} />
       <Route path="/products/:id/edit" element={<EditProductPage />} />
       <Route path="/about" element={<AboutPage />} />
+      <Route path="/recommendations" element={<RecommendationsPage />} />
     </Routes>
   );
 };

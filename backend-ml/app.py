@@ -7,7 +7,7 @@ from werkzeug.utils import secure_filename
 from modules.ocr_engine import extract_text
 from modules.text_cleaner import clean_ingredients
 from modules.scoring_logic import calculate_score
-from modules.product_recommender import recommend_products
+from modules import product_recommender
 from modules import user_profile, exercise_recommender
 
 import uuid
@@ -81,7 +81,7 @@ def analyze_label():
             "matched_ingredients": final_result["matched_ingredients"]
         }
 
-        recommendation_result = recommend_products(
+        recommendation_result = product_recommender.recommend_products(
             product,
             user_profile
         )
@@ -137,7 +137,7 @@ def api_recommend_products():
             }), 400
             
         # 4. Generate recommendations using the engine
-        recommendation_result = recommend_products(product, user_profile)
+        recommendation_result = product_recommender.recommend_products(product, user_profile)
         
         # 5. Return the JSON payload (unpacking the result into the root level)
         return jsonify({
@@ -227,10 +227,6 @@ def add_ingredient():
         "total": len(db)
     }), 200
 
-from modules import product_recommender 
-
-app = Flask(__name__)
-
 @app.route('/api/recommendations', methods=['POST'])
 def generate_recommendations():
     """
@@ -238,7 +234,7 @@ def generate_recommendations():
     validates it, and returns combined AI recommendations.
     """
     try:
-        # 1. Accept real user profile data (Replaces the temporary hardcoded profile)
+        # 1. Accept real user profile data
         raw_profile = request.get_json()
         
         if not raw_profile:
@@ -248,21 +244,16 @@ def generate_recommendations():
             }), 400
 
         # 2. Normalize and Validate
-        # This automatically applies all bounds checking and default fallbacks from user_profile.py
-        # It will raise a ValueError if required fields (age, height, weight) are missing or invalid.
         clean_profile = user_profile.normalize_user_profile(raw_profile)
         
         # 3. Generate Intelligence
-        # Both engines reuse the exact same normalized profile
         exercise_plan = exercise_recommender.recommend_exercises(clean_profile)
-        product_plan = product_recommender.recommend_products(clean_profile) 
+        product_plan = product_recommender.recommend_for_user_profile(clean_profile)
         
         # 4. Return Combined Output
         return jsonify({
             "status": "success",
             "data": {
-                # Returning the clean profile is highly recommended so the frontend 
-                # can display the calculated TDEE, BMI, and BMI Category without recalculating.
                 "user_summary": {
                     "bmi": clean_profile["bmi"],
                     "bmi_category": clean_profile["bmi_category"],
@@ -276,18 +267,16 @@ def generate_recommendations():
         }), 200
 
     except ValueError as ve:
-        # Gracefully handle validation errors (e.g., user entered age as -5)
         return jsonify({
             "status": "fail", 
             "message": str(ve)
         }), 400
         
     except Exception as e:
-        # Catch-all for unexpected server errors (e.g., missing JSON files)
         return jsonify({
             "status": "error", 
             "message": "An internal server error occurred.",
-            "details": str(e) # In production, you might want to log this instead of returning it
+            "details": str(e)
         }), 500
 
 @app.route("/health")
@@ -297,9 +286,5 @@ def health():
         "service": "Food Fitness Backend"
     }, 200
 
-# POST /api/recommend-products
-
-# Run the server
 if __name__ == '__main__':
-    # host='0.0.0.0' allows other computers (like your teammates) to access it on the local network
-    app.run(host='0.0.0.0', port=5001, debug=True) #When deploying, change it to debug=False
+    app.run(host='0.0.0.0', port=5001, debug=True)

@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Sparkles, Mail, ArrowUpRight, Heart, ArrowUp } from "lucide-react";
+import { Mail, ArrowUpRight, Heart, ArrowUp } from "lucide-react";
 import {
   GithubLogoIcon,
   InstagramLogoIcon,
@@ -102,7 +102,7 @@ const Footer = () => {
           <motion.div variants={itemVariants} className="lg:col-span-4">
             <Link to="/" className="group inline-flex items-center gap-2.5">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-olive-leaf shadow-lg transition-all duration-300 group-hover:scale-110 group-hover:shadow-xl">
-                <Sparkles size={20} className="text-cornsilk" />
+                <img src="/NutriVisionLight.svg" alt="NutriVision" className="h-7 w-7" />
               </div>
               <span className="text-2xl font-bold font-main-headline tracking-wide">
                 Nutri<span className="text-copperwood">Vision</span>

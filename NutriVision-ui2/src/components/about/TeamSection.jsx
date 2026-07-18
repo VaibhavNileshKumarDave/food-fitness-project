@@ -1,3 +1,4 @@
+import { User } from "lucide-react";
 import Container from "../ui/Container";
 import team from "../data/team";
 import {
@@ -45,10 +46,8 @@ const TeamSection = () => {
 
               {/* Avatar */}
 
-              <div className="mx-auto flex h-28 w-28 items-center justify-center rounded-full bg-pearl-beige text-4xl">
-
-                👤
-
+              <div className="mx-auto flex h-28 w-28 items-center justify-center rounded-full bg-pearl-beige">
+                <User size={40} className="text-olive-leaf" />
               </div>
 
               {/* Name */}
