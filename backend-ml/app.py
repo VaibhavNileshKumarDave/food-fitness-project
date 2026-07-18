@@ -8,6 +8,7 @@ from modules.ocr_engine import extract_text
 from modules.text_cleaner import clean_ingredients
 from modules.scoring_logic import calculate_score
 from modules.product_recommender import recommend_products
+from modules import user_profile, exercise_recommender
 
 import uuid
 
@@ -226,6 +227,68 @@ def add_ingredient():
         "total": len(db)
     }), 200
 
+from modules import product_recommender 
+
+app = Flask(__name__)
+
+@app.route('/api/recommendations', methods=['POST'])
+def generate_recommendations():
+    """
+    Accepts a raw user profile from the frontend/Node backend,
+    validates it, and returns combined AI recommendations.
+    """
+    try:
+        # 1. Accept real user profile data (Replaces the temporary hardcoded profile)
+        raw_profile = request.get_json()
+        
+        if not raw_profile:
+            return jsonify({
+                "status": "error", 
+                "message": "No user profile data provided in the request body."
+            }), 400
+
+        # 2. Normalize and Validate
+        # This automatically applies all bounds checking and default fallbacks from user_profile.py
+        # It will raise a ValueError if required fields (age, height, weight) are missing or invalid.
+        clean_profile = user_profile.normalize_user_profile(raw_profile)
+        
+        # 3. Generate Intelligence
+        # Both engines reuse the exact same normalized profile
+        exercise_plan = exercise_recommender.recommend_exercises(clean_profile)
+        product_plan = product_recommender.recommend_products(clean_profile) 
+        
+        # 4. Return Combined Output
+        return jsonify({
+            "status": "success",
+            "data": {
+                # Returning the clean profile is highly recommended so the frontend 
+                # can display the calculated TDEE, BMI, and BMI Category without recalculating.
+                "user_summary": {
+                    "bmi": clean_profile["bmi"],
+                    "bmi_category": clean_profile["bmi_category"],
+                    "daily_calorie_target": clean_profile["daily_calorie_target"]
+                },
+                "recommendations": {
+                    "exercises": exercise_plan,
+                    "products": product_plan
+                }
+            }
+        }), 200
+
+    except ValueError as ve:
+        # Gracefully handle validation errors (e.g., user entered age as -5)
+        return jsonify({
+            "status": "fail", 
+            "message": str(ve)
+        }), 400
+        
+    except Exception as e:
+        # Catch-all for unexpected server errors (e.g., missing JSON files)
+        return jsonify({
+            "status": "error", 
+            "message": "An internal server error occurred.",
+            "details": str(e) # In production, you might want to log this instead of returning it
+        }), 500
 
 @app.route("/health")
 def health():
