@@ -1,5 +1,7 @@
 import os
 import json
+import joblib
+import pandas as pd
 from flask import Flask, request, jsonify
 from werkzeug.utils import secure_filename
 
@@ -278,6 +280,61 @@ def generate_recommendations():
             "message": "An internal server error occurred.",
             "details": str(e)
         }), 500
+
+# 1. Load Models at Startup
+try:
+    classifier = joblib.load('workout_classifier.pkl')
+    regressor = joblib.load('calorie_regressor.pkl')
+    print("Models loaded successfully.")
+except Exception as e:
+    print(f"Error loading models: {e}")
+
+# 2. Define Preprocessing Function (Mimics Steps 7 & 8 from Notebook 03)
+def preprocess_input(data, task="classification"):
+    # Convert incoming JSON dictionary to DataFrame
+    df = pd.DataFrame([data])
+    
+    # Apply Ordinal Encodings
+    activity_map = {'Sedentary': 0, 'Lightly Active': 1, 'Active': 2, 'Very Active': 3}
+    intensity_map = {'Low': 0, 'Medium': 1, 'High': 2}
+    
+    df['Activity_Level'] = df['Activity_Level'].map(activity_map)
+    df['Intensity'] = df['Intensity'].map(intensity_map)
+    
+    # In a real production environment, you would use a fitted OneHotEncoder 
+    # to ensure the exact same columns exist. For this script, we ensure 
+    # dummy columns match the training features.
+    
+    # (Placeholder: Add logic here to match your training dummy columns perfectly)
+    
+    return df
+
+# 3. Define the Prediction Endpoint
+@app.route('/predict', methods=['POST'])
+def predict():
+    try:
+        # Receive JSON Input
+        user_data = request.get_json()
+        
+        # --- Classification (Workout Type) ---
+        X_clf = preprocess_input(user_data, task="classification")
+        workout_prediction = classifier.predict(X_clf)[0]
+        
+        # --- Regression (Calories Burned) ---
+        # The regressor requires Workout_Type as an input feature
+        user_data['Workout_Type'] = workout_prediction 
+        X_reg = preprocess_input(user_data, task="regression")
+        calorie_prediction = regressor.predict(X_reg)[0]
+        
+        # Return JSON Response
+        return jsonify({
+            'status': 'success',
+            'recommended_workout': workout_prediction,
+            'estimated_calories_burned': round(calorie_prediction, 2)
+        })
+
+    except Exception as e:
+        return jsonify({'status': 'error', 'message': str(e)}), 400
 
 @app.route("/health")
 def health():
