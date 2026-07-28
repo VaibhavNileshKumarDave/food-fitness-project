@@ -1,6 +1,7 @@
 import os
 import json
-import joblib
+import uuid
+import logging
 import pandas as pd
 from flask import Flask, request, jsonify
 from werkzeug.utils import secure_filename
@@ -11,12 +12,168 @@ from modules.text_cleaner import clean_ingredients
 from modules.scoring_logic import calculate_score
 from modules import product_recommender
 from modules import user_profile, exercise_recommender
+from modules.recommendation_engine import RecommendationEngine
 
-import uuid
+# --- NEW: Configure Production Logging ---
+logging.basicConfig(level=logging.INFO, format='%(levelname)s: %(message)s')
 
 app = Flask(__name__)
+engine = RecommendationEngine()
 
-# app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
+# --- NEW: Strict API Schemas ---
+REQUIRED_WORKOUT_FIELDS = [
+    'Age', 'Height_cm', 'Weight_kg', 'Gender', 'Activity_Level', 
+    'Fitness_Goal', 'Intensity', 'Frequency_Per_Week', 'Experience_Level',
+    'Duration_Minutes' # Priority 1: Added to required fields
+]
+
+VALID_CATEGORIES = {
+    'Gender': ['Male', 'Female'],
+    'Activity_Level': ['Sedentary', 'Lightly Active', 'Active', 'Very Active'],
+    'Fitness_Goal': ['Weight Loss', 'Muscle Gain', 'Maintenance', 'Flexibility'],
+    'Intensity': ['Low', 'Medium', 'High'],
+    'Medical_Condition': ['None', 'Diabetes', 'Hypertension', 'Joint Pain']
+}
+
+VALID_RANGES = {
+    'Age': (10, 100),
+    'Height_cm': (100, 250),
+    'Weight_kg': (20, 300),
+    'Duration_Minutes': (5, 240),
+    'Frequency_Per_Week': (1, 14),
+    'Experience_Level': (0, 20)
+}
+
+# ==========================================
+# 1. Workout Recommendation Pipeline
+# ==========================================
+
+def validate_payload(data):
+    """
+    Priority 1 & 2: Validates data types, ranges, and categorical constraints 
+    before it ever touches the Pandas DataFrame or ML models.
+    """
+    # Check for missing required fields
+    missing = [f for f in REQUIRED_WORKOUT_FIELDS if f not in data]
+    if missing:
+        raise ValueError(f"Missing required fields: {missing}")
+        
+    # Validate Numeric Ranges and Types
+    for field, (min_val, max_val) in VALID_RANGES.items():
+        if field in data:
+            try:
+                val = float(data[field])
+                if not (min_val <= val <= max_val):
+                    raise ValueError(f"'{field}' must be between {min_val} and {max_val}.")
+            except ValueError as e:
+                # Catching float conversion failures (e.g., "abc")
+                if "could not convert" in str(e).lower():
+                    raise ValueError(f"'{field}' must be a valid number.")
+                raise e # Re-raise the range error
+                
+    # Validate Categorical Strings
+    for field, allowed_values in VALID_CATEGORIES.items():
+        if field in data:
+            # Title-case the input to ensure 'weight loss' matches 'Weight Loss'
+            val = str(data[field]).strip().title()
+            if val not in allowed_values:
+                raise ValueError(f"Invalid '{field}'. Allowed values: {allowed_values}")
+            data[field] = val # Overwrite with cleaned string
+            
+    # Default Medical Condition if missing
+    if 'Medical_Condition' not in data or not data['Medical_Condition']:
+        data['Medical_Condition'] = "None"
+        
+    return data
+
+def preprocess_input(raw_data):
+    """
+    Transforms clean JSON into the exact feature DataFrame expected by the models.
+    """
+    df = pd.DataFrame([raw_data])
+    
+    # Cast to numeric safely (validated earlier)
+    df['Height_cm'] = pd.to_numeric(df['Height_cm'])
+    df['Weight_kg'] = pd.to_numeric(df['Weight_kg'])
+    
+    # Force BMI Calculation
+    df['BMI'] = round(df['Weight_kg'].iloc[0] / ((df['Height_cm'].iloc[0] / 100) ** 2), 2)
+        
+    # Ordinal Encoding
+    activity_map = {'Sedentary': 0, 'Lightly Active': 1, 'Active': 2, 'Very Active': 3}
+    intensity_map = {'Low': 0, 'Medium': 1, 'High': 2}
+
+    df['Activity_Level'] = activity_map[df['Activity_Level'].iloc[0]]
+    df['Intensity'] = intensity_map[df['Intensity'].iloc[0]]
+    
+    # One-Hot Encoding
+    df = pd.get_dummies(df, columns=['Gender', 'Fitness_Goal', 'Medical_Condition'], dtype=int)
+    
+    # Align with Training Features
+    expected_training_columns = [
+        'Age', 'Height_cm', 'Weight_kg', 'BMI', 'Activity_Level', 
+        'Experience_Level', 'Duration_Minutes', 'Intensity', 
+        'Frequency_Per_Week', 'Gender_Male', 'Fitness_Goal_Flexibility', 
+        'Fitness_Goal_Maintenance', 'Fitness_Goal_Muscle Gain', 
+        'Fitness_Goal_Weight Loss', 'Medical_Condition_Diabetes', 
+        'Medical_Condition_Hypertension', 'Medical_Condition_Joint Pain', 
+        'Medical_Condition_None'
+    ]
+    
+    return df.reindex(columns=expected_training_columns, fill_value=0)
+
+@app.route('/api/workout-recommendation', methods=['POST'])
+def recommend_workout():
+    try:
+        user_raw_data = request.get_json()
+        if not user_raw_data:
+            return jsonify({'status': 'error', 'message': 'No JSON payload provided'}), 400
+            
+        # 1. Validate Input (Priority 1)
+        clean_data = validate_payload(user_raw_data)
+        
+        # 2. Preprocess
+        X_processed = preprocess_input(clean_data)
+        
+        # 3. Predict
+        response_json = engine.get_recommendation(X_processed, clean_data)
+        
+        if "error" in response_json:
+            logging.error(f"Engine Error: {response_json['error']}")
+            return jsonify({'status': 'error', 'message': response_json["error"]}), 500
+            
+        # Priority 3: Add API versioning to response
+        response_json['model_version'] = "v1.0"
+        return jsonify(response_json), 200
+
+    except ValueError as ve:
+        # Client-side input errors
+        logging.warning(f"Validation Error: {str(ve)}")
+        return jsonify({'status': 'error', 'message': str(ve)}), 400
+    except Exception as e:
+        # Server/Model errors
+        logging.error(f"Internal Server Error: {str(e)}", exc_info=True)
+        return jsonify({'status': 'error', 'message': 'Internal Server Error'}), 500
+
+# --- Upgraded Health Endpoint (Priority 2) ---
+@app.route("/health")
+def health():
+    # Attempt to verify if the machine learning objects exist in memory
+    classifier_status = hasattr(engine, 'classifier') and engine.classifier is not None
+    regressor_status = hasattr(engine, 'regressor') and engine.regressor is not None
+    
+    return jsonify({
+        "status": "running",
+        "service": "Food Fitness Backend",
+        "models_loaded": {
+            "workout_classifier": classifier_status,
+            "calorie_regressor": regressor_status
+        }
+    }), 200
+
+# ==========================================
+# 2. Food Label & OCR Pipeline
+# ==========================================
 
 # Setup a temporary folder to hold uploaded images while processing
 UPLOAD_FOLDER = 'uploads'
@@ -34,7 +191,6 @@ def analyze_label():
     """
     Main API endpoint. Accepts an image, runs OCR, cleans text, and calculates health score.
     """
-    # 1. Check if the request contains a file
     if 'image' not in request.files:
         return jsonify({"status": "error", "message": "No image part in the request"}), 400
     
@@ -44,33 +200,27 @@ def analyze_label():
         return jsonify({"status": "error", "message": "No selected file"}), 400
         
     if not (file and allowed_file(file.filename)):
-        return jsonify({
-            "status": "error",
-            "message": "Supported formats: PNG, JPG, JPEG, WEBP"
-        }), 400
+        return jsonify({"status": "error", "message": "Supported formats: PNG, JPG, JPEG, WEBP"}), 400
     
+    filepath = None
     try:
-        # 2. Secure and save the file temporarily
+        # Secure and save the file temporarily
         filename = f"{uuid.uuid4().hex}_{secure_filename(file.filename)}"
         filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
         file.save(filepath)
         
-        # 3. Run the AI Pipeline
-        # OCR engine automatically decides whether preprocessing is required.
+        # Run the AI Pipeline
         raw_text = extract_text(filepath)
         
         if not raw_text:
-            os.remove(filepath) # Cleanup
+            os.remove(filepath)
             return jsonify({"status": "error", "message": "Could not extract text from image"}), 400
             
-        # 4. Clean the text into your structured dictionary format
         structured_ingredients = clean_ingredients(raw_text)
-        
-        # 5. Calculate the final score and color
         final_result = calculate_score(structured_ingredients)
 
         # Temporary user profile for testing
-        user_profile = {
+        user_profile_data = {
             "goal": "Weight Loss",
             "diet": "Vegetarian",
             "medical_conditions": [],
@@ -78,70 +228,50 @@ def analyze_label():
         }
 
         product = {
-            "product_name": "",   # OCR currently doesn't know the product name
+            "product_name": "", 
             "score": final_result["score"],
             "matched_ingredients": final_result["matched_ingredients"]
         }
 
         recommendation_result = product_recommender.recommend_products(
             product,
-            user_profile
+            user_profile_data
         )
         
-        # 6. Delete the temporary image to save server space
+        # Cleanup
         os.remove(filepath)
         
-        # 7. Return the perfect JSON to the frontend
         return jsonify({
             "status": "success",
-
             "analysis": final_result,
-
             "recommendations": recommendation_result,
-
             "extract_text": raw_text,
-
             "structured_ingredients": structured_ingredients
-
         }), 200
         
     except Exception as e:
-        # Fallback error handling
-        if os.path.exists(filepath):
+        if filepath and os.path.exists(filepath):
             os.remove(filepath)
         return jsonify({"status": "error", "message": str(e)}), 500
-    
+
 @app.route('/api/recommend-products', methods=['POST'])
 def api_recommend_products():
     """
     Dedicated endpoint to generate personalized healthy product recommendations.
-    Bypasses the OCR and scoring pipeline for products already identified.
     """
     try:
-        # 1. Parse incoming JSON request
         data = request.get_json()
-        
         if not data:
-            return jsonify({
-                "status": "error", 
-                "message": "Invalid or missing JSON payload."
-            }), 400
+            return jsonify({"status": "error", "message": "Invalid or missing JSON payload."}), 400
             
-        # 2. Extract required fields
         product = data.get("product")
-        user_profile = data.get("user_profile")
+        user_profile_data = data.get("user_profile")
         
-        # 3. Validate presence of required data
-        if product is None or user_profile is None:
-            return jsonify({
-                "status": "error", 
-                "message": "Both 'product' and 'user_profile' objects are required."
-            }), 400
+        if product is None or user_profile_data is None:
+            return jsonify({"status": "error", "message": "Both 'product' and 'user_profile' objects are required."}), 400
             
-        # 4. Generate recommendations using the engine
-        recommendation_result = product_recommender.recommend_products(product, user_profile)
+        recommendation_result = product_recommender.recommend_products(product, user_profile_data)
         
-        # 5. Return the JSON payload (unpacking the result into the root level)
         return jsonify({
             "status": "success",
             "category": recommendation_result.get("category"),
@@ -155,10 +285,7 @@ def api_recommend_products():
 @app.route('/api/analyze-text', methods=['POST'])
 def analyze_text():
     """
-    Analyze raw ingredient text (no OCR). Used by the bridge when it already
-    has clean text (e.g. from Open Food Facts or manual paste).
-    Expects JSON: { "ingredients_text": "Wheat Flour, Sugar, ..." }
-    Returns the same shape as /api/analyze-label.
+    Analyze raw ingredient text (no OCR).
     """
     data = request.get_json(silent=True) or {}
     text = data.get('ingredients_text', '')
@@ -183,12 +310,7 @@ def analyze_text():
 @app.route('/api/add-ingredient', methods=['POST'])
 def add_ingredient():
     """
-    Add (or update) an ingredient in the AI database so unrecognized items
-    can be taught. Expects JSON:
-      { "name": "hindustan unilever", "category": "harmful",
-        "penalty": 10, "bonus": 0, "reason": "..." }
-    category must be one of: good, neutral, warning, harmful
-    Saves to data/ingredients_db.json and takes effect on the next analysis.
+    Add (or update) an ingredient in the AI database.
     """
     data = request.get_json(silent=True) or {}
     name = (data.get('name') or '').strip().lower()
@@ -197,10 +319,7 @@ def add_ingredient():
     if not name:
         return jsonify({"status": "error", "message": "name is required"}), 400
     if category not in ("good", "neutral", "warning", "harmful"):
-        return jsonify({
-            "status": "error",
-            "message": "category must be one of: good, neutral, warning, harmful"
-        }), 400
+        return jsonify({"status": "error", "message": "category must be one of: good, neutral, warning, harmful"}), 400
 
     penalty = data.get('penalty', 0)
     bonus = data.get('bonus', 0)
@@ -232,27 +351,17 @@ def add_ingredient():
 @app.route('/api/recommendations', methods=['POST'])
 def generate_recommendations():
     """
-    Accepts a raw user profile from the frontend/Node backend,
-    validates it, and returns combined AI recommendations.
+    Returns combined AI recommendations for exercises and products based on user profile.
     """
     try:
-        # 1. Accept real user profile data
         raw_profile = request.get_json()
-        
         if not raw_profile:
-            return jsonify({
-                "status": "error", 
-                "message": "No user profile data provided in the request body."
-            }), 400
+            return jsonify({"status": "error", "message": "No user profile data provided."}), 400
 
-        # 2. Normalize and Validate
         clean_profile = user_profile.normalize_user_profile(raw_profile)
-        
-        # 3. Generate Intelligence
         exercise_plan = exercise_recommender.recommend_exercises(clean_profile)
         product_plan = product_recommender.recommend_for_user_profile(clean_profile)
         
-        # 4. Return Combined Output
         return jsonify({
             "status": "success",
             "data": {
@@ -269,79 +378,17 @@ def generate_recommendations():
         }), 200
 
     except ValueError as ve:
-        return jsonify({
-            "status": "fail", 
-            "message": str(ve)
-        }), 400
-        
+        return jsonify({"status": "fail", "message": str(ve)}), 400
     except Exception as e:
-        return jsonify({
-            "status": "error", 
-            "message": "An internal server error occurred.",
-            "details": str(e)
-        }), 500
+        return jsonify({"status": "error", "message": "An internal server error occurred.", "details": str(e)}), 500
 
-# 1. Load Models at Startup
-try:
-    classifier = joblib.load('workout_classifier.pkl')
-    regressor = joblib.load('calorie_regressor.pkl')
-    print("Models loaded successfully.")
-except Exception as e:
-    print(f"Error loading models: {e}")
+# @app.route("/health")
+# def health():
+#     return jsonify({
+#         "status": "running",
+#         "service": "Food Fitness Backend"
+#     }), 200
 
-# 2. Define Preprocessing Function (Mimics Steps 7 & 8 from Notebook 03)
-def preprocess_input(data, task="classification"):
-    # Convert incoming JSON dictionary to DataFrame
-    df = pd.DataFrame([data])
-    
-    # Apply Ordinal Encodings
-    activity_map = {'Sedentary': 0, 'Lightly Active': 1, 'Active': 2, 'Very Active': 3}
-    intensity_map = {'Low': 0, 'Medium': 1, 'High': 2}
-    
-    df['Activity_Level'] = df['Activity_Level'].map(activity_map)
-    df['Intensity'] = df['Intensity'].map(intensity_map)
-    
-    # In a real production environment, you would use a fitted OneHotEncoder 
-    # to ensure the exact same columns exist. For this script, we ensure 
-    # dummy columns match the training features.
-    
-    # (Placeholder: Add logic here to match your training dummy columns perfectly)
-    
-    return df
-
-# 3. Define the Prediction Endpoint
-@app.route('/predict', methods=['POST'])
-def predict():
-    try:
-        # Receive JSON Input
-        user_data = request.get_json()
-        
-        # --- Classification (Workout Type) ---
-        X_clf = preprocess_input(user_data, task="classification")
-        workout_prediction = classifier.predict(X_clf)[0]
-        
-        # --- Regression (Calories Burned) ---
-        # The regressor requires Workout_Type as an input feature
-        user_data['Workout_Type'] = workout_prediction 
-        X_reg = preprocess_input(user_data, task="regression")
-        calorie_prediction = regressor.predict(X_reg)[0]
-        
-        # Return JSON Response
-        return jsonify({
-            'status': 'success',
-            'recommended_workout': workout_prediction,
-            'estimated_calories_burned': round(calorie_prediction, 2)
-        })
-
-    except Exception as e:
-        return jsonify({'status': 'error', 'message': str(e)}), 400
-
-@app.route("/health")
-def health():
-    return {
-        "status": "running",
-        "service": "Food Fitness Backend"
-    }, 200
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5001, debug=True)
