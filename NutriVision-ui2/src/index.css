@@ -1,29 +1,61 @@
 @import "tailwindcss";
 
+/*
+  ┌──────────────────────────────────────────────────────────────┐
+  │  NutriVision · Natural Earth Palette                         │
+  │  A single source of truth for every colour in the app.       │
+  │  Core hues stay earthy & food-natural; the added semantic +  │
+  │  neutral tiers exist so we never reach for default grays.    │
+  └──────────────────────────────────────────────────────────────┘
+*/
 @theme {
-  /* ── Custom Colors (not in Tailwind defaults) ── */
-  --color-black-forest:  #283618;
-  --color-olive-leaf:    #606C38;
-  --color-copperwood:    #BC6C25;
-  --color-sunlit-clay:   #DDA15E;
-  --color-pearl-beige:   #F6E4C0;
-  --color-vanilla-cream: #E4E2C7;
-  --color-porcelain:     #F4F4F0;
-  --color-cornsilk:      #FEFAE0;
-  --color-yellow:        #FACA36;
+  /* ── Brand · Core hues ── */
+  --color-black-forest:  #283618; /* deepest olive — dark surfaces, headings */
+  --color-olive-leaf:    #606C38; /* primary accent — nature, "good" */
+  --color-copperwood:    #BC6C25; /* burnt orange — primary CTA */
+  --color-sunlit-clay:   #DDA15E; /* warm tan — secondary accent */
+  --color-pearl-beige:   #F6E4C0; /* soft beige — pills, highlights */
+  --color-vanilla-cream: #E4E2C7; /* pale vanilla — borders, dividers */
+  --color-porcelain:     #F4F4F0; /* off-white — app background */
+  --color-cornsilk:      #FEFAE0; /* warm cream — light surfaces */
+  --color-yellow:        #FACA36; /* marigold pop — sparing accents */
+
+  /* ── Semantic · harmonized food traffic-light ── */
+  --color-good:    #5F8A35; /* earthy green  — good / excellent        */
+  --color-warn:    #D9932B; /* warm amber    — warning / caution        */
+  --color-bad:     #B4442F; /* terracotta red — harmful / avoid         */
+  --color-neutral: #8C8678; /* taupe         — neutral / no strong call */
+
+  /* ── Neutral · warm text & surface scale (replaces default gray) ── */
+  --color-ink:    #2B2A24; /* primary body text   (was black-forest)    */
+  --color-muted:  #6B695B; /* secondary text      (was gray-600)        */
+  --color-faint:  #9B9786; /* tertiary / placeholders (was gray-400/500) */
+  --color-line:   #E1DDCC; /* borders & dividers  (was gray-200)        */
+  --color-subtle: #F2F0E6; /* faint surface       (was gray-50/100)     */
 
   /* ── Custom Font Families ── */
   --font-headline:       "Cormorant Garamond", serif;
   --font-main-headline:  "Cormorant SC", serif;
   --font-body:           "Montserrat", sans-serif;
-
 }
 
-/* ── Base Typography ── */
+/* ── Base Typography & globals ── */
 @layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
   body {
     font-family: var(--font-body);
     background-color: var(--color-porcelain);
+    color: var(--color-black-forest);
+  }
+
+  /* Text selection stays on-brand */
+  ::selection {
+    background-color: color-mix(in srgb, var(--color-sunlit-clay) 55%, transparent);
     color: var(--color-black-forest);
   }
 
@@ -75,6 +107,7 @@
     font-family: var(--font-body);
     font-size: clamp(0.875rem, 1vw + 0.25rem, 1.125rem); /* 14px → 18px */
     line-height: 1.7;
+    color: var(--color-ink);
   }
 
   label {
@@ -96,13 +129,19 @@
     border-radius: 8px;
     padding: 10px 14px;
     outline: none;
-    transition: border-color 0.2s;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-faint);
   }
 
   input:focus,
   textarea:focus,
   select:focus {
     border-color: var(--color-olive-leaf);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-olive-leaf) 22%, transparent);
   }
 
   button {
@@ -122,6 +161,22 @@
 
   a:hover {
     color: var(--color-olive-leaf);
+  }
+
+  /* Accessible, on-brand focus ring for keyboard users */
+  a:focus-visible,
+  button:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--color-olive-leaf);
+    outline-offset: 2px;
+    border-radius: 8px;
+  }
+}
+
+/* ── Reusable surface styles (keeps cards/inputs consistent app-wide) ── */
+@layer components {
+  .surface-card {
+    @apply rounded-3xl bg-white p-6 shadow-sm ring-1 ring-vanilla-cream sm:p-8;
   }
 }
 
@@ -153,4 +208,18 @@ html::-webkit-scrollbar-thumb:hover {
 html {
   scrollbar-width: thin;
   scrollbar-color: var(--color-olive-leaf) transparent;
+}
+
+/* Respect reduced-motion preferences (animations elsewhere) */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

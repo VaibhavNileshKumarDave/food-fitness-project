@@ -3,23 +3,23 @@ import { Link } from "react-router-dom";
 /** A product card used in lists (recent / top / search results) */
 export default function ProductCard({ product }) {
   const score = product?.scores?.overall ?? product?.analysis?.score ?? 0;
-  const verdict = product?.verdict;
   const img = product?.imageUrl;
 
-  // Color logic based on score (Green, Amber, Brown/Red)
-  const scoreBg = verdict?.color === "Green" || score >= 55 
-    ? "#606c38" 
-    : verdict?.color === "Yellow" || score >= 40 
-    ? "#dda15e" 
-    : "#bc6c25";
+  // Score → semantic palette colour (mirrors ScoreBadge's traffic-light logic)
+  const scoreBg =
+    score >= 55
+      ? "var(--color-olive-leaf)" // good → green
+      : score >= 40
+      ? "var(--color-warn)"       // moderate → amber
+      : "var(--color-bad)";       // low → terracotta red
 
   return (
     <Link
       to={`/products/${product._id}`}
-      className="group flex flex-col overflow-hidden rounded-3xl bg-white p-4 shadow-sm ring-1 ring-[#e4e2c7] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:ring-[#dda15e]"
+      className="group flex flex-col overflow-hidden rounded-3xl bg-white p-4 shadow-sm ring-1 ring-vanilla-cream transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:ring-sunlit-clay"
     >
       {/* Image Section */}
-      <div className="relative mb-4 h-40 overflow-hidden rounded-2xl bg-[#fefae0]">
+      <div className="relative mb-4 h-40 overflow-hidden rounded-2xl bg-cornsilk">
         {img ? (
           <img
             src={img}
@@ -27,7 +27,7 @@ export default function ProductCard({ product }) {
             className="h-full w-full object-contain p-3 transition-transform duration-500 group-hover:scale-110"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-[#606c38]/30">
+          <div className="flex h-full w-full items-center justify-center text-olive-leaf/30">
             <span className="text-5xl">🥦</span>
           </div>
         )}
@@ -36,11 +36,11 @@ export default function ProductCard({ product }) {
       {/* Info & Score Section */}
       <div className="flex flex-grow items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <h5 className="truncate text-base font-bold text-[#283618]">
+          <h5 className="truncate text-base font-bold text-black-forest">
             {product.name}
           </h5>
           {product.brand && (
-            <p className="truncate text-sm text-[#606c38]/80">
+            <p className="truncate text-sm text-olive-leaf/80">
               {product.brand}
             </p>
           )}
@@ -57,7 +57,7 @@ export default function ProductCard({ product }) {
 
       {/* Category Tag */}
       {product.category && (
-        <span className="mt-4 inline-block w-fit rounded-full bg-[#f6e4c0] px-3 py-1 text-xs font-semibold text-[#606c38] capitalize">
+        <span className="mt-4 inline-block w-fit rounded-full bg-pearl-beige px-3 py-1 text-xs font-semibold text-olive-leaf capitalize">
           {product.category}
         </span>
       )}

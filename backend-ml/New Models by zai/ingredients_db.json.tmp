@@ -1,0 +1,51 @@
+{
+  "milk powder": {
+    "category": "good",
+    "value": 0.8,
+    "is_natural": true,
+    "reason": "Good source of protein and calcium."
+  },
+  "sugar": {
+    "category": "harmful",
+    "severity": 2,
+    "is_natural": true,
+    "reason": "High sugar content is bad for health."
+  },
+  "palmolein oil": {
+    "category": "harmful",
+    "severity": 4,
+    "is_natural": false,
+    "reason": "Highly processed cheap oil, bad for heart."
+  },
+  "water": {
+    "category": "neutral",
+    "value": 0,
+    "is_natural": true,
+    "reason": "Base solvent."
+  },
+  "pending ingredient": {
+    "category": "neutral",
+    "is_natural": true,
+    "reason": "This is a pending ingredient",
+    "value": 0.5,
+    "_meta": {
+      "addedBy": "6aaeac670f6771e5e9686dee",
+      "addedAt": "2026-09-19T18:54:26.136Z",
+      "status": "rejected",
+      "reviewedBy": "6aaeac670f6771e5e9686dee",
+      "reviewedAt": "2026-09-19T18:55:39.690Z",
+      "reviewNote": "Not needed"
+    }
+  },
+  "supervisor ingredient": {
+    "category": "good",
+    "is_natural": true,
+    "reason": "Added by supervisor",
+    "value": 0.9,
+    "_meta": {
+      "addedBy": "6aaeac670f6771e5e9686df1",
+      "addedAt": "2026-09-19T18:56:49.813Z",
+      "status": "approved"
+    }
+  }
+}

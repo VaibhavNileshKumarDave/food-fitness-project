@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { motion } from "framer-motion";
-import { Barcode, Search, Plus, Loader2, Camera, Upload, ArrowRight, X } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Barcode, Search, Plus, Loader2, Camera, Upload, ArrowRight, X, Clock, Trash2, Sparkles } from "lucide-react";
 import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
 import Container from "../components/ui/Container";
@@ -9,44 +9,70 @@ import Button from "../components/ui/Button";
 import { analyzeByBarcode, analyzeBySearch } from "../services/api";
 import { BrowserMultiFormatReader } from "@zxing/library";
 
-const inputClass = "w-full rounded-xl border border-[#e4e2c7] bg-[#fefae0]/30 px-4 py-3 text-[#283618] placeholder:text-[#606c38]/40 outline-none transition focus:border-[#dda15e] focus:ring-2 focus:ring-[#dda15e]/30";
+const inputClass = "w-full rounded-xl border border-vanilla-cream bg-cornsilk/30 px-4 py-3 text-black-forest placeholder:text-olive-leaf/40 outline-none transition focus:border-sunlit-clay focus:ring-2 focus:ring-sunlit-clay/30";
 
 const ScanPage = () => {
-  const [tab, setTab] = useState("barcode");
+  const [mode, setMode] = useState("smart"); // "smart" | "barcode" | "search"
   const [value, setValue] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [showScanner, setShowScanner] = useState(false);
+  const [recentSearches, setRecentSearches] = useState(() => {
+    try {
+      const stored = localStorage.getItem("nutrivision_recent_searches");
+      return stored ? JSON.parse(stored) : [];
+    } catch { return []; }
+  });
+  const [showSuggestions, setShowSuggestions] = useState(false);
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
   const videoRef = useRef(null);
   const readerRef = useRef(null);
+  const inputRef = useRef(null);
 
-  const handleSubmit = useCallback(async (val) => {
+  // Save recent searches
+  const addRecentSearch = useCallback((query, type) => {
+    const newSearch = { query, type, timestamp: Date.now() };
+    setRecentSearches(prev => {
+      const filtered = prev.filter(s => s.query.toLowerCase() !== query.toLowerCase());
+      const updated = [newSearch, ...filtered].slice(0, 8);
+      localStorage.setItem("nutrivision_recent_searches", JSON.stringify(updated));
+      return updated;
+    });
+  }, []);
+
+  const clearRecentSearches = () => {
+    setRecentSearches([]);
+    localStorage.removeItem("nutrivision_recent_searches");
+  };
+
+  const handleSubmit = useCallback(async (val, forceType) => {
     const trimmed = (val || value).trim();
     if (!trimmed) return;
 
     setLoading(true);
     setError("");
+    setShowSuggestions(false);
 
     try {
-      const res =
-        tab === "barcode"
-          ? await analyzeByBarcode(trimmed)
-          : await analyzeBySearch(trimmed);
+      const searchType = forceType || mode;
+      const res = searchType === "barcode"
+        ? await analyzeByBarcode(trimmed)
+        : await analyzeBySearch(trimmed);
 
+      addRecentSearch(trimmed, searchType);
       navigate(`/products/${res.data._id}`);
     } catch (err) {
       const data = err.response?.data || {};
       if (data.canAddManually) {
-        const q = tab === "barcode" ? `?barcode=${encodeURIComponent(trimmed)}` : "";
+        const q = (forceType || mode) === "barcode" ? `?barcode=${encodeURIComponent(trimmed)}` : "";
         navigate(`/add${q}`);
         return;
       }
       setError(data.error || "Something went wrong. Please try again.");
       setLoading(false);
     }
-  }, [value, tab, navigate]);
+  }, [value, mode, navigate, addRecentSearch]);
 
   const handleFormSubmit = (e) => {
     e.preventDefault();
@@ -68,8 +94,8 @@ const ScanPage = () => {
       URL.revokeObjectURL(img);
       const scannedBarcode = result.text;
       setValue(scannedBarcode);
-      await handleSubmit(scannedBarcode);
-    } catch (err) {
+      await handleSubmit(scannedBarcode, "barcode");
+    } catch {
       setError("Could not read barcode from image. Please try typing it manually.");
       setLoading(false);
     }
@@ -87,13 +113,13 @@ const ScanPage = () => {
     const reader = new BrowserMultiFormatReader();
     readerRef.current = reader;
 
-    reader.decodeFromVideoDevice(null, videoRef.current, (result, err) => {
+    reader.decodeFromVideoDevice(null, videoRef.current, (result) => {
       if (result) {
         const scanned = result.text;
         reader.reset();
         setShowScanner(false);
         setValue(scanned);
-        handleSubmit(scanned);
+        handleSubmit(scanned, "barcode");
       }
     });
 
@@ -109,10 +135,18 @@ const ScanPage = () => {
     setShowScanner(false);
   };
 
+  // Smart detection: barcode if all digits and 8-14 chars
+  const isLikelyBarcode = (str) => /^\d{8,14}$/.test(str.trim());
+
+  // Filter suggestions based on input
+  const filteredSuggestions = recentSearches
+    .filter(s => s.query.toLowerCase().includes(value.toLowerCase()))
+    .slice(0, 5);
+
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-[#f4f4f0] pt-28 pb-20">
+      <main className="min-h-screen bg-porcelain pt-28 pb-20">
         <Container className="max-w-2xl">
           {/* Header */}
           <motion.div
@@ -120,33 +154,46 @@ const ScanPage = () => {
             animate={{ opacity: 1, y: 0 }}
             className="text-center"
           >
-            <h2 className="text-3xl font-bold text-[#283618]">Scan or Search a Product</h2>
-            <p className="mt-3 text-[#606c38]/80">
-              Enter a barcode or product name. We'll analyze the ingredients and show you a full health report.
+            <h2 className="text-3xl font-bold text-black-forest">Scan or Search a Product</h2>
+            <p className="mt-3 text-olive-leaf/80">
+              Enter a barcode number or product name. We'll analyze ingredients and show a full health report.
             </p>
           </motion.div>
 
-          {/* Tabs */}
-          <div className="mx-auto mt-8 flex w-fit rounded-full bg-white p-1 shadow-sm ring-1 ring-[#e4e2c7]">
+          {/* Mode Selector - Clean tabs */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="mx-auto mt-8 flex w-fit rounded-full bg-white p-1 shadow-sm ring-1 ring-vanilla-cream"
+          >
             <TabButton
-              active={tab === "barcode"}
-              onClick={() => { setTab("barcode"); setError(""); }}
+              active={mode === "smart"}
+              onClick={() => { setMode("smart"); setError(""); setValue(""); }}
+              icon={<Sparkles size={16} />}
+              label="Smart"
+            />
+            <TabButton
+              active={mode === "barcode"}
+              onClick={() => { setMode("barcode"); setError(""); setValue(""); }}
               icon={<Barcode size={16} />}
               label="Barcode"
             />
             <TabButton
-              active={tab === "search"}
-              onClick={() => { setTab("search"); setError(""); }}
+              active={mode === "search"}
+              onClick={() => { setMode("search"); setError(""); setValue(""); }}
               icon={<Search size={16} />}
               label="Search"
             />
-          </div>
+          </motion.div>
 
           {/* Live Camera Scanner Overlay */}
           {showScanner && (
             <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              transition={{ duration: 0.2 }}
               className="mt-8 overflow-hidden rounded-3xl bg-black shadow-sm"
             >
               <div className="relative">
@@ -178,47 +225,111 @@ const ScanPage = () => {
             onSubmit={handleFormSubmit}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="mt-8 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-[#e4e2c7] sm:p-8"
+            transition={{ delay: 0.15 }}
+            className="mt-8 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-vanilla-cream sm:p-8"
           >
-            {tab === "barcode" ? (
-              <label className="block">
-                <span className="mb-2 block text-sm font-medium text-[#283618]">Barcode Number</span>
+            <label className="block">
+              <span className="mb-2 block text-sm font-medium text-black-forest">
+                {mode === "smart" ? "Barcode or Product Name" : mode === "barcode" ? "Barcode Number" : "Product Name"}
+              </span>
+              <div className="relative">
                 <input
+                  ref={inputRef}
                   type="text"
-                  inputMode="numeric"
+                  inputMode={mode === "barcode" ? "numeric" : "text"}
                   value={value}
-                  onChange={(e) => setValue(e.target.value)}
-                  placeholder="e.g. 8901234501234"
+                  onChange={(e) => {
+                    setValue(e.target.value);
+                    setShowSuggestions(true);
+                  }}
+                  onFocus={() => setShowSuggestions(true)}
+                  onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
+                  placeholder={
+                    mode === "smart" ? "e.g. 8901234501234 or Maggi Noodles"
+                    : mode === "barcode" ? "e.g. 8901234501234"
+                    : "e.g. Maggi 2-Minute Noodles"
+                  }
                   className={inputClass}
                   autoFocus
+                  autoComplete="off"
                 />
-              </label>
-            ) : (
-              <label className="block">
-                <span className="mb-2 block text-sm font-medium text-[#283618]">Product Name</span>
-                <input
-                  type="text"
-                  value={value}
-                  onChange={(e) => setValue(e.target.value)}
-                  placeholder="e.g. Maggi 2-Minute Noodles"
-                  className={inputClass}
-                  autoFocus
-                />
-              </label>
-            )}
+                {value && (
+                  <button
+                    type="button"
+                    onClick={() => { setValue(""); setError(""); inputRef.current?.focus(); }}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-olive-leaf/50 hover:text-olive-leaf transition-colors"
+                    aria-label="Clear input"
+                  >
+                    <X size={20} />
+                  </button>
+                )}
+              </div>
+
+              {/* Suggestions Dropdown */}
+              <AnimatePresence>
+                {showSuggestions && filteredSuggestions.length > 0 && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.15 }}
+                    className="absolute z-10 mt-1 w-full rounded-xl bg-white border border-vanilla-cream shadow-lg overflow-hidden"
+                  >
+                    {filteredSuggestions.map((item, index) => (
+                      <button
+                        key={`${item.query}-${index}`}
+                        type="button"
+                        onClick={() => {
+                          setValue(item.query);
+                          handleSubmit(item.query, item.type);
+                        }}
+                        className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm text-black-forest hover:bg-cornsilk/50 transition-colors"
+                      >
+                        <span className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold ${item.type === "barcode" ? "bg-copperwood/15 text-copperwood" : "bg-olive-leaf/15 text-olive-leaf"}`}>
+                          {item.type === "barcode" ? <Barcode size={14} /> : <Search size={14} />}
+                        </span>
+                        <span className="flex-1 truncate">{item.query}</span>
+                        <Clock size={14} className="text-faint" />
+                      </button>
+                    ))}
+                    {recentSearches.length > 5 && (
+                      <button
+                        type="button"
+                        onClick={clearRecentSearches}
+                        className="flex w-full items-center justify-center gap-2 px-4 py-2 text-xs text-faint hover:text-bad transition-colors border-t border-vanilla-cream"
+                      >
+                        <Trash2 size={12} /> Clear history
+                      </button>
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* Smart mode hint */}
+              {mode === "smart" && value && !loading && (
+                <p className="mt-1.5 text-xs text-olive-leaf/70">
+                  {isLikelyBarcode(value)
+                    ? "🔍 Detected barcode — will search by barcode"
+                    : "🔍 Will search by product name"}
+                </p>
+              )}
+            </label>
 
             {error && (
-              <p className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-600 ring-1 ring-red-200">
+              <motion.p
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="mt-4 rounded-xl bg-bad/10 px-4 py-3 text-sm font-medium text-bad ring-1 ring-bad/25"
+              >
                 {error}
-              </p>
+              </motion.p>
             )}
 
             {/* Submit Button */}
             <Button
               type="submit"
-              className="mt-6 flex w-full items-center justify-center gap-2 bg-[#606c38] py-3 text-base font-bold hover:bg-[#283618] disabled:opacity-50"
-              disabled={loading}
+              className="mt-6 flex w-full items-center justify-center gap-2 bg-olive-leaf py-3 text-base font-bold hover:bg-black-forest disabled:opacity-50"
+              disabled={loading || !value.trim()}
             >
               {loading ? (
                 <>
@@ -226,31 +337,36 @@ const ScanPage = () => {
                 </>
               ) : (
                 <>
-                  {tab === "barcode" ? <Barcode size={18} /> : <Search size={18} />}
-                  {tab === "barcode" ? "Analyze Barcode" : "Search Product"}
+                  {mode === "barcode" ? <Barcode size={18} /> : <Search size={18} />}
+                  {mode === "barcode" ? "Analyze Barcode" : "Search Product"}
                   <ArrowRight size={18} />
                 </>
               )}
             </Button>
 
-            {/* Camera & Gallery Section (Only for Barcode Tab) */}
-            {tab === "barcode" && (
-              <div className="mt-6 border-t border-[#e4e2c7] pt-6">
-                <p className="mb-3 text-center text-xs font-semibold uppercase tracking-wider text-[#606c38]/60">
+            {/* Camera & Gallery Section (Barcode & Smart modes) */}
+            {(mode === "barcode" || mode === "smart") && (
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2 }}
+                className="mt-6 border-t border-vanilla-cream pt-6"
+              >
+                <p className="mb-3 text-center text-xs font-semibold uppercase tracking-wider text-olive-leaf/60">
                   Or scan with camera
                 </p>
                 <div className="flex flex-col gap-3 sm:flex-row">
                   <button
                     type="button"
                     onClick={startScanner}
-                    className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#dda15e]/10 px-4 py-3 text-sm font-bold text-[#bc6c25] ring-1 ring-[#dda15e]/40 transition hover:bg-[#dda15e]/20"
+                    className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-sunlit-clay/10 px-4 py-3 text-sm font-bold text-copperwood ring-1 ring-sunlit-clay/40 transition hover:bg-sunlit-clay/20"
                   >
                     <Camera size={18} /> Open Camera
                   </button>
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#606c38]/10 px-4 py-3 text-sm font-bold text-[#606c38] ring-1 ring-[#606c38]/30 transition hover:bg-[#606c38]/20"
+                    className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-olive-leaf/10 px-4 py-3 text-sm font-bold text-olive-leaf ring-1 ring-olive-leaf/30 transition hover:bg-olive-leaf/20"
                   >
                     <Upload size={18} /> Upload Image
                   </button>
@@ -264,20 +380,87 @@ const ScanPage = () => {
                   className="hidden"
                   onChange={handleImageScan}
                 />
-              </div>
+              </motion.div>
             )}
+
+            {/* Quick tips */}
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.25 }}
+              className="mt-6 p-4 rounded-xl bg-pearl-beige/50"
+            >
+              <p className="text-xs font-semibold text-olive-leaf/80 mb-2 flex items-center gap-1.5">
+                <Sparkles size={14} /> Tips
+              </p>
+              <ul className="space-y-1 text-xs text-olive-leaf/70">
+                <li className="flex gap-2">{"•"} <span>Barcode: 8-14 digits (EAN-13, UPC, EAN-8)</span></li>
+                <li className="flex gap-2">{"•"} <span>Search: Product name, brand, or keywords</span></li>
+                <li className="flex gap-2">{"•"} <span>Smart mode auto-detects barcode vs name</span></li>
+                <li className="flex gap-2">{"•"} <span>Camera scan works best in good lighting</span></li>
+              </ul>
+            </motion.div>
           </motion.form>
 
+          {/* Recent Searches (when input empty) */}
+          {!value && recentSearches.length > 0 && !loading && (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+              className="mt-8"
+            >
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="text-sm font-semibold text-black-forest">Recent Searches</h3>
+                <button
+                  type="button"
+                  onClick={clearRecentSearches}
+                  className="text-xs text-faint hover:text-bad transition-colors"
+                >
+                  Clear all
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {recentSearches.slice(0, 6).map((item, index) => (
+                  <motion.button
+                    key={`${item.query}-${index}`}
+                    type="button"
+                    onClick={() => {
+                      setValue(item.query);
+                      handleSubmit(item.query, item.type);
+                    }}
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: index * 0.05 }}
+                    className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+                      item.type === "barcode"
+                        ? "bg-copperwood/15 text-copperwood hover:bg-copperwood/25"
+                        : "bg-olive-leaf/15 text-olive-leaf hover:bg-olive-leaf/25"
+                    }`}
+                  >
+                    {item.type === "barcode" ? <Barcode size={12} /> : <Search size={12} />}
+                    <span className="truncate max-w-[120px]">{item.query}</span>
+                  </motion.button>
+                ))}
+              </div>
+            </motion.div>
+          )}
+
           {/* Manual fallback */}
-          <div className="mt-8 text-center">
-            <p className="text-sm text-[#606c38]/70">Can't find your product?</p>
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+            className="mt-8 text-center"
+          >
+            <p className="text-sm text-olive-leaf/70">Can't find your product?</p>
             <Link
               to="/add"
-              className="mt-2 inline-flex items-center gap-2 rounded-full bg-[#f6e4c0] px-5 py-2.5 text-sm font-bold text-[#606c38] transition hover:bg-[#dda15e] hover:text-white"
+              className="mt-2 inline-flex items-center gap-2 rounded-full bg-pearl-beige px-5 py-2.5 text-sm font-bold text-olive-leaf transition hover:bg-sunlit-clay hover:text-white"
             >
               <Plus size={16} /> Add it manually
             </Link>
-          </div>
+          </motion.div>
         </Container>
       </main>
       <Footer />
@@ -289,10 +472,10 @@ const TabButton = ({ active, onClick, icon, label }) => (
   <button
     type="button"
     onClick={onClick}
-    className={`flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-bold transition-all ${
+    className={`flex items-center gap-2 rounded-full px-5 py-2 text-sm font-bold transition-all duration-200 ${
       active
-        ? "bg-[#606c38] text-white shadow-md"
-        : "text-[#283618]/60 hover:bg-[#fefae0] hover:text-[#283618]"
+        ? "bg-olive-leaf text-white shadow-md"
+        : "text-black-forest/60 hover:bg-cornsilk hover:text-black-forest"
     }`}
   >
     {icon}

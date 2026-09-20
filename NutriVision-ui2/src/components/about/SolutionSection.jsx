@@ -35,7 +35,7 @@ const steps = [
 
 const SolutionSection = () => {
   return (
-    <section className="bg-porcelain py-24">
+    <section id="solution" className="bg-porcelain py-24">
       <Container>
 
         {/* Heading */}

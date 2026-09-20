@@ -1,6 +1,7 @@
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
-import { Mail, ArrowUpRight, Heart, ArrowUp } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Mail, ArrowUpRight, Heart, ArrowUp, Check } from "lucide-react";
 import {
   GithubLogoIcon,
   InstagramLogoIcon,
@@ -9,24 +10,24 @@ import {
 } from "@phosphor-icons/react";
 import Container from "../ui/Container";
 
-// ── Updated links to avoid duplication with bottom bar ──
+// ── Real routes only — no dead "#" links in the nav columns ──
 const footerLinks = {
   navigation: [
     { label: "Home", to: "/" },
     { label: "Products", to: "/products" },
+    { label: "Recommendations", to: "/recommendations" },
     { label: "About", to: "/about" },
-    { label: "Blog", to: "#" },
   ],
   resources: [
-    { label: "Documentation", to: "#" },
-    { label: "Support", to: "#" },
-    { label: "FAQ", to: "#" },
-    { label: "API", to: "#" },
+    { label: "Scan a Product", to: "/scan" },
+    { label: "Add Manually", to: "/add" },
+    { label: "Become a Supervisor", to: "/apply-supervisor" },
+    { label: "FAQ", to: "/#faq" },
   ],
 };
 
 const socials = [
-  { icon: GithubLogoIcon, label: "GitHub", href: "#", hoverBg: "hover:bg-gray-700" },
+  { icon: GithubLogoIcon, label: "GitHub", href: "#", hoverBg: "hover:bg-black-forest" },
   {
     icon: InstagramLogoIcon,
     label: "Instagram",
@@ -56,8 +57,32 @@ const itemVariants = {
 };
 
 const Footer = () => {
+  const [email, setEmail] = useState("");
+  const [newsletterStatus, setNewsletterStatus] = useState("idle"); // idle | success | error
+  const [showTop, setShowTop] = useState(false);
+
+  // Back-to-top appears once the user has scrolled down, hides near the top
+  useEffect(() => {
+    const onScroll = () => setShowTop(window.scrollY > 500);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleSubscribe = (e) => {
+    e.preventDefault();
+    const trimmed = email.trim();
+    const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed);
+    if (!isValid) {
+      setNewsletterStatus("error");
+      return;
+    }
+    setNewsletterStatus("success");
+    setEmail("");
   };
 
   return (
@@ -71,7 +96,7 @@ const Footer = () => {
         <div
           className="absolute inset-0 opacity-[0.03]"
           style={{
-            backgroundImage: `radial-gradient(circle, #FEFAE0 1px, transparent 1px)`,
+            backgroundImage: `radial-gradient(circle, var(--color-cornsilk) 1px, transparent 1px)`,
             backgroundSize: "30px 30px",
           }}
         />
@@ -117,7 +142,7 @@ const Footer = () => {
             {/* Made with love – now with a pulse animation */}
             <div className="mt-6 flex items-center gap-2 text-xs text-cornsilk/40">
               <span>Made with</span>
-              <Heart size={12} className="text-red-400 fill-red-400 animate-pulse" />
+              <Heart size={12} className="text-bad fill-bad animate-pulse" />
               <span>by NutriVision Team</span>
             </div>
           </motion.div>
@@ -192,7 +217,7 @@ const Footer = () => {
                     whileTap={{ scale: 0.95 }}
                     className={`rounded-xl bg-white/10 p-3 backdrop-blur-sm border border-white/10 transition-all duration-300 ${social.hoverBg}`}
                   >
-                    <Icon size={20} color="#FEFAE0" />
+                    <Icon size={20} color="var(--color-cornsilk)" />
                   </motion.a>
                 );
               })}
@@ -203,26 +228,49 @@ const Footer = () => {
               <p className="text-xs font-semibold text-cornsilk/60 uppercase tracking-wider mb-3">
                 Stay Updated
               </p>
-              <div className="flex gap-2">
-                <div className="relative flex-1">
-                  <Mail
-                    size={14}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-cornsilk/40"
-                  />
-                  <input
-                    type="email"
-                    placeholder="Your email"
-                    className="w-full rounded-xl border border-white/10 bg-white/5 px-9 py-2.5 text-sm text-cornsilk placeholder-cornsilk/40 backdrop-blur-sm transition-all duration-300 focus:border-copperwood focus:bg-white/10 focus:outline-none focus:ring-2 focus:ring-copperwood/30"
-                  />
+              <form onSubmit={handleSubscribe} noValidate>
+                <div className="flex gap-2">
+                  <div className="relative flex-1">
+                    <Mail
+                      size={14}
+                      className="absolute left-3 top-1/2 -translate-y-1/2 text-cornsilk/40"
+                    />
+                    <input
+                      type="email"
+                      placeholder="Your email"
+                      value={email}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        if (newsletterStatus !== "idle") setNewsletterStatus("idle");
+                      }}
+                      aria-label="Email address"
+                      className={`w-full rounded-xl border bg-white/5 px-9 py-2.5 text-sm text-cornsilk placeholder-cornsilk/40 backdrop-blur-sm transition-all duration-300 focus:outline-none focus:ring-2 ${
+                        newsletterStatus === "error"
+                          ? "border-bad/70 focus:border-bad focus:ring-bad/30"
+                          : "border-white/10 focus:border-copperwood focus:bg-white/10 focus:ring-copperwood/30"
+                      }`}
+                    />
+                  </div>
+                  <motion.button
+                    type="submit"
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    className="rounded-xl bg-olive-leaf px-4 py-2.5 text-xs font-bold text-cornsilk shadow-lg transition-all duration-300 hover:shadow-xl hover:shadow-copperwood/20"
+                  >
+                    Subscribe
+                  </motion.button>
                 </div>
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="rounded-xl bg-olive-leaf px-4 py-2.5 text-xs font-bold text-cornsilk shadow-lg transition-all duration-300 hover:shadow-xl hover:shadow-copperwood/20"
-                >
-                  Subscribe
-                </motion.button>
-              </div>
+                {newsletterStatus === "success" && (
+                  <p className="mt-2.5 flex items-center gap-1.5 text-xs font-medium text-good">
+                    <Check size={12} /> Thanks! You're subscribed.
+                  </p>
+                )}
+                {newsletterStatus === "error" && (
+                  <p className="mt-2.5 text-xs font-medium text-bad">
+                    Please enter a valid email address.
+                  </p>
+                )}
+              </form>
             </div>
           </motion.div>
         </motion.div>
@@ -263,19 +311,25 @@ const Footer = () => {
         </motion.div>
       </Container>
 
-      {/* Back to top button – always visible at bottom‑right */}
-      <motion.button
-        onClick={scrollToTop}
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        whileHover={{ scale: 1.1 }}
-        whileTap={{ scale: 0.9 }}
-        className="fixed bottom-8 right-8 z-50 flex h-10 w-10 items-center justify-center rounded-full bg-olive-leaf text-cornsilk shadow-lg backdrop-blur-sm border border-white/10 transition-all hover:shadow-xl"
-        aria-label="Back to top"
-      >
-        <ArrowUp size={18} />
-      </motion.button>
+      {/* Back to top button – appears only after scrolling down */}
+      <AnimatePresence>
+        {showTop && (
+          <motion.button
+            key="back-to-top"
+            onClick={scrollToTop}
+            initial={{ opacity: 0, y: 20, scale: 0.8 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 20, scale: 0.8 }}
+            transition={{ duration: 0.25 }}
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.9 }}
+            className="fixed bottom-8 right-8 z-50 flex h-10 w-10 items-center justify-center rounded-full bg-olive-leaf text-cornsilk shadow-lg backdrop-blur-sm border border-white/10 transition-colors hover:bg-copperwood"
+            aria-label="Back to top"
+          >
+            <ArrowUp size={18} />
+          </motion.button>
+        )}
+      </AnimatePresence>
     </footer>
   );
 };

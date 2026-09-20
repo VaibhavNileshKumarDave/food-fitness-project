@@ -2,9 +2,11 @@ import { motion } from "framer-motion";
 import { Scan, Sparkles, ArrowUpRight } from "lucide-react";
 import Container from "../ui/Container";
 import useScrollReveal from "../hooks/useScrollReveal";
+import { useNavigate } from "react-router-dom";
 
 const CTA = () => {
   const { ref, visible } = useScrollReveal({ threshold: 0.2 });
+  const navigate = useNavigate();
 
   return (
     <section
@@ -36,7 +38,7 @@ const CTA = () => {
             animate={visible ? { opacity: 1, y: 0 } : {}}
             transition={{ delay: 0.2 }}
           >
-            <Sparkles size={16} className="text-yellow-400" />
+            <Sparkles size={16} className="text-yellow" />
             Start Your Healthy Journey
           </motion.span>
 
@@ -72,7 +74,10 @@ const CTA = () => {
             transition={{ delay: 0.5 }}
           >
             {/* ★ FIX: Use plain button with white bg & dark text for visibility on dark card */}
-            <button className="group flex items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 font-semibold text-black-forest shadow-lg transition-all duration-300 hover:bg-cornsilk hover:scale-105 active:scale-95">
+            <button
+              onClick={() => navigate("/scan")}
+              className="group flex items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 font-semibold text-black-forest shadow-lg transition-all duration-300 hover:bg-cornsilk hover:scale-105 active:scale-95"
+            >
               <Scan size={18} />
               Scan Product
               <ArrowUpRight
@@ -81,7 +86,10 @@ const CTA = () => {
               />
             </button>
 
-            <button className="group flex items-center justify-center gap-2 rounded-full border-2 border-cornsilk/30 px-7 py-3.5 font-semibold text-cornsilk transition-all duration-300 hover:bg-white/10 hover:border-cornsilk/50">
+            <button
+              onClick={() => navigate("/products")}
+              className="group flex items-center justify-center gap-2 rounded-full border-2 border-cornsilk/30 px-7 py-3.5 font-semibold text-cornsilk transition-all duration-300 hover:bg-white/10 hover:border-cornsilk/50"
+            >
               Explore Products
             </button>
           </motion.div>

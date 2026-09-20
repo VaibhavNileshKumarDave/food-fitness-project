@@ -79,9 +79,8 @@ const HowToUse = () => {
           animate={visible ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6 }}
         >
-          <h2 className="text-center">How to Use</h2>
-
           <SectionHeader
+            title="How to Use"
             subtitle="Three simple steps to analyze your food and make healthier choices."
           />
         </motion.div>
@@ -124,7 +123,7 @@ const HowToUse = () => {
                   <h4 className="mt-4">{step.title}</h4>
 
                   {/* Description */}
-                  <p className="mt-3 max-w-56 text-gray-600 leading-relaxed">
+                  <p className="mt-3 max-w-56 text-muted leading-relaxed">
                     {step.description}
                   </p>
                 </div>

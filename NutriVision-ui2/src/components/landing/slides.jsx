@@ -4,6 +4,8 @@ import {
   CookingPot,
 } from "lucide-react";
 
+// Each slide's tone follows its health score, mirroring the app-wide
+// good / warn / bad traffic-light language.
 const slides = [
   {
     id: 1,
@@ -13,9 +15,9 @@ const slides = [
     good: "Nothing",
     warning: "High Sugar",
     harmful: "Palm Oil",
-    color: "from-amber-600/20 to-amber-800/10",
-    iconBg: "bg-amber-100",
-    iconColor: "text-amber-600",
+    color: "from-warn/15 to-copperwood/10",
+    iconBg: "bg-warn/15",
+    iconColor: "text-warn",
   },
   {
     id: 2,
@@ -25,9 +27,9 @@ const slides = [
     good: "Rich Protein",
     warning: "Contains Lactose",
     harmful: "None",
-    color: "from-blue-400/20 to-blue-600/10",
-    iconBg: "bg-blue-100",
-    iconColor: "text-blue-500",
+    color: "from-good/15 to-olive-leaf/10",
+    iconBg: "bg-good/15",
+    iconColor: "text-good",
   },
   {
     id: 3,
@@ -37,9 +39,9 @@ const slides = [
     good: "Fiber",
     warning: "High Sodium",
     harmful: "MSG",
-    color: "from-orange-400/20 to-orange-600/10",
-    iconBg: "bg-orange-100",
-    iconColor: "text-orange-500",
+    color: "from-bad/15 to-copperwood/10",
+    iconBg: "bg-bad/15",
+    iconColor: "text-bad",
   },
 ];
 

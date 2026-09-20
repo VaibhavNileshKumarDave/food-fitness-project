@@ -1,8 +1,17 @@
 import { Leaf } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import Container from "../ui/Container";
 import Button from "../ui/Button";
 
 const AboutHero = () => {
+  const navigate = useNavigate();
+
+  const scrollToSolution = () => {
+    document
+      .getElementById("solution")
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   return (
     <section className="py-24">
       <Container>
@@ -34,11 +43,11 @@ const AboutHero = () => {
 
             <div className="mt-10 flex gap-4">
 
-              <Button>
+              <Button onClick={() => navigate("/products")}>
                 Explore Products
               </Button>
 
-              <Button variant="secondary">
+              <Button variant="secondary" onClick={scrollToSolution}>
                 Learn More
               </Button>
 
@@ -50,14 +59,12 @@ const AboutHero = () => {
 
           <div className="flex justify-center">
 
-            <div className="flex h-105 w-105 items-center justify-center rounded-[40px] bg-vanilla-cream shadow-lg">
-
-              <span className="text-lg opacity-60">
-
-                Illustration / AI Image
-
-              </span>
-
+            <div className="relative h-105 w-105 rounded-[40px] overflow-hidden shadow-2xl">
+              <img
+                src="/aboutus/pexels-paolo-sanchez-2149881372-34357798.jpg"
+                alt="Healthy food analysis with AI"
+                className="h-full w-full object-cover"
+              />
             </div>
 
           </div>

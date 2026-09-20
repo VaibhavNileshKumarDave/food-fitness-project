@@ -139,6 +139,12 @@ export interface IProduct extends Document {
 
   timesScanned: number;
   lastScannedAt: Date;
+
+  /** Who added this product (null = legacy / system-scanned, community-owned). */
+  createdBy: Types.ObjectId | null;
+  /** Who last edited it directly (owner / supervisor / admin). */
+  updatedBy: Types.ObjectId | null;
+
   createdAt: Date;
   updatedAt: Date;
 
@@ -390,6 +396,18 @@ const ProductSchema = new Schema<IProduct>(
     alternatives: {
       type: [AlternativeSchema],
       default: [],
+    },
+
+    createdBy: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+      index: true,
+    },
+    updatedBy: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
     },
 
     timesScanned: {

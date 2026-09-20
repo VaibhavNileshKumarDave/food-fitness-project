@@ -1,12 +1,13 @@
 import { motion } from "framer-motion";
 
-// Verdict label → fallback hex (matches our Natural Earthy Palette)
+// Verdict label → fallback colour (Natural Earth semantic palette).
+// Uses the CSS custom properties emitted by @theme so the palette stays centralised.
 const FALLBACK = {
-  Excellent: "#606c38", // Olive Leaf
-  Good: "#7a8a4a",      // Lighter Olive
-  Moderate: "#dda15e",  // Copper Wood
-  Caution: "#bc6c25",   // Darker Brown/Orange
-  Avoid: "#c1121f",     // Deep Natural Red (instead of harsh #dc3232)
+  Excellent: "var(--color-good)",       // earthy green
+  Good:      "var(--color-olive-leaf)", // olive
+  Moderate:  "var(--color-warn)",       // warm amber
+  Caution:   "var(--color-copperwood)", // burnt orange
+  Avoid:     "var(--color-bad)",        // terracotta red
 };
 
 function labelFromScore(score) {
@@ -45,7 +46,7 @@ export default function ScoreBadge({ score = 0, verdict, className = "" }) {
           </span>
         </div>
         {verdict?.message && (
-          <p className="max-w-xs text-sm leading-relaxed text-[#606c38]/70">
+          <p className="max-w-xs text-sm leading-relaxed text-olive-leaf/70">
             {verdict.message}
           </p>
         )}
@@ -62,7 +63,7 @@ export function ScoreBar({ score = 0, verdict }) {
   return (
     <div>
       <div className="mb-2 flex items-center justify-between text-sm">
-        <span className="font-semibold text-[#283618]">Health Score</span>
+        <span className="font-semibold text-black-forest">Health Score</span>
         <div className="flex items-center gap-2">
           <span 
             className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider" 
@@ -70,14 +71,14 @@ export function ScoreBar({ score = 0, verdict }) {
           >
             {label}
           </span>
-          <span className="font-extrabold text-[#283618]">
+          <span className="font-extrabold text-black-forest">
             {score} / 100
           </span>
         </div>
       </div>
       
       {/* Track */}
-      <div className="relative h-4 w-full overflow-hidden rounded-full bg-[#fefae0] ring-1 ring-inset ring-[#e4e2c7]">
+      <div className="relative h-4 w-full overflow-hidden rounded-full bg-cornsilk ring-1 ring-inset ring-vanilla-cream">
         <motion.div
           initial={{ width: 0 }}
           animate={{ width: `${score}%` }}

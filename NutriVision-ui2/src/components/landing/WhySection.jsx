@@ -80,9 +80,8 @@ const WhySection = () => {
           animate={visible ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6 }}
         >
-          <h2 className="text-center">Why NutriVision?</h2>
-
           <SectionHeader
+            title="Why NutriVision?"
             subtitle="Helping people understand what they eat before it impacts their health."
           />
         </motion.div>
@@ -93,7 +92,7 @@ const WhySection = () => {
           initial="hidden"
           animate={visible ? "visible" : "hidden"}
         >
-          {cards.map((card, i) => {
+          {cards.map((card) => {
             const Icon = card.icon;
 
             return (
@@ -113,7 +112,7 @@ const WhySection = () => {
 
                 <h4>{card.title}</h4>
 
-                <p className="mt-4 text-gray-600 leading-relaxed">
+                <p className="mt-4 text-muted leading-relaxed">
                   {card.description}
                 </p>
 

@@ -1,7 +1,7 @@
 // ═══════════════════════════════════════════════════════
 // FILE: src/services/ai.service.ts
 // Auto-classifies unrecognized ingredients with OpenRouter and
-// writes them into the ML ingredient database (Dynamic Strict Schema)
+// writes them into the ML ingredient database (ML Schema: bonus/penalty)
 // ═══════════════════════════════════════════════════════
 
 import { resolve } from "path";
@@ -15,14 +15,13 @@ const DB_PATH =
   process.env.INGREDIENTS_DB_PATH ||
   resolve(import.meta.dir, "../../backend-ml/data/ingredients_db.json");
 
-const VALID = ["good", "neutral", "harmful"] as const;
+const VALID = ["good", "neutral", "harmful", "warning"] as const;
 type Category = (typeof VALID)[number];
 
 export interface IngredientEntry {
   category: Category;
-  value: number | null;      // For good ingredients (0.0 to 1.0)
-  severity: number | null;   // For harmful ingredients (1 to 5)
-  is_natural: boolean;       // For Realness score
+  bonus?: number;         // For good ingredients (points added to score, 0-20)
+  penalty?: number;       // For harmful/neutral/warning (points deducted, 0-20)
   reason: string;
 }
 
@@ -47,21 +46,19 @@ function extractJson(text: string): any {
 function normalizeEntry(raw: any, originalName: string): IngredientEntry | null {
   const cat = String(raw?.category || "").toLowerCase() as Category;
   if (!VALID.includes(cat)) return null;
-  
-  // Parse and clamp strictly
-  const val = raw?.value !== undefined ? clamp(Number(raw.value), 0, 1) : null;
-  const sev = raw?.severity !== undefined ? Math.max(1, Math.min(5, Math.round(Number(raw.severity)))) : null;
-  const natural = Boolean(raw?.is_natural);
 
-  // Validation: Good items must have value, Harmful must have severity
-  if (cat === "good" && val === null) return null;
-  if (cat === "harmful" && sev === null) return null;
+  // Parse and clamp strictly
+  let bonus = raw?.bonus !== undefined ? clamp(Number(raw.bonus), 0, 20) : null;
+  let penalty = raw?.penalty !== undefined ? clamp(Number(raw.penalty), 0, 20) : null;
+
+  // Validation: Good items must have bonus, others must have penalty
+  if (cat === "good" && bonus === null) return null;
+  if (cat !== "good" && penalty === null) return null;
 
   return {
     category: cat,
-    value: cat === "good" ? val : null,
-    severity: cat === "harmful" ? sev : null,
-    is_natural: natural,
+    bonus: cat === "good" ? bonus : undefined,
+    penalty: cat !== "good" ? penalty : undefined,
     reason: String(raw?.reason || `AI-classified as ${cat}.`).trim(),
   };
 }
@@ -74,18 +71,17 @@ export async function classifyIngredients(names: string[]): Promise<Record<strin
 
   const prompt = `You are a STRICT food-science classifier for a health-scoring app.
 Classify EACH of these food ingredients:
- ${cleaned.map((n, i) => `${i + 1}. ${n}`).join("\n")}
+${cleaned.map((n, i) => `${i + 1}. ${n}`).join("\n")}
 
 Rules for each ingredient (JSON object):
-- "category": exactly one of "good", "neutral", "harmful"
-  (good = beneficial/natural/wholesome; neutral = harmless base like water; harmful = additive/preservative/chemical/sugar to avoid)
-- "value": IF "good", a float between 0.1 to 1.0 (how beneficial it is). ELSE null.
-- "severity": IF "harmful", an integer between 1 to 5 (1=mild, 5=very dangerous like trans-fat/banned chemicals). ELSE null.
-- "is_natural": boolean (true if it comes directly from nature like wheat/milk, false if chemically processed like preservatives/artificial colors)
+- "category": exactly one of "good", "neutral", "harmful", "warning"
+  (good = beneficial/natural/wholesome; neutral = harmless base like water; harmful = additive/preservative/chemical/sugar to avoid; warning = potential concern)
+- "bonus": IF "good", an integer between 1 to 20 (how beneficial it is). ELSE null.
+- "penalty": IF "neutral", "harmful", or "warning", an integer between 1 to 20 (how much it reduces health score). ELSE null.
 - "reason": one short sentence (max ~15 words)
 
 Respond with ONLY a JSON object mapping each ingredient name to its classification.
-Format example: {"sugar":{"category":"harmful","value":null,"severity":3,"is_natural":true,"reason":"High sugar content is bad for health."}, "milk powder":{"category":"good","value":0.8,"severity":null,"is_natural":true,"reason":"Good source of protein."}}`;
+Format example: {"sugar":{"category":"harmful","bonus":null,"penalty":10,"reason":"High sugar content is bad for health."}, "milk":{"category":"good","bonus":5,"penalty":null,"reason":"Good source of protein and calcium."}}`;
 
   let content = "";
   try {

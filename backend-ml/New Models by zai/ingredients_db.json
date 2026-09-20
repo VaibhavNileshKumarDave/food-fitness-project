@@ -22,12 +22,30 @@
     "value": 0,
     "is_natural": true,
     "reason": "Base solvent."
+  },
+  "pending ingredient": {
+    "category": "neutral",
+    "is_natural": true,
+    "reason": "This is a pending ingredient",
+    "value": 0.5,
+    "_meta": {
+      "addedBy": "6aaeac670f6771e5e9686dee",
+      "addedAt": "2026-09-19T18:54:26.136Z",
+      "status": "rejected",
+      "reviewedBy": "6aaeac670f6771e5e9686dee",
+      "reviewedAt": "2026-09-19T18:55:39.690Z",
+      "reviewNote": "Not needed"
+    }
+  },
+  "supervisor ingredient": {
+    "category": "good",
+    "is_natural": true,
+    "reason": "Added by supervisor",
+    "value": 0.9,
+    "_meta": {
+      "addedBy": "6aaeac670f6771e5e9686df1",
+      "addedAt": "2026-09-19T18:56:49.813Z",
+      "status": "approved"
+    }
   }
 }
-
-
-Problem Su Chhe? 🚨
-
-Aapne pachi waat kari hati ke tamari database (ingredients_db.json) no structure badlu chhe. Aapde penalty ane bonus hatai ne value (0 to 1), severity (1 to 5), ane is_natural (true/false) laagyu chhe. 
-
-Pan tame ahiyo ai.service.ts ma AI ne jo OLD schema (penalty, bonus) mokli chhe! AI e rite j data nakhshe, ane pela walo scoring_logic.py crash thai jashe ke pan 0 score aaptshe.

@@ -26,7 +26,7 @@ const services = [
   },
   {
     name: "UI",
-    cmd: ["npm", "run", "dev"],
+    cmd: ["bun", "run", "dev"],
     cwd: "NutriVision-ui2",
   },
 ];

@@ -3,8 +3,12 @@
 // ═══════════════════════════════════════════════════════
 
 import { Hono } from "hono";
+import mongoose from "mongoose";
 import { Product, getVerdictFromScore } from "../models/products";
+import { UpdateRequest, UpdateStatus } from "../models/updateRequest";
 import { fetchByBarcode, fetchByName } from "../services/ofc.service";
+import { requireAuth, optionalAuth, isSupervisorOrAdmin } from "../middleware/auth";
+import { pickEditable } from "../utils/productEdit";
 
 const app = new Hono();
 
@@ -106,7 +110,8 @@ app.post("/search", async (c) => {
 // FLOW 3: MANUAL (text or OCR)
 // ═══════════════════════════════════════════════════
 
-app.post("/manual", async (c) => {
+app.post("/manual", requireAuth, async (c) => {
+  const me = c.get("authUser");
   const body = await c.req.json();
   const {
     barcode,
@@ -169,6 +174,8 @@ app.post("/manual", async (c) => {
     verdict: getVerdictFromScore(scores.overall),
     alternatives: [],
     timesScanned: 1,
+    createdBy: new mongoose.Types.ObjectId(me.id),
+    updatedBy: new mongoose.Types.ObjectId(me.id),
   });
 
   return c.json({ data: product, message: "Analyzed and saved" });
@@ -323,12 +330,35 @@ async function createProduct(ofcData: any, mlData: any) {
 // NOTE: literal routes MUST be declared before the `/:id` catch-all,
 // otherwise "/recent" and "/top" get captured by `/:id` and fail ObjectId cast.
 
+// ── Products I added (login required) ──
+app.get("/mine", requireAuth, async (c) => {
+  const me = c.get("authUser");
+  return c.json({
+    data: await Product.find({ createdBy: me.id })
+      .sort({ createdAt: -1 })
+      .limit(100)
+      .lean(),
+  });
+});
+
 app.get("/recent", async (c) => {
-  return c.json({ data: await Product.find().sort({ createdAt: -1 }).limit(20).lean() });
+  return c.json({
+    data: await Product.find()
+      .sort({ createdAt: -1 })
+      .limit(20)
+      .populate("createdBy", "name email")
+      .lean(),
+  });
 });
 
 app.get("/top", async (c) => {
-  return c.json({ data: await Product.find().sort({ "scores.overall": -1 }).limit(10).lean() });
+  return c.json({
+    data: await Product.find()
+      .sort({ "scores.overall": -1 })
+      .limit(10)
+      .populate("createdBy", "name email")
+      .lean(),
+  });
 });
 
 app.get("/:id", async (c) => {
@@ -336,7 +366,7 @@ app.get("/:id", async (c) => {
   if (!/^[a-fA-F0-9]{24}$/.test(id)) {
     return c.json({ error: "Not found" }, 404);
   }
-  const p = await Product.findById(id);
+  const p = await Product.findById(id).populate("createdBy", "name email");
   if (!p) return c.json({ error: "Not found" }, 404);
 
   const currentScore = p.scores?.overall || 0;
@@ -380,39 +410,84 @@ app.get("/:id", async (c) => {
   return c.json({ data });
 });
 
-// ── EDIT a product (full update of editable fields) ──────────────
-const EDITABLE_FIELDS = [
-  "name", "brand", "category", "imageUrl", "servingSize",
-  "allergens", "novaGroup", "nutriscoreGrade", "nutriscoreScore",
-  "nutriments", "extractedText",
-] as const;
-
-app.patch("/:id", async (c) => {
-  const id = c.req.param("id");
+// ── EDIT a product ─────────────────────────────────────────────
+// Owners + supervisors + admins edit directly. Any other logged-in
+// user editing someone else's product gets their changes queued as
+// an update request for supervisor review (HTTP 202) instead.
+app.patch("/:id", requireAuth, async (c) => {
+  const me = c.get("authUser");
+  const id = c.req.param("id") ?? "";
   if (!/^[a-fA-F0-9]{24}$/.test(id)) {
     return c.json({ error: "Not found" }, 404);
   }
 
   const body = await c.req.json().catch(() => ({}));
-  const update: Record<string, unknown> = {};
-
-  for (const key of EDITABLE_FIELDS) {
-    if (body[key] !== undefined) update[key] = body[key];
-  }
-  // barcode can also be updated (e.g. link a manually-added product)
-  if (body.barcode !== undefined) update.barcode = body.barcode || null;
+  const update = pickEditable(body);
 
   if (Object.keys(update).length === 0) {
     return c.json({ error: "No valid fields to update" }, 400);
   }
 
-  const updated = await Product.findByIdAndUpdate(id, update, {
-    new: true,
-    runValidators: true,
-  });
-  if (!updated) return c.json({ error: "Not found" }, 404);
+  const product = await Product.findById(id);
+  if (!product) return c.json({ error: "Not found" }, 404);
 
-  return c.json({ data: updated, message: "Updated" });
+  const isOwner =
+    product.createdBy != null && String(product.createdBy) === me.id;
+
+  if (!isOwner && !isSupervisorOrAdmin(me)) {
+    // Not yours → goes to review.
+    const dup = await UpdateRequest.findOne({
+      product: id,
+      requestedBy: me.id,
+      status: UpdateStatus.PENDING,
+    }).lean();
+    if (dup) {
+      return c.json(
+        { error: "You already have a pending request for this product", data: dup },
+        409
+      );
+    }
+    const req = await UpdateRequest.create({
+      product: id,
+      requestedBy: me.id,
+      changes: update,
+      reason: typeof body.reason === "string" ? body.reason.trim().slice(0, 1000) || null : null,
+    });
+    return c.json(
+      { data: req, message: "Submitted for supervisor review", submittedForReview: true },
+      202
+    );
+  }
+
+  Object.assign(product, update);
+  product.updatedBy = new mongoose.Types.ObjectId(me.id);
+  await product.save();
+
+  return c.json({ data: product, message: "Updated" });
+});
+
+// ── DELETE a product — owner or supervisor/admin only ──
+app.delete("/:id", requireAuth, async (c) => {
+  const me = c.get("authUser");
+  const id = c.req.param("id") ?? "";
+  if (!/^[a-fA-F0-9]{24}$/.test(id)) {
+    return c.json({ error: "Not found" }, 404);
+  }
+
+  const product = await Product.findById(id);
+  if (!product) return c.json({ error: "Not found" }, 404);
+
+  const isOwner =
+    product.createdBy != null && String(product.createdBy) === me.id;
+  if (!isOwner && !isSupervisorOrAdmin(me)) {
+    return c.json(
+      { error: "Only the owner or a supervisor can delete this product. You can raise a ticket about it instead." },
+      403
+    );
+  }
+
+  await product.deleteOne();
+  return c.json({ message: "Product deleted" });
 });
 
 // ── ML RECOMMENDATIONS for a product ────────────────────────────

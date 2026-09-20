@@ -44,7 +44,7 @@ const ProductsPage = () => {
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-[#f4f4f0] pt-28 pb-20">
+      <main className="min-h-screen bg-porcelain pt-28 pb-20">
         <Container className="max-w-6xl">
           <motion.div
             initial={{ opacity: 0, y: -10 }}
@@ -60,27 +60,27 @@ const ProductsPage = () => {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="mb-10 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-[#e4e2c7] sm:p-6"
+            className="mb-10 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-vanilla-cream sm:p-6"
           >
             <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
               <div className="relative max-w-md flex-1">
                 <Search
                   size={20}
-                  className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400"
+                  className="absolute left-5 top-1/2 -translate-y-1/2 text-faint"
                 />
                 <input
                   type="text"
                   placeholder="Search products..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="w-full rounded-full border border-[#e4e2c7] bg-[#fefae0] py-3 pl-14 pr-5 outline-none transition-all duration-300 focus:border-[#606c38]"
+                  className="w-full rounded-full border border-vanilla-cream bg-cornsilk py-3 pl-14 pr-5 outline-none transition-all duration-300 focus:border-olive-leaf"
                 />
               </div>
               <div className="relative min-w-[160px]">
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="w-full appearance-none rounded-xl border border-[#e4e2c7] bg-[#fefae0] px-4 py-3 pr-10 text-sm font-medium text-[#283618] outline-none transition-all duration-300 focus:border-[#606c38] focus:ring-2 focus:ring-[#606c38]/20"
+                  className="w-full appearance-none rounded-xl border border-vanilla-cream bg-cornsilk px-4 py-3 pr-10 text-sm font-medium text-black-forest outline-none transition-all duration-300 focus:border-olive-leaf focus:ring-2 focus:ring-olive-leaf/20"
                 >
                   {categories.map((cat) => (
                     <option key={cat} value={cat}>
@@ -90,16 +90,16 @@ const ProductsPage = () => {
                 </select>
                 <ChevronDown
                   size={16}
-                  className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#606c38]"
+                  className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-olive-leaf"
                 />
               </div>
             </div>
           </motion.div>
 
           {loading ? (
-            <p className="text-center text-[#606c38]">Loading products...</p>
+            <p className="text-center text-olive-leaf">Loading products...</p>
           ) : error ? (
-            <p className="text-center text-red-500">
+            <p className="text-center text-bad">
               Failed to load products: {error}
             </p>
           ) : (

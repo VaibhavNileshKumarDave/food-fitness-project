@@ -22,7 +22,7 @@ const FeatureCard = ({ icon: Icon, title, description, index = 0 }) => {
         {title}
       </h4>
 
-      <p className="mt-4 text-gray-600 leading-relaxed">
+      <p className="mt-4 text-muted leading-relaxed">
         {description}
       </p>
     </motion.div>

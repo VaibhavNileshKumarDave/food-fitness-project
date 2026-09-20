@@ -1,0 +1,989 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
+import {
+  Loader2, Inbox, CheckCircle2, XCircle, Sparkles, Ticket,
+  ThumbsUp, ThumbsDown, X, FlaskConical, Filter, Calendar, Search,
+  User, Mail,
+} from "lucide-react";
+import Navbar from "../components/layout/Navbar";
+import Footer from "../components/layout/Footer";
+import Container from "../components/ui/Container";
+import Button from "../components/ui/Button";
+import { LineChart, BarChart, DoughnutChart } from "../components/charts/Charts";
+import {
+  getPendingRequests, getAllRequests, reviewRequest, getSupervisorAnalytics,
+  getAllComplaints, getComplaintStats, handleComplaint,
+  getIngredients, getIngredientStats, addIngredient, updateIngredient, deleteIngredient, reviewIngredient,
+} from "../services/api";
+
+const inputClass =
+  "w-full rounded-xl border border-vanilla-cream bg-cornsilk/30 px-4 py-2.5 text-black-forest placeholder:text-olive-leaf/40 outline-none transition focus:border-sunlit-clay focus:ring-2 focus:ring-sunlit-clay/30";
+
+const TABS = [
+  { key: "queue", label: "Review Queue", icon: Inbox },
+  { key: "ingredients", label: "Ingredients", icon: FlaskConical },
+  { key: "tickets", label: "Tickets", icon: Ticket },
+  { key: "analytics", label: "Analytics", icon: Sparkles },
+];
+
+const categoryLabels = {
+  update_rejected: "Update Rejected",
+  wrong_data: "Wrong Data",
+  delete_request: "Delete Request",
+  supervisor_issue: "Supervisor Issue",
+  ingredient_issue: "Ingredient Issue",
+  bug: "Bug",
+  feature_request: "Feature Request",
+  other: "Other",
+};
+
+const SupervisorDashboard = () => {
+  const [tab, setTab] = useState("queue");
+  const [stats, setStats] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  // queue tab
+  const [queue, setQueue] = useState([]);
+  const [history, setHistory] = useState([]);
+  const [histFilter, setHistFilter] = useState("approved");
+  const [reviewing, setReviewing] = useState(null);
+  const [note, setNote] = useState("");
+  const [acting, setActing] = useState(false);
+
+  // tickets tab
+  const [tickets, setTickets] = useState([]);
+  const [ticketStatus, setTicketStatus] = useState("");
+  const [ticketCategory, setTicketCategory] = useState("");
+  const [ticketIngredient, setTicketIngredient] = useState("");
+  const [ticketStartDate, setTicketStartDate] = useState("");
+  const [ticketEndDate, setTicketEndDate] = useState("");
+  const [handling, setHandling] = useState(null);
+  const [hForm, setHForm] = useState({ status: "in_review", assignedTo: "", actionTaken: "", resolutionNote: "" });
+
+  // ingredients tab
+  const [ingredients, setIngredients] = useState([]);
+  const [ingredientStats, setIngredientStats] = useState(null);
+  const [ingSearch, setIngSearch] = useState("");
+  const [ingCategory, setIngCategory] = useState("");
+  const [ingStatus, setIngStatus] = useState("");
+  const [ingAdding, setIngAdding] = useState(false);
+  const [ingForm, setIngForm] = useState({ name: "", category: "good", bonus: 5, penalty: 5, reason: "" });
+  const [ingEditing, setIngEditing] = useState(null);
+  const [ingEditForm, setIngEditForm] = useState({});
+
+  const loadQueue = async () => {
+    try {
+      const [s, q, h] = await Promise.all([
+        getSupervisorAnalytics(),
+        getPendingRequests(),
+        getAllRequests(histFilter),
+      ]);
+      setStats(s);
+      setQueue(q.data || []);
+      setHistory(h.data || []);
+    } catch {
+      // ignore
+    }
+  };
+
+  const loadTickets = async () => {
+    try {
+      const r = await getAllComplaints({
+        status: ticketStatus || undefined,
+        category: ticketCategory || undefined,
+        ingredient: ticketIngredient || undefined,
+        startDate: ticketStartDate || undefined,
+        endDate: ticketEndDate || undefined,
+        limit: 200,
+      });
+      setTickets(r.data || []);
+    } catch {
+      // ignore
+    }
+  };
+
+  const loadIngredients = async () => {
+    try {
+      const [ing, stats] = await Promise.all([
+        getIngredients({ search: ingSearch, category: ingCategory, status: ingStatus, limit: 200 }),
+        getIngredientStats(),
+      ]);
+      setIngredients(ing.data || []);
+      setIngredientStats(stats.data);
+    } catch {
+      // ignore
+    }
+  };
+
+  useEffect(() => {
+    (async () => {
+      setLoading(true);
+      await Promise.all([loadQueue(), loadTickets(), loadIngredients()]);
+      setLoading(false);
+    })();
+  }, []);
+
+  useEffect(() => {
+    if (tab === "queue") loadQueue();
+    if (tab === "tickets") loadTickets();
+    if (tab === "ingredients") loadIngredients();
+  }, [tab, histFilter, ticketStatus, ticketCategory, ticketIngredient, ticketStartDate, ticketEndDate, ingSearch, ingCategory, ingStatus]);
+
+  const handleReview = async (decision) => {
+    if (!reviewing) return;
+    setActing(true);
+    try {
+      await reviewRequest(reviewing._id, { decision, note });
+      setReviewing(null);
+      setNote("");
+      await loadQueue();
+    } catch (err) {
+      alert(err.response?.data?.error || "Review failed.");
+    } finally {
+      setActing(false);
+    }
+  };
+
+  const reqUser = (r) => r.requestedBy?.name || r.requestedBy?.email || "User";
+  const reqProduct = (r) => r.product?.name || "Product";
+
+  // Ingredient actions
+  const handleAddIngredient = async (e) => {
+    e.preventDefault();
+    setIngAdding(true);
+    try {
+      const payload = {
+        name: ingForm.name.trim(),
+        category: ingForm.category,
+        reason: ingForm.reason.trim(),
+      };
+      if (ingForm.category === "good") {
+        payload.bonus = ingForm.bonus;
+      } else {
+        payload.penalty = ingForm.penalty;
+      }
+      await addIngredient(payload);
+      setIngForm({ name: "", category: "good", bonus: 5, penalty: 5, reason: "" });
+      await loadIngredients();
+    } catch (err) {
+      alert(err.response?.data?.error || "Failed.");
+    } finally {
+      setIngAdding(false);
+    }
+  };
+
+  const handleEditIngredient = async (name) => {
+    try {
+      await updateIngredient(name, ingEditForm);
+      setIngEditing(null);
+      await loadIngredients();
+    } catch (err) {
+      alert(err.response?.data?.error || "Failed.");
+    }
+  };
+
+  const handleDeleteIngredient = async (name) => {
+    if (!window.confirm(`Delete ingredient "${name}"?`)) return;
+    try {
+      await deleteIngredient(name);
+      await loadIngredients();
+    } catch (err) {
+      alert(err.response?.data?.error || "Failed.");
+    }
+  };
+
+  const handleReviewIngredient = async (name, decision) => {
+    try {
+      await reviewIngredient(name, { decision, note: "" });
+      await loadIngredients();
+    } catch (err) {
+      alert(err.response?.data?.error || "Failed.");
+    }
+  };
+
+  const openHandle = (t) => {
+    setHandling(t);
+    setHForm({
+      status: t.status === "open" ? "in_review" : t.status,
+      assignedTo: t.assignedTo?._id || "",
+      actionTaken: t.actionTaken || "",
+      resolutionNote: t.resolutionNote || "",
+    });
+  };
+
+  const submitHandle = async (e) => {
+    e.preventDefault();
+    try {
+      await handleComplaint(handling._id, {
+        status: hForm.status,
+        assignedTo: hForm.assignedTo || null,
+        actionTaken: hForm.actionTaken || null,
+        resolutionNote: hForm.resolutionNote || null,
+      });
+      setHandling(null);
+      await loadTickets();
+    } catch (err) {
+      alert(err.response?.data?.error || "Failed.");
+    }
+  };
+
+  return (
+    <>
+      <Navbar />
+      <main className="min-h-screen bg-porcelain pb-20 pt-28">
+        <Container className="max-w-6xl">
+          <h2 className="flex items-center gap-2 text-3xl font-bold text-black-forest">
+            <Inbox size={28} className="text-olive-leaf" /> Supervisor Dashboard
+          </h2>
+          <p className="mt-1 text-olive-leaf/70">
+            Review community proposals, manage ingredients, handle tickets & view analytics.
+          </p>
+
+          <div className="mt-6 flex w-fit flex-wrap gap-1 rounded-full bg-white p-1 shadow-sm ring-1 ring-vanilla-cream">
+            {TABS.map(({ key, label, icon: Icon }) => (
+              <button
+                key={key}
+                onClick={() => setTab(key)}
+                className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition-all ${
+                  tab === key ? "bg-olive-leaf text-white shadow-md" : "text-black-forest/60 hover:bg-cornsilk"
+                }`}
+              >
+                <Icon size={16} /> {label}
+              </button>
+            ))}
+          </div>
+
+          {loading && !stats ? (
+            <div className="mt-10 flex justify-center text-olive-leaf">
+              <Loader2 size={30} className="animate-spin" />
+            </div>
+          ) : (
+            <motion.div key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-6">
+              {/* ── REVIEW QUEUE ── */}
+              {tab === "queue" && (
+                <>
+                  {/* Stat cards */}
+                  <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <Stat icon={<Inbox size={20} />} label="Pending reviews" value={stats?.queue?.pendingRequests ?? 0} accent />
+                    <Stat icon={<Sparkles size={20} />} label="New products (7d)" value={stats?.newProducts?.last7d ?? 0} />
+                    <Stat icon={<CheckCircle2 size={20} />} label="My approval rate" value={`${stats?.myPerformance?.approvalRate ?? 0}%`} sub={`${stats?.myPerformance?.total ?? 0} reviewed`} />
+                    <Stat icon={<Ticket size={20} />} label="Open tickets" value={stats?.queue?.openComplaints ?? 0} />
+                  </div>
+
+                  {/* Charts */}
+                  <div className="mt-6 grid gap-6 lg:grid-cols-2">
+                    <Panel title="Products added — last 14 days">
+                      <LineChart chart={stats?.productAdditions14d} />
+                    </Panel>
+                    <Panel title="Requests by status">
+                      <div className="mx-auto max-w-[280px]">
+                        <DoughnutChart counts={stats?.requestsByStatus} />
+                      </div>
+                    </Panel>
+                  </div>
+
+                  {/* Queue */}
+                  <Panel title={`Pending queue (${queue.length})`} className="mt-6">
+                    {queue.length === 0 ? (
+                      <p className="rounded-2xl bg-porcelain p-6 text-center text-sm text-olive-leaf/60">
+                        All caught up — nothing waiting for review.
+                      </p>
+                    ) : (
+                      <ul className="space-y-3">
+                        {queue.map((r) => (
+                          <li key={r._id} className="rounded-2xl bg-cornsilk/60 p-4 ring-1 ring-vanilla-cream">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <div>
+                                <Link to={`/products/${r.product?._id}`} className="font-bold text-black-forest hover:text-olive-leaf">
+                                  {reqProduct(r)}
+                                </Link>
+                                <p className="text-xs text-olive-leaf/60">
+                                  proposed by {reqUser(r)} • {new Date(r.createdAt).toLocaleString()}
+                                </p>
+                              </div>
+                              <div className="flex gap-2">
+                                <Button
+                                  className="bg-olive-leaf px-4 py-2 text-xs text-white hover:bg-black-forest"
+                                  onClick={() => { setReviewing(r); setNote(""); }}
+                                >
+                                  Review
+                                </Button>
+                              </div>
+                            </div>
+                            {r.reason && <p className="mt-2 text-sm italic text-olive-leaf/70">"{r.reason}"</p>}
+                            <div className="mt-2 overflow-x-auto rounded-xl bg-white ring-1 ring-vanilla-cream">
+                              <table className="w-full text-sm">
+                                <tbody>
+                                  {Object.entries(r.changes || {}).map(([k, v]) => (
+                                    <tr key={k} className="border-b border-vanilla-cream/50 last:border-0">
+                                      <td className="px-3 py-2 font-semibold text-black-forest">{k}</td>
+                                      <td className="px-3 py-2 text-olive-leaf">
+                                        {Array.isArray(v) ? v.join(", ") : typeof v === "object" ? JSON.stringify(v) : String(v ?? "—")}
+                                      </td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </Panel>
+
+                  {/* History */}
+                  <Panel title="Review history" className="mt-6">
+                    <div className="mb-4 flex gap-2">
+                      {["approved", "rejected"].map((s) => (
+                        <button
+                          key={s}
+                          onClick={() => setHistFilter(s)}
+                          className={`rounded-full px-4 py-1.5 text-xs font-bold capitalize transition ${
+                            histFilter === s ? "bg-olive-leaf text-white" : "bg-cornsilk text-olive-leaf hover:bg-vanilla-cream"
+                          }`}
+                        >
+                          {s}
+                        </button>
+                      ))}
+                    </div>
+                    {history.length === 0 ? (
+                      <p className="text-sm text-olive-leaf/60">Nothing here yet.</p>
+                    ) : (
+                      <ul className="space-y-2">
+                        {history.slice(0, 20).map((r) => (
+                          <li key={r._id} className="flex items-center justify-between gap-3 rounded-xl bg-cornsilk/60 px-4 py-2.5 text-sm ring-1 ring-vanilla-cream">
+                            <span className="truncate">
+                              <span className="font-semibold text-black-forest">{reqProduct(r)}</span>
+                              <span className="text-olive-leaf/60"> by {reqUser(r)}</span>
+                            </span>
+                            <span className="shrink-0 text-xs text-olive-leaf/50">
+                              {r.reviewedAt ? new Date(r.reviewedAt).toLocaleDateString() : ""}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </Panel>
+                </>
+              )}
+
+              {/* ── INGREDIENTS ── */}
+              {tab === "ingredients" && (
+                <>
+                  {/* Add Ingredient Form */}
+                  <Panel title="Add New Ingredient" className="mb-6">
+                    <form onSubmit={handleAddIngredient} className="space-y-4">
+                      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+                        <input
+                          placeholder="Ingredient name (e.g. maltodextrin)"
+                          value={ingForm.name}
+                          onChange={(e) => setIngForm({ ...ingForm, name: e.target.value })}
+                          className={inputClass}
+                          required
+                        />
+                        <select
+                          value={ingForm.category}
+                          onChange={(e) => {
+                            const cat = e.target.value;
+                            setIngForm({ ...ingForm, category: cat });
+                          }}
+                          className={inputClass}
+                        >
+                          <option value="good">Good</option>
+                          <option value="neutral">Neutral</option>
+                          <option value="harmful">Harmful</option>
+                          <option value="warning">Warning</option>
+                        </select>
+                      </div>
+                      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+                        {ingForm.category === "good" ? (
+                          <label className="block">
+                            <span className="mb-1.5 block text-sm font-medium text-black-forest">Bonus (1-20)</span>
+                            <input
+                              type="number"
+                              min="1" max="20" step="1"
+                              value={ingForm.bonus}
+                              onChange={(e) => setIngForm({ ...ingForm, bonus: parseInt(e.target.value) || 5 })}
+                              className={inputClass}
+                            />
+                          </label>
+                        ) : (
+                          <label className="block">
+                            <span className="mb-1.5 block text-sm font-medium text-black-forest">Penalty (1-20)</span>
+                            <input
+                              type="number"
+                              min="1" max="20" step="1"
+                              value={ingForm.penalty}
+                              onChange={(e) => setIngForm({ ...ingForm, penalty: parseInt(e.target.value) || 5 })}
+                              className={inputClass}
+                            />
+                          </label>
+                        )}
+                      </div>
+                      <label className="block">
+                        <span className="mb-1.5 block text-sm font-medium text-black-forest">Reason *</span>
+                        <textarea
+                          rows={3}
+                          required
+                          placeholder="Why is this ingredient good/neutral/harmful?"
+                          value={ingForm.reason}
+                          onChange={(e) => setIngForm({ ...ingForm, reason: e.target.value })}
+                          className={`${inputClass} resize-none`}
+                        />
+                      </label>
+                      <Button
+                        type="submit"
+                        disabled={ingAdding}
+                        className="w-full bg-olive-leaf font-bold text-white hover:bg-black-forest disabled:opacity-50"
+                      >
+                        {ingAdding ? "Adding..." : "Add Ingredient"}
+                      </Button>
+                    </form>
+                  </Panel>
+
+                  {/* Stats */}
+                  {ingredientStats && (
+                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6">
+                      <Stat label="Total Ingredients" value={ingredientStats.total} />
+                      <Stat label="Good" value={ingredientStats.byCategory.good || 0} sub="positive for health" />
+                      <Stat label="Neutral" value={ingredientStats.byCategory.neutral || 0} sub="context dependent" />
+                      <Stat label="Harmful" value={ingredientStats.byCategory.harmful || 0} sub="negative for health" />
+                    </div>
+                  )}
+
+                  {/* Ingredient Filters */}
+                  <Panel title="Filter Ingredients" className="mb-6">
+                    <div className="flex flex-wrap items-end gap-3">
+                      <div className="relative flex-1 min-w-[200px]">
+                        <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-olive-leaf/50" />
+                        <input
+                          className={`${inputClass} pl-11`}
+                          placeholder="Search ingredient name..."
+                          value={ingSearch}
+                          onChange={(e) => setIngSearch(e.target.value)}
+                        />
+                      </div>
+                      <select className={`${inputClass} w-full sm:w-44`} value={ingCategory} onChange={(e) => setIngCategory(e.target.value)}>
+                        <option value="">All categories</option>
+                        <option value="good">Good</option>
+                        <option value="neutral">Neutral</option>
+                        <option value="harmful">Harmful</option>
+                        <option value="warning">Warning</option>
+                      </select>
+                      <select className={`${inputClass} w-full sm:w-44`} value={ingStatus} onChange={(e) => setIngStatus(e.target.value)}>
+                        <option value="">All statuses</option>
+                        <option value="approved">Approved</option>
+                        <option value="pending">Pending Review</option>
+                        <option value="rejected">Rejected</option>
+                      </select>
+                      <Button variant="secondary" className="h-10" onClick={() => { setIngSearch(""); setIngCategory(""); setIngStatus(""); }}>
+                        <X size={16} className="mr-1" /> Clear
+                      </Button>
+                    </div>
+                  </Panel>
+
+                  {/* Ingredient List */}
+                  <Panel title={`Ingredients (${ingredients.length})`}>
+                    {ingredients.length === 0 ? (
+                      <p className="text-sm text-olive-leaf/60">No ingredients match the filters.</p>
+                    ) : (
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-sm">
+                          <thead>
+                            <tr className="text-left text-xs uppercase tracking-wide text-olive-leaf/60">
+                              <Th>Ingredient</Th>
+                              <Th>Category</Th>
+                              <Th>Bonus/Penalty</Th>
+                              <Th>Status</Th>
+                              <Th>Added By</Th>
+                              <Th>Actions</Th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {ingredients.map((ing, i) => {
+                              const meta = ing._meta || {};
+                              const isPending = meta.status === "pending";
+                              const isRejected = meta.status === "rejected";
+                              return (
+                                <tr key={i} className={`border-t border-vanilla-cream/60 ${isPending ? "bg-sunlit-clay/5" : ""} ${isRejected ? "bg-bad/5" : ""}`}>
+                                  <Td>
+                                    <span className="font-semibold text-black-forest capitalize">{ing.name}</span>
+                                    <span className="block text-xs text-olive-leaf/60">{ing.reason}</span>
+                                  </Td>
+                                  <Td>
+                                    <span className={`rounded-full px-2 py-0.5 text-xs font-bold capitalize ring-1 ${
+                                      ing.category === "good" ? "bg-good/15 text-good ring-good/30" :
+                                      ing.category === "neutral" ? "bg-vanilla-cream text-neutral ring-vanilla-cream" :
+                                      ing.category === "warning" ? "bg-warn/15 text-warn ring-warn/30" :
+                                      "bg-bad/15 text-bad ring-bad/30"
+                                    }`}>
+                                      {ing.category}
+                                    </span>
+                                  </Td>
+                                  <Td>
+                                    {ing.category === "good"
+                                      ? <span className="rounded-full bg-good/15 text-good px-2 py-0.5 text-xs font-bold">Bonus +{ing.bonus}</span>
+                                      : <span className="rounded-full bg-bad/15 text-bad px-2 py-0.5 text-xs font-bold">Penalty -{ing.penalty}</span>
+                                    }
+                                  </Td>
+                                  <Td>
+                                    <span className={`rounded-full px-2 py-0.5 text-xs font-bold ring-1 ${
+                                      meta.status === "approved" ? "bg-olive-leaf/10 text-olive-leaf ring-olive-leaf/25" :
+                                      meta.status === "pending" ? "bg-sunlit-clay/15 text-black-forest ring-sunlit-clay/40" :
+                                      "bg-bad/10 text-bad ring-bad/30"
+                                    }`}>
+                                      {meta.status || "approved"}
+                                    </span>
+                                  </Td>
+                                  <Td className="text-xs text-olive-leaf/60">
+                                    {meta.addedBy || "—"}
+                                  </Td>
+                                  <Td>
+                                    <div className="flex items-center gap-1.5">
+                                      {isPending && (
+                                        <>
+                                          <Button
+                                            size="sm"
+                                            className="bg-olive-leaf px-2 py-1 text-[11px] text-white hover:bg-black-forest"
+                                            onClick={() => handleReviewIngredient(ing.name, "approve")}
+                                          >
+                                            Approve
+                                          </Button>
+                                          <Button
+                                            size="sm"
+                                            className="bg-bad px-2 py-1 text-[11px] text-white hover:opacity-90"
+                                            onClick={() => handleReviewIngredient(ing.name, "reject")}
+                                          >
+                                            Reject
+                                          </Button>
+                                        </>
+                                      )}
+                                      {!isPending && ingEditing !== ing.name && (
+                                        <Button
+                                          size="sm"
+                                          variant="secondary"
+                                          className="px-2 py-1 text-[11px]"
+                                          onClick={() => {
+                                            setIngEditing(ing.name);
+                                            setIngEditForm({
+                                              category: ing.category,
+                                              bonus: ing.bonus,
+                                              penalty: ing.penalty,
+                                              reason: ing.reason,
+                                            });
+                                          }}
+                                        >
+                                          Edit
+                                        </Button>
+                                      )}
+                                      {ingEditing === ing.name && (
+                                        <>
+                                          <Button
+                                            size="sm"
+                                            className="bg-olive-leaf px-2 py-1 text-[11px] text-white hover:bg-black-forest"
+                                            onClick={() => handleEditIngredient(ing.name)}
+                                          >
+                                            Save
+                                          </Button>
+                                          <Button
+                                            size="sm"
+                                            variant="secondary"
+                                            className="px-2 py-1 text-[11px]"
+                                            onClick={() => { setIngEditing(null); setIngEditForm({}); }}
+                                          >
+                                            Cancel
+                                          </Button>
+                                        </>
+                                      )}
+                                      <Button
+                                        size="sm"
+                                        variant="secondary"
+                                        className="px-2 py-1 text-[11px] text-bad hover:bg-bad/10"
+                                        onClick={() => handleDeleteIngredient(ing.name)}
+                                      >
+                                        Delete
+                                      </Button>
+                                    </div>
+                                  </Td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </Panel>
+                </>
+              )}
+
+              {/* ── TICKETS ── */}
+              {tab === "tickets" && (
+                <Panel title="Complaints & tickets">
+                  {/* Filters */}
+                  <div className="mb-4 flex flex-wrap gap-2">
+                    {["", "open", "in_review", "resolved", "dismissed"].map((s) => (
+                      <button
+                        key={s}
+                        onClick={() => setTicketStatus(s)}
+                        className={`rounded-full px-4 py-1.5 text-xs font-bold capitalize transition ${
+                          ticketStatus === s ? "bg-olive-leaf text-white" : "bg-cornsilk text-olive-leaf hover:bg-vanilla-cream"
+                        }`}
+                      >
+                        {s === "" ? "all" : s.replace("_", " ")}
+                      </button>
+                    ))}
+                    <select className={`${inputClass} sm:w-48`} value={ticketCategory} onChange={(e) => setTicketCategory(e.target.value)}>
+                      <option value="">All categories</option>
+                      {Object.entries(categoryLabels).map(([value, label]) => (
+                        <option key={value} value={value}>{label}</option>
+                      ))}
+                    </select>
+                    <input
+                      type="text"
+                      placeholder="Search ingredient..."
+                      className={`${inputClass} sm:w-48`}
+                      value={ticketIngredient}
+                      onChange={(e) => setTicketIngredient(e.target.value)}
+                    />
+                    <input
+                      type="date"
+                      className={`${inputClass} sm:w-40`}
+                      value={ticketStartDate}
+                      onChange={(e) => setTicketStartDate(e.target.value)}
+                    />
+                    <span className="self-center text-xs text-olive-leaf/60">to</span>
+                    <input
+                      type="date"
+                      className={`${inputClass} sm:w-40`}
+                      value={ticketEndDate}
+                      onChange={(e) => setTicketEndDate(e.target.value)}
+                    />
+                    <Button
+                      variant="secondary"
+                      onClick={() => {
+                        setTicketStatus(""); setTicketCategory(""); setTicketIngredient("");
+                        setTicketStartDate(""); setTicketEndDate("");
+                      }}
+                    >
+                      <X size={14} className="mr-1" /> Clear
+                    </Button>
+                  </div>
+
+                  {tickets.length === 0 ? (
+                    <p className="text-sm text-olive-leaf/60">No tickets here.</p>
+                  ) : (
+                    <ul className="space-y-3">
+                      {tickets.map((tk) => (
+                        <li key={tk._id} className="rounded-2xl bg-cornsilk/60 p-4 ring-1 ring-vanilla-cream">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                              <p className="font-bold text-black-forest">{tk.subject}</p>
+                              <p className="text-xs text-olive-leaf/60">
+                                {tk.raisedBy?.name || `Guest: ${tk.guestName}`} ({tk.raisedBy?.email || tk.guestEmail}) • {categoryLabels[tk.category] || tk.category} •{" "}
+                                {new Date(tk.createdAt).toLocaleDateString()}
+                                {tk.relatedIngredient && (
+                                  <> • Ingredient: <span className="font-medium text-olive-leaf">{tk.relatedIngredient}</span></>
+                                )}
+                                {tk.relatedProduct && (
+                                  <> • <Link to={`/products/${tk.relatedProduct._id}`} className="font-semibold text-copperwood hover:underline">{tk.relatedProduct.name}</Link></>
+                                )}
+                              </p>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <StatusPill status={tk.status} />
+                              <Button className="bg-olive-leaf px-3 py-1.5 text-xs text-white hover:bg-black-forest" onClick={() => openHandle(tk)}>
+                                View
+                              </Button>
+                            </div>
+                          </div>
+                          <p className="mt-2 text-sm text-olive-leaf/80">{tk.description}</p>
+                          {tk.assignedTo && (
+                            <p className="mt-1 text-xs text-olive-leaf/60">Assigned to {tk.assignedTo.name}</p>
+                          )}
+                          {tk.resolutionNote && (
+                            <p className="mt-2 rounded-xl bg-white p-2.5 text-sm ring-1 ring-vanilla-cream">
+                              Resolution: {tk.resolutionNote}
+                              {tk.actionTaken && <> (Action: {tk.actionTaken})</>}
+                            </p>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </Panel>
+              )}
+
+              {/* ── ANALYTICS ── */}
+              {tab === "analytics" && stats && (
+                <>
+                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <Stat label="Total users" value={stats.totals?.users ?? 0} />
+                    <Stat label="Products" value={stats.totals?.products ?? 0} />
+                    <Stat label="Pending reviews" value={stats.totals?.pendingRequests ?? 0} />
+                    <Stat label="Open tickets" value={stats.totals?.openComplaints ?? 0} />
+                  </div>
+                  <div className="mt-6 grid gap-6 lg:grid-cols-2">
+                    <Panel title="New users — last 30 days">
+                      <LineChart chart={stats.userGrowth30d} color="#b5651d" />
+                    </Panel>
+                    <Panel title="Products added — last 30 days">
+                      <LineChart chart={stats.productAdditions30d} />
+                    </Panel>
+                    <Panel title="Reviews per day — approved vs rejected">
+                      <LineChart chart={stats.reviewsDaily30d} />
+                    </Panel>
+                    <Panel title="Update requests by status">
+                      <div className="mx-auto max-w-[280px]">
+                        <DoughnutChart counts={stats.requestsByStatus} />
+                      </div>
+                    </Panel>
+                    <Panel title="Tickets by status">
+                      <div className="mx-auto max-w-[280px]">
+                        <DoughnutChart counts={stats.complaintsByStatus} />
+                      </div>
+                    </Panel>
+                    <Panel title="Tickets by category">
+                      <BarChart
+                        chart={{
+                          labels: Object.keys(stats.complaintsByCategory || {}),
+                          datasets: [{ label: "Tickets", data: Object.values(stats.complaintsByCategory || {}) }],
+                        }}
+                      />
+                    </Panel>
+                  </div>
+                  <div className="mt-6 grid gap-6 lg:grid-cols-2">
+                    <Panel title="Top contributors — products added">
+                      <LeaderList
+                        rows={(stats.topContributors?.byProducts || []).map((u) => ({
+                          name: u.name, sub: u.email, right: `${u.productsAdded} added`,
+                        }))}
+                      />
+                    </Panel>
+                    <Panel title="Top contributors — updates proposed">
+                      <LeaderList
+                        rows={(stats.topContributors?.byRequests || []).map((u) => ({
+                          name: u.name, sub: u.email, right: `${u.requestsMade} proposed`,
+                        }))}
+                      />
+                    </Panel>
+                  </div>
+                </>
+              )}
+            </motion.div>
+          )}
+
+          {/* Review modal */}
+          {reviewing && (
+            <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4">
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-xl"
+              >
+                <div className="mb-4 flex items-center justify-between">
+                  <h3 className="text-lg font-bold text-black-forest">
+                    Review: {reviewing.product?.name}
+                  </h3>
+                  <button onClick={() => setReviewing(null)} className="rounded-full p-1.5 text-olive-leaf hover:bg-cornsilk">
+                    <X size={18} />
+                  </button>
+                </div>
+                <textarea
+                  rows={3}
+                  className={`${inputClass} resize-none`}
+                  placeholder="Note for the requester (optional)…"
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                />
+                <div className="mt-4 flex gap-3">
+                  <Button
+                    disabled={acting}
+                    onClick={() => handleReview("approve")}
+                    className="flex flex-1 items-center justify-center gap-2 bg-olive-leaf font-bold text-white hover:bg-black-forest disabled:opacity-50"
+                  >
+                    <ThumbsUp size={16} /> Approve & apply
+                  </Button>
+                  <Button
+                    disabled={acting}
+                    onClick={() => handleReview("reject")}
+                    className="flex flex-1 items-center justify-center gap-2 bg-bad font-bold text-white hover:opacity-90 disabled:opacity-50"
+                  >
+                    {acting ? <Loader2 size={16} className="animate-spin" /> : <ThumbsDown size={16} />} Reject
+                  </Button>
+                </div>
+                {reviewing.status !== "pending" && (
+                  <p className="mt-2 flex items-center gap-1.5 text-xs text-warn">
+                    <XCircle size={14} /> This request is already {reviewing.status}.
+                  </p>
+                )}
+              </motion.div>
+            </div>
+          )}
+
+          {/* Edit ingredient inline form */}
+          {ingEditing && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4"
+              onClick={() => { setIngEditing(null); setIngEditForm({}); }}
+            >
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                onClick={(e) => e.stopPropagation()}
+                className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl"
+              >
+                <div className="mb-4 flex items-center justify-between">
+                  <h3 className="flex items-center gap-2 text-lg font-bold text-black-forest">
+                    <FlaskConical size={18} className="text-olive-leaf" /> Edit: {ingEditing}
+                  </h3>
+                  <button onClick={() => { setIngEditing(null); setIngEditForm({}); }} className="rounded-full p-1.5 text-olive-leaf hover:bg-cornsilk">
+                    <X size={18} />
+                  </button>
+                </div>
+                <form onSubmit={(e) => { e.preventDefault(); handleEditIngredient(ingEditing); }} className="space-y-3">
+                  <select className={inputClass} value={ingEditForm.category} onChange={(e) => setIngEditForm({ ...ingEditForm, category: e.target.value })}>
+                    <option value="good">Good</option>
+                    <option value="neutral">Neutral</option>
+                    <option value="harmful">Harmful</option>
+                    <option value="warning">Warning</option>
+                  </select>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {ingEditForm.category === "good" ? (
+                      <label className="block">
+                        <span className="mb-1.5 block text-sm font-medium text-black-forest">Bonus (1-20)</span>
+                        <input type="number" min="1" max="20" step="1" value={ingEditForm.bonus} onChange={(e) => setIngEditForm({ ...ingEditForm, bonus: parseInt(e.target.value) || 5 })} className={inputClass} />
+                      </label>
+                    ) : (
+                      <label className="block">
+                        <span className="mb-1.5 block text-sm font-medium text-black-forest">Penalty (1-20)</span>
+                        <input type="number" min="1" max="20" step="1" value={ingEditForm.penalty} onChange={(e) => setIngEditForm({ ...ingEditForm, penalty: parseInt(e.target.value) || 5 })} className={inputClass} />
+                      </label>
+                    )}
+                  </div>
+                  <label className="block">
+                    <span className="mb-1.5 block text-sm font-medium text-black-forest">Reason</span>
+                    <textarea rows={3} value={ingEditForm.reason} onChange={(e) => setIngEditForm({ ...ingEditForm, reason: e.target.value })} className={`${inputClass} resize-none`} />
+                  </label>
+                  <div className="flex gap-3">
+                    <Button type="submit" className="flex-1 bg-olive-leaf font-bold text-white hover:bg-black-forest">Save</Button>
+                    <Button type="button" variant="secondary" className="flex-1" onClick={() => { setIngEditing(null); setIngEditForm({}); }}>Cancel</Button>
+                  </div>
+                </form>
+              </motion.div>
+            </motion.div>
+          )}
+
+          {/* Ticket Handling Modal */}
+          {handling && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4"
+              onClick={() => setHandling(null)}
+            >
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                onClick={(e) => e.stopPropagation()}
+                className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-xl"
+              >
+                <div className="mb-4 flex items-center justify-between">
+                  <h3 className="flex items-center gap-2 text-lg font-bold text-black-forest">
+                    <Ticket size={18} className="text-olive-leaf" /> Take action
+                  </h3>
+                  <button onClick={() => setHandling(null)} className="rounded-full p-1.5 text-olive-leaf hover:bg-cornsilk">
+                    <X size={18} />
+                  </button>
+                </div>
+                <p className="mb-4 text-sm text-olive-leaf/70">{handling.subject}</p>
+                <form onSubmit={submitHandle} className="space-y-3">
+                  <label className="block">
+                    <span className="mb-1.5 block text-sm font-medium text-black-forest">Status</span>
+                    <select className={inputClass} value={hForm.status} onChange={(e) => setHForm({ ...hForm, status: e.target.value })}>
+                      <option value="open">open</option>
+                      <option value="in_review">in review</option>
+                      <option value="resolved">resolved</option>
+                      <option value="dismissed">dismissed</option>
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="mb-1.5 block text-sm font-medium text-black-forest">Assign to (supervisor/admin)</span>
+                    <select className={inputClass} value={hForm.assignedTo} onChange={(e) => setHForm({ ...hForm, assignedTo: e.target.value })}>
+                      <option value="">Unassigned</option>
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="mb-1.5 block text-sm font-medium text-black-forest">Action taken</span>
+                    <input type="text" value={hForm.actionTaken} onChange={(e) => setHForm({ ...hForm, actionTaken: e.target.value })} className={inputClass} />
+                  </label>
+                  <label className="block">
+                    <span className="mb-1.5 block text-sm font-medium text-black-forest">Resolution note</span>
+                    <textarea rows={3} value={hForm.resolutionNote} onChange={(e) => setHForm({ ...hForm, resolutionNote: e.target.value })} className={`${inputClass} resize-none`} />
+                  </label>
+                  <div className="flex gap-3">
+                    <Button type="submit" className="flex-1 bg-olive-leaf font-bold text-white hover:bg-black-forest">Save</Button>
+                    <Button type="button" variant="secondary" className="flex-1" onClick={() => setHandling(null)}>Cancel</Button>
+                  </div>
+                </form>
+              </motion.div>
+            </motion.div>
+          )}
+        </Container>
+      </main>
+      <Footer />
+    </>
+  );
+};
+
+const Stat = ({ icon, label, value, sub, accent }) => (
+  <div className={`rounded-3xl p-5 shadow-sm ring-1 ${accent ? "bg-olive-leaf text-white ring-olive-leaf" : "bg-white ring-vanilla-cream"}`}>
+    <div className={`mb-2 ${accent ? "text-cornsilk" : "text-olive-leaf"}`}>{icon}</div>
+    <p className={`text-3xl font-bold ${accent ? "text-white" : "text-black-forest"}`}>{value}</p>
+    <p className={`text-sm ${accent ? "text-cornsilk/80" : "text-olive-leaf/70"}`}>{label}</p>
+    {sub && <p className={`text-xs ${accent ? "text-cornsilk/60" : "text-olive-leaf/50"}`}>{sub}</p>}
+  </div>
+);
+
+const Panel = ({ title, children, className = "" }) => (
+  <div className={`rounded-3xl bg-white p-6 shadow-sm ring-1 ring-vanilla-cream ${className}`}>
+    <h3 className="mb-4 text-lg font-bold text-black-forest">{title}</h3>
+    {children}
+  </div>
+);
+
+const LeaderList = ({ rows }) => (
+  rows.length === 0
+    ? <p className="text-sm text-olive-leaf/60">No data yet.</p>
+    : <ul className="space-y-2">
+        {rows.map((r, i) => (
+          <li key={i} className="flex items-center justify-between gap-3 rounded-xl bg-cornsilk/60 px-4 py-2.5 text-sm ring-1 ring-vanilla-cream">
+            <span className="truncate"><span className="font-semibold text-black-forest">{r.name}</span> <span className="text-olive-leaf/50">({r.sub})</span></span>
+            <span className="shrink-0 font-bold text-olive-leaf">{r.right}</span>
+          </li>
+        ))}
+      </ul>
+);
+
+const Th = ({ children }) => <th className="px-3 py-2 font-semibold">{children}</th>;
+const Td = ({ children, bold }) => (
+  <td className={`px-3 py-2.5 ${bold ? "font-bold text-black-forest" : "text-olive-leaf/80"}`}>{children}</td>
+);
+
+const StatusPill = ({ status }) => {
+  const style = {
+    open: "bg-warn/10 text-warn ring-warn/25",
+    in_review: "bg-sunlit-clay/15 text-black-forest ring-sunlit-clay/40",
+    resolved: "bg-olive-leaf/10 text-olive-leaf ring-olive-leaf/25",
+    dismissed: "bg-pearl-beige/40 text-olive-leaf/60 ring-vanilla-cream",
+  }[status];
+  return (
+    <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold capitalize ring-1 ${style}`}>
+      {status.replace("_", " ")}
+    </span>
+  );
+};
+
+export default SupervisorDashboard;

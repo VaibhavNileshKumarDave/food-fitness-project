@@ -78,7 +78,7 @@ const Hero = () => {
 
             <motion.p
               variants={itemVariants}
-              className="mt-6 max-w-lg text-gray-600 leading-relaxed"
+              className="mt-6 max-w-lg text-muted leading-relaxed"
             >
               Scan packaged food products and instantly get AI-powered ingredient
               analysis, health scores, and personalized recommendations — all in
@@ -89,7 +89,10 @@ const Hero = () => {
               variants={itemVariants}
               className="mt-10 flex flex-col gap-4 sm:flex-row"
             >
-              <Button className="group flex items-center gap-2">
+              <Button
+                className="group flex items-center gap-2"
+                onClick={() => navigate("/scan")}
+              >
                 <Scan size={18} />
                 Scan Product
                 <ArrowRight
@@ -98,7 +101,11 @@ const Hero = () => {
                 />
               </Button>
 
-              <Button variant="secondary" className="group flex items-center gap-2">
+              <Button
+                variant="secondary"
+                className="group flex items-center gap-2"
+                onClick={() => navigate("/products")}
+              >
                 Explore Products
               </Button>
             </motion.div>
@@ -110,17 +117,17 @@ const Hero = () => {
             >
               <div>
                 <p className="text-2xl font-bold text-black-forest">10K+</p>
-                <p className="text-xs text-gray-500 mt-1">Products Analyzed</p>
+                <p className="text-xs text-faint mt-1">Products Analyzed</p>
               </div>
-              <div className="h-10 w-px bg-gray-200" />
+              <div className="h-10 w-px bg-line" />
               <div>
                 <p className="text-2xl font-bold text-black-forest">5K+</p>
-                <p className="text-xs text-gray-500 mt-1">Happy Users</p>
+                <p className="text-xs text-faint mt-1">Happy Users</p>
               </div>
-              <div className="h-10 w-px bg-gray-200" />
+              <div className="h-10 w-px bg-line" />
               <div>
                 <p className="text-2xl font-bold text-black-forest">98%</p>
-                <p className="text-xs text-gray-500 mt-1">Accuracy</p>
+                <p className="text-xs text-faint mt-1">Accuracy</p>
               </div>
             </motion.div>
           </div>
