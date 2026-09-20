@@ -1,51 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Flag, MessageSquare, AlertCircle, Plus } from "lucide-react";
-
-/**
- * Reusable context menu (right-click / long-press)
- * Usage:
- *   const { contextMenu, openContextMenu, closeContextMenu } = useContextMenu();
- *   <div onContextMenu={openContextMenu} onTouchStart={handleTouchStart} ...>
- *   {contextMenu.visible && <ContextMenuPortal {...contextMenu} />}
- */
-export function useContextMenu() {
-  const [contextMenu, setContextMenu] = useState({
-    visible: false,
-    x: 0,
-    y: 0,
-    items: [],
-    data: null, // arbitrary data passed to items
-  });
-
-  const openContextMenu = (e, items, data) => {
-    e.preventDefault();
-    const clientX = "touches" in e ? e.touches[0].clientX : e.clientX;
-    const clientY = "touches" in e ? e.touches[0].clientY : e.clientY;
-    setContextMenu({ visible: true, x: clientX, y: clientY, items, data });
-  };
-
-  const closeContextMenu = () => setContextMenu((prev) => ({ ...prev, visible: false }));
-
-  // Close on outside click / scroll / escape
-  useEffect(() => {
-    const handleClick = () => closeContextMenu();
-    const handleScroll = () => closeContextMenu();
-    const handleKeyDown = (e) => { if (e.key === "Escape") closeContextMenu(); };
-    if (contextMenu.visible) {
-      document.addEventListener("click", handleClick);
-      document.addEventListener("scroll", handleScroll, { passive: true });
-      document.addEventListener("keydown", handleKeyDown);
-    }
-    return () => {
-      document.removeEventListener("click", handleClick);
-      document.removeEventListener("scroll", handleScroll);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [contextMenu.visible]);
-
-  return { contextMenu, openContextMenu, closeContextMenu };
-}
 
 /**
  * Portal component to render context menu at fixed position
@@ -61,11 +15,14 @@ export function ContextMenuPortal({ visible, x, y, items, onClose }) {
   const [mount, setMount] = useState(false);
 
   useEffect(() => {
-    if (visible) setMount(true);
-    else {
-      const timer = setTimeout(() => setMount(false), 150);
-      return () => clearTimeout(timer);
-    }
+    const syncMount = async () => {
+      if (visible) setMount(true);
+      else {
+        const timer = setTimeout(() => setMount(false), 150);
+        return () => clearTimeout(timer);
+      }
+    };
+    syncMount();
   }, [visible]);
 
   if (!mount) return null;
@@ -115,38 +72,4 @@ export function ContextMenuPortal({ visible, x, y, items, onClose }) {
   );
 }
 
-/**
- * Ingredient-specific context menu items generator
- * @param {string} ingredient
- * @param {string} productId
- * @param {(ingredient: string, productId: string) => void} onRaiseComplaint
- * @param {(ingredient: string) => void} [onViewDetails]
- * @returns {Array<{label: string, icon: React.ReactNode, onClick: () => void, variant?: "default" | "destructive"}>}
- */
-export function createIngredientMenuItems(
-  ingredient,
-  productId,
-  onRaiseComplaint,
-  onViewDetails
-) {
-  return [
-    {
-      label: `Report "${ingredient}"`,
-      icon: <Flag size={16} className="text-bad" />,
-      onClick: () => onRaiseComplaint(ingredient, productId),
-      variant: "destructive",
-    },
-    {
-      label: `Raise complaint about "${ingredient}"`,
-      icon: <MessageSquare size={16} className="text-copperwood" />,
-      onClick: () => onRaiseComplaint(ingredient, productId),
-    },
-    ...(onViewDetails
-      ? [{
-          label: "View ingredient details",
-          icon: <AlertCircle size={16} className="text-olive-leaf" />,
-          onClick: () => onViewDetails(ingredient),
-        }]
-      : []),
-  ];
-}
+export default ContextMenuPortal;

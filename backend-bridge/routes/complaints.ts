@@ -152,6 +152,7 @@ app.get("/", requireAuth, requireRole(Role.SUPERVISOR, Role.ADMINISTRATOR), asyn
       .populate("raisedBy", "name email")
       .populate("relatedProduct", "name brand imageUrl")
       .populate("assignedTo", "name email")
+      .populate("resolvedBy", "name email")
       .lean(),
     Complaint.countDocuments(filter),
   ]);
@@ -260,7 +261,8 @@ app.patch("/:id", requireAuth, requireRole(Role.ADMINISTRATOR), async (c) => {
     .populate("guestName")
     .populate("guestEmail")
     .populate("relatedProduct", "name brand imageUrl")
-    .populate("assignedTo", "name email");
+    .populate("assignedTo", "name email")
+    .populate("resolvedBy", "name email");
   if (!ticket) return c.json({ error: "Not found" }, 404);
   return c.json({ data: ticket, message: "Ticket updated" });
 });

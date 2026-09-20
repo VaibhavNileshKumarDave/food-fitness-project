@@ -465,6 +465,7 @@ ProductSchema.index({ barcode: 1, source: 1 });
 ProductSchema.index({ brand: 1, category: 1 });
 ProductSchema.index({ "scores.overall": -1 });
 ProductSchema.index({ source: 1, lastScannedAt: -1 });
+ProductSchema.index({ name: "text", brand: "text" }, { weights: { name: 10, brand: 5 }, name: "ProductTextIndex" });
 
 // ===== VIRTUALS =====
 ProductSchema.virtual("totalIngredients").get(function () {

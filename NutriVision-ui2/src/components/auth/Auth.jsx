@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect } from "react";
+import { useEffect } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import useAuthStore from "../../store/authStore";
 import { fetchMe } from "../../services/api";
@@ -28,7 +28,6 @@ export function AuthBoot({ children }) {
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   if (!authReady && token) {
@@ -62,5 +61,3 @@ export function RoleRoute({ roles, children }) {
   return children;
 }
 
-export const AuthContext = createContext(null);
-export const useAuth = () => useContext(AuthContext);

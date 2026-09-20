@@ -2,8 +2,6 @@ import { useState } from "react";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Loader2, ImagePlus, X, ArrowLeft, Sparkles } from "lucide-react";
-import Navbar from "../components/layout/Navbar";
-import Footer from "../components/layout/Footer";
 import Container from "../components/ui/Container";
 import Button from "../components/ui/Button";
 import { addManualProduct, compressImage } from "../services/api";
@@ -92,8 +90,7 @@ const AddProductPage = () => {
 
   return (
     <>
-      <Navbar />
-      <main className="min-h-screen bg-porcelain pt-28 pb-20">
+      <main className="min-h-[calc(100vh-4rem)] bg-porcelain pb-20">
         <Container className="max-w-3xl">
           <Link
             to="/scan"
@@ -224,7 +221,6 @@ const AddProductPage = () => {
           </motion.form>
         </Container>
       </main>
-      <Footer />
     </>
   );
 };

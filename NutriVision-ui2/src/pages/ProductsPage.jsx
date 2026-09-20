@@ -1,28 +1,50 @@
 import { useState, useEffect, useMemo } from "react";
 import { motion } from "framer-motion";
-import { Search, ChevronDown } from "lucide-react";
-import Navbar from "../components/layout/Navbar";
-import Footer from "../components/layout/Footer";
+import { Search, ChevronDown, Loader2 } from "lucide-react";
 import Container from "../components/ui/Container";
 import SectionHeader from "../components/ui/SectionHeader";
 import ProductCard from "../components/product/ProductCard";
-import { getRecent } from "../services/api";
+import Button from "../components/ui/Button";
+import { getAllProducts } from "../services/api";
+
+const PAGE_SIZE = 60;
 
 const ProductsPage = () => {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState(null);
+  const [hasMore, setHasMore] = useState(false);
+  const [total, setTotal] = useState(0);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
 
   useEffect(() => {
-    getRecent()
+    getAllProducts({ page: 1, limit: PAGE_SIZE })
       .then((res) => {
         setProducts(res.data || []);
+        setTotal(res.total || 0);
+        setHasMore(res.hasMore === true);
       })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
   }, []);
+
+  const loadMore = async () => {
+    if (loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const next = Math.floor(products.length / PAGE_SIZE) + 1;
+      const res = await getAllProducts({ page: next, limit: PAGE_SIZE });
+      setProducts((prev) => [...prev, ...(res.data || [])]);
+      setTotal(res.total || 0);
+      setHasMore(res.hasMore === true);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   const categories = useMemo(() => {
     const cats = new Set(products.map((p) => p.category).filter(Boolean));
@@ -43,8 +65,7 @@ const ProductsPage = () => {
 
   return (
     <>
-      <Navbar />
-      <main className="min-h-screen bg-porcelain pt-28 pb-20">
+      <main className="min-h-[calc(100vh-4rem)] bg-porcelain pb-20">
         <Container className="max-w-6xl">
           <motion.div
             initial={{ opacity: 0, y: -10 }}
@@ -103,20 +124,44 @@ const ProductsPage = () => {
               Failed to load products: {error}
             </p>
           ) : (
-            <div className="mt-14 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-              {filtered.map((product) => (
-                <ProductCard key={product._id} product={product} />
-              ))}
-              {filtered.length === 0 && (
-                <p className="col-span-full text-center opacity-70">
-                  No products found.
+            <>
+              <div className="mt-14 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+                {filtered.map((product) => (
+                  <ProductCard key={product._id} product={product} />
+                ))}
+                {filtered.length === 0 && (
+                  <p className="col-span-full text-center opacity-70">
+                    No products found.
+                  </p>
+                )}
+              </div>
+
+              {(hasMore || loadingMore) && (
+                <div className="mt-12 text-center">
+                  <Button
+                    onClick={loadMore}
+                    disabled={loadingMore}
+                    className="bg-copperwood font-semibold text-white hover:bg-olive-leaf"
+                  >
+                    {loadingMore ? (
+                      <span className="flex items-center justify-center gap-2">
+                        <Loader2 size={18} className="animate-spin" /> Loading…
+                      </span>
+                    ) : (
+                      `Load more (${products.length} of ${total} shown)`
+                    )}
+                  </Button>
+                </div>
+              )}
+              {!hasMore && !loadingMore && total > 0 && (
+                <p className="mt-12 text-center text-sm text-olive-leaf/60">
+                  Showing all {total} products
                 </p>
               )}
-            </div>
+            </>
           )}
         </Container>
       </main>
-      <Footer />
     </>
   );
 };

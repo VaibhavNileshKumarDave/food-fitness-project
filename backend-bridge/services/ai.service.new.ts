@@ -7,7 +7,7 @@
 import { resolve } from "path";
 
 const API_KEY = process.env.OPENROUTER_API_KEY || "";
-const MODEL = process.env.OPENROUTER_MODEL || "tencent/hy3:free";
+const MODEL = process.env.OPENROUTER_MODEL || "inclusionai/ling-3.0-flash-fin:free";
 const SITE_URL = process.env.SITE_URL || "http://localhost:5173";
 const SITE_NAME = process.env.SITE_NAME || "NutriVision";
 

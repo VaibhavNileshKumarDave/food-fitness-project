@@ -1,9 +1,10 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import { 
   CheckCircle2, HelpCircle, AlertTriangle, Sparkles, 
-  Loader2, Check, Leaf, ShieldAlert, CircleDot, Ban, Flag
+  Loader2, Check, Leaf, ShieldAlert, CircleDot, Ban
 } from "lucide-react";
-import { useContextMenu, ContextMenuPortal, createIngredientMenuItems } from "../ui/ContextMenu";
+import { ContextMenuPortal } from "../ui/ContextMenu";
+import { useContextMenu, createIngredientMenuItems } from "../../hooks/useContextMenu.jsx";
 
 // Category Styles
 const CAT_CONFIG = {

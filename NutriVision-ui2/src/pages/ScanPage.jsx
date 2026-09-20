@@ -1,12 +1,10 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Barcode, Search, Plus, Loader2, Camera, Upload, ArrowRight, X, Clock, Trash2, Sparkles } from "lucide-react";
-import Navbar from "../components/layout/Navbar";
-import Footer from "../components/layout/Footer";
+import { Barcode, Search, Plus, Loader2, Camera, Upload, ArrowRight, X, Trash2, Sparkles } from "lucide-react";
 import Container from "../components/ui/Container";
 import Button from "../components/ui/Button";
-import { analyzeByBarcode, analyzeBySearch } from "../services/api";
+import { analyzeByBarcode, analyzeBySearch, autocompleteProducts } from "../services/api";
 import { BrowserMultiFormatReader } from "@zxing/library";
 
 const inputClass = "w-full rounded-xl border border-vanilla-cream bg-cornsilk/30 px-4 py-3 text-black-forest placeholder:text-olive-leaf/40 outline-none transition focus:border-sunlit-clay focus:ring-2 focus:ring-sunlit-clay/30";
@@ -24,11 +22,39 @@ const ScanPage = () => {
     } catch { return []; }
   });
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [autocompleteSuggestions, setAutocompleteSuggestions] = useState([]);
+  const [autocompleteLoading, setAutocompleteLoading] = useState(false);
+  const autocompleteTimeoutRef = useRef(null);
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
   const videoRef = useRef(null);
   const readerRef = useRef(null);
   const inputRef = useRef(null);
+
+  // Debounced autocomplete search
+  useEffect(() => {
+    if (autocompleteTimeoutRef.current) clearTimeout(autocompleteTimeoutRef.current);
+
+    autocompleteTimeoutRef.current = setTimeout(async () => {
+      if (!value || value.length < 2 || mode === "barcode") {
+        setAutocompleteSuggestions([]);
+        return;
+      }
+      setAutocompleteLoading(true);
+      try {
+        const res = await autocompleteProducts(value);
+        setAutocompleteSuggestions(res.data || []);
+      } catch {
+        setAutocompleteSuggestions([]);
+      } finally {
+        setAutocompleteLoading(false);
+      }
+    }, 250);
+
+    return () => {
+      if (autocompleteTimeoutRef.current) clearTimeout(autocompleteTimeoutRef.current);
+    };
+  }, [value, mode]);
 
   // Save recent searches
   const addRecentSearch = useCallback((query, type) => {
@@ -138,15 +164,32 @@ const ScanPage = () => {
   // Smart detection: barcode if all digits and 8-14 chars
   const isLikelyBarcode = (str) => /^\d{8,14}$/.test(str.trim());
 
-  // Filter suggestions based on input
-  const filteredSuggestions = recentSearches
+  // Filter suggestions: combine recent searches + autocomplete from DB
+  const recentFiltered = recentSearches
     .filter(s => s.query.toLowerCase().includes(value.toLowerCase()))
+    .slice(0, 3);
+
+  const autocompleteFiltered = autocompleteSuggestions
+    .filter(s => s.name.toLowerCase().includes(value.toLowerCase()))
     .slice(0, 5);
+
+  // Merge and deduplicate
+  const allSuggestions = [
+    ...recentFiltered.map(s => ({ ...s, source: "recent" })),
+    ...autocompleteFiltered.map(p => ({
+      query: p.name,
+      type: "search",
+      _id: p._id,
+      brand: p.brand,
+      score: p.scores?.overall,
+      imageUrl: p.imageUrl,
+      source: "database",
+    })),
+  ].slice(0, 8);
 
   return (
     <>
-      <Navbar />
-      <main className="min-h-screen bg-porcelain pt-28 pb-20">
+      <main className="min-h-[calc(100vh-4rem)] bg-porcelain pb-20">
         <Container className="max-w-2xl">
           {/* Header */}
           <motion.div
@@ -267,7 +310,7 @@ const ScanPage = () => {
 
               {/* Suggestions Dropdown */}
               <AnimatePresence>
-                {showSuggestions && filteredSuggestions.length > 0 && (
+                {showSuggestions && allSuggestions.length > 0 && (
                   <motion.div
                     initial={{ opacity: 0, y: -8 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -275,21 +318,38 @@ const ScanPage = () => {
                     transition={{ duration: 0.15 }}
                     className="absolute z-10 mt-1 w-full rounded-xl bg-white border border-vanilla-cream shadow-lg overflow-hidden"
                   >
-                    {filteredSuggestions.map((item, index) => (
+                    {allSuggestions.map((item, index) => (
                       <button
-                        key={`${item.query}-${index}`}
+                        key={`${item._id || item.query}-${index}`}
                         type="button"
                         onClick={() => {
                           setValue(item.query);
-                          handleSubmit(item.query, item.type);
+                          if (item.source === "database" && item._id) {
+                            navigate(`/products/${item._id}`);
+                          } else {
+                            handleSubmit(item.query, item.type);
+                          }
                         }}
                         className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm text-black-forest hover:bg-cornsilk/50 transition-colors"
                       >
-                        <span className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold ${item.type === "barcode" ? "bg-copperwood/15 text-copperwood" : "bg-olive-leaf/15 text-olive-leaf"}`}>
+                        <span className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold ${item.type === "barcode" ? "bg-copperwood/15 text-copperwood" : item.source === "database" ? "bg-good/15 text-good" : "bg-olive-leaf/15 text-olive-leaf"}`}>
                           {item.type === "barcode" ? <Barcode size={14} /> : <Search size={14} />}
                         </span>
-                        <span className="flex-1 truncate">{item.query}</span>
-                        <Clock size={14} className="text-faint" />
+                        <div className="flex-1 min-w-0">
+                          <p className="font-medium truncate">{item.query}</p>
+                          {item.brand && (
+                            <p className="text-xs text-olive-leaf/60 truncate">{item.brand}</p>
+                          )}
+                          {item.score !== undefined && (
+                            <p className="text-xs text-copperwood/80">Score: {item.score}</p>
+                          )}
+                          {item.source === "database" && (
+                            <span className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-bold bg-good/10 text-good">From DB</span>
+                          )}
+                        </div>
+                        {item.imageUrl && (
+                          <img src={item.imageUrl} alt="" className="h-10 w-10 rounded-lg object-cover ring-1 ring-vanilla-cream" />
+                        )}
                       </button>
                     ))}
                     {recentSearches.length > 5 && (
@@ -300,6 +360,11 @@ const ScanPage = () => {
                       >
                         <Trash2 size={12} /> Clear history
                       </button>
+                    )}
+                    {autocompleteLoading && (
+                      <div className="flex w-full items-center justify-center gap-2 px-4 py-3 text-xs text-faint">
+                        <Loader2 size={14} className="animate-spin" /> Searching...
+                      </div>
                     )}
                   </motion.div>
                 )}
@@ -463,7 +528,6 @@ const ScanPage = () => {
           </motion.div>
         </Container>
       </main>
-      <Footer />
     </>
   );
 };

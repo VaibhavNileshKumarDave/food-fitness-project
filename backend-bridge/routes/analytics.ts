@@ -109,7 +109,13 @@ app.get(
       byStatus.map((r: { _id: string; count: number }) => [r._id, r.count])
     );
 
+    // Supervisors (and admins) also get the full dashboard payload so the
+    // Supervisor Dashboard "Analytics" tab (which renders the same charts as
+    // the admin page) shows real data — it was showing all zeros before.
+    const admin = await buildAdminAnalytics();
+
     return c.json({
+      ...admin,
       queue: { pendingRequests, openComplaints },
       newProducts: { today: newProductsToday, last7d: newProductsWeek },
       myPerformance: {
@@ -128,7 +134,7 @@ app.get(
 // GET /api/analytics/admin
 // ═══════════════════════════════════════════════════
 
-app.get("/admin", requireRole(Role.ADMINISTRATOR), async (c) => {
+async function buildAdminAnalytics() {
   const monthAgo = new Date();
   monthAgo.setDate(monthAgo.getDate() - 30);
 
@@ -241,7 +247,7 @@ app.get("/admin", requireRole(Role.ADMINISTRATOR), async (c) => {
     (usersByRole as { _id: string; count: number }[]).map((r) => [r._id, r.count])
   );
 
-  return c.json({
+  return {
     totals: {
       users: usersTotal,
       usersByRole: roleMap,
@@ -298,7 +304,12 @@ app.get("/admin", requireRole(Role.ADMINISTRATOR), async (c) => {
         requestsMade: u.requestsMade,
       })),
     },
-  });
+  };
+}
+
+// GET /api/analytics/admin — administrators only
+app.get("/admin", requireRole(Role.ADMINISTRATOR), async (c) => {
+  return c.json(await buildAdminAnalytics());
 });
 
 export default app;

@@ -1,0 +1,975 @@
+{
+  "generatedAt": "2026-09-20T13:54:29.046Z",
+  "summary": {
+    "barcodesTotal": 320,
+    "storedFromOFC": 156,
+    "failedTotal": 164,
+    "notInOFC": 95,
+    "ofcNoIngredients": 69,
+    "mlFailed": 0,
+    "networkErrors": 0,
+    "otherErrors": 0
+  },
+  "storedProducts": [
+    {
+      "barcode": "8901030865855",
+      "name": "Knorr Soupy Noodles Mast Masala",
+      "ofcName": "Knorr soupy noodles mast masala"
+    },
+    {
+      "barcode": "8901719134852",
+      "name": "Parle G biscuit",
+      "ofcName": "Parle G biscuit"
+    },
+    {
+      "barcode": "8901063139329",
+      "name": "bourbon",
+      "ofcName": "bourbon"
+    },
+    {
+      "barcode": "8902080000227",
+      "name": "Sting Energy",
+      "ofcName": "Sting Energy"
+    },
+    {
+      "barcode": "8906010500764",
+      "name": "balaji wafers chataka pataka",
+      "ofcName": "balaji wafers chataka pataka"
+    },
+    {
+      "barcode": "8901063093522",
+      "name": "Good Day - Cashew Cookies",
+      "ofcName": "Good Day - Cashew Cookies"
+    },
+    {
+      "barcode": "8901058017687",
+      "name": "maggi",
+      "ofcName": "maggi"
+    },
+    {
+      "barcode": "8901063162914",
+      "name": "Marie Gold Biscuit",
+      "ofcName": "Marie Gold Biscuit"
+    },
+    {
+      "barcode": "8901764042911",
+      "name": "Thums up",
+      "ofcName": "Thums up"
+    },
+    {
+      "barcode": "8906010502232",
+      "name": "Balaji wafers panjabi tadka",
+      "ofcName": "Balaji wafers panjabi tadka"
+    },
+    {
+      "barcode": "8906010500023",
+      "name": "POTATO WAFERS",
+      "ofcName": "POTATO WAFERS"
+    },
+    {
+      "barcode": "7622202225512",
+      "name": "Original Oreo",
+      "ofcName": "Use By"
+    },
+    {
+      "barcode": "8904043901015",
+      "name": "Tata Salt",
+      "ofcName": "Tata Salt"
+    },
+    {
+      "barcode": "8901058000290",
+      "name": "maggi",
+      "ofcName": "maggi"
+    },
+    {
+      "barcode": "8906017290040",
+      "name": "Bisleri 1ltr MADE IN INDIA",
+      "ofcName": "Bisleri 1ltr MADE IN INDIA"
+    },
+    {
+      "barcode": "8901719129988",
+      "name": "Happy happy - Parl",
+      "ofcName": "Happy happy - Parl"
+    },
+    {
+      "barcode": "8906010500627",
+      "name": "Chataka Pataka Tangy Tomato",
+      "ofcName": "Chataka Pataka Tangy Tomato"
+    },
+    {
+      "barcode": "8901030921667",
+      "name": "kissan",
+      "ofcName": "kissan"
+    },
+    {
+      "barcode": "8901764092206",
+      "name": "Maaza",
+      "ofcName": "Maaza Original 600ml"
+    },
+    {
+      "barcode": "8901030897542",
+      "name": "kissan fresh tomato",
+      "ofcName": "kissan fresh tomato"
+    },
+    {
+      "barcode": "8901764082405",
+      "name": "Kinley Mineral Water 1ltr",
+      "ofcName": "Kinley Mineral Water 1ltr"
+    },
+    {
+      "barcode": "8901491100519",
+      "name": "Kurkure",
+      "ofcName": "Kurkure"
+    },
+    {
+      "barcode": "8901262010016",
+      "name": "Amul Pasteurized Butter",
+      "ofcName": "Amul Pasteurized Butter"
+    },
+    {
+      "barcode": "8901262200196",
+      "name": "Amul Masti Spiced Buttermilk 200ml",
+      "ofcName": "Amul Masti Spiced Buttermilk 200ml"
+    },
+    {
+      "barcode": "8901764032707",
+      "name": "Sprite",
+      "ofcName": "Sprite"
+    },
+    {
+      "barcode": "8906010502294",
+      "name": "Flaming hot nachos",
+      "ofcName": "Flaming hot nachos"
+    },
+    {
+      "barcode": "8901719135248",
+      "name": "Krackjack",
+      "ofcName": "Krackjack"
+    },
+    {
+      "barcode": "8996001312506",
+      "name": "Malkist Cheese Flavoured Crunchy Layered Cracker Biscuits",
+      "ofcName": "Malkist Cheese Flavoured Crunchy Layered Cracker Biscuits"
+    },
+    {
+      "barcode": "8901058005233",
+      "name": "Kitkat mini chocolate coated wafer",
+      "ofcName": "Kitkat mini chocolate coated wafer"
+    },
+    {
+      "barcode": "8902080104581",
+      "name": "Pepsi",
+      "ofcName": "Pepsi"
+    },
+    {
+      "barcode": "8901063023901",
+      "name": "Marie Gold",
+      "ofcName": "Marie Gold"
+    },
+    {
+      "barcode": "8901030921797",
+      "name": "kissan fresh tomato",
+      "ofcName": "kissan fresh tomato"
+    },
+    {
+      "barcode": "8901719135118",
+      "name": "MONACO",
+      "ofcName": "MONACO"
+    },
+    {
+      "barcode": "89080153",
+      "name": "Maggi masala magic",
+      "ofcName": "Maggi masala magic"
+    },
+    {
+      "barcode": "8901764032905",
+      "name": "Sprite",
+      "ofcName": "Sprite"
+    },
+    {
+      "barcode": "8904272600291",
+      "name": "Storia 100% Tender Coconut Water 1L",
+      "ofcName": "Storia 100% Tender Coconut Water 1L"
+    },
+    {
+      "barcode": "8901764092305",
+      "name": "Maaza Origina",
+      "ofcName": "Maaza Original 1.2ltr"
+    },
+    {
+      "barcode": "8901595862962",
+      "name": "Schezwan Chutney",
+      "ofcName": "Schezwan Chutney"
+    },
+    {
+      "barcode": "8901262260121",
+      "name": "Amul Taaza Milky Milk",
+      "ofcName": "Amul Taaza Milky Milk"
+    },
+    {
+      "barcode": "8901491361026",
+      "name": "Kurkure Masala Munch",
+      "ofcName": "Masala Munch"
+    },
+    {
+      "barcode": "8901764061257",
+      "name": "Diet Coke Can 250ml",
+      "ofcName": "Diet Coke Can 250ml"
+    },
+    {
+      "barcode": "8906010500481",
+      "name": "Crunchm",
+      "ofcName": "Crunchm"
+    },
+    {
+      "barcode": "8901764042706",
+      "name": "Thumsup",
+      "ofcName": "Thumsup"
+    },
+    {
+      "barcode": "8906032018513",
+      "name": "Doodh Biscuits",
+      "ofcName": "Doodh Biscuits"
+    },
+    {
+      "barcode": "8901764042300",
+      "name": "Thums Up",
+      "ofcName": "Thums Up  (Coca-Cola)"
+    },
+    {
+      "barcode": "8901725118938",
+      "name": "Bingo Tedhe Medhe",
+      "ofcName": "Tedhe Medhe - Bingo"
+    },
+    {
+      "barcode": "8906010500016",
+      "name": "Simply Salted",
+      "ofcName": "Simply Salted"
+    },
+    {
+      "barcode": "8906010500214",
+      "name": "Balaji Wafers Sev Murmura",
+      "ofcName": "Balaji Wafers Sev Murmura"
+    },
+    {
+      "barcode": "8901719105913",
+      "name": "parle hide & seek 120g",
+      "ofcName": "parle hide & seek 120g"
+    },
+    {
+      "barcode": "8901030831690",
+      "name": "kissan mixed fruit jam",
+      "ofcName": "kissan mixed fruit jam"
+    },
+    {
+      "barcode": "8904004400731",
+      "name": "Aloo bhujia",
+      "ofcName": "Aloo bhujia"
+    },
+    {
+      "barcode": "8904004403718",
+      "name": "Moong Dal",
+      "ofcName": "Moong Dal"
+    },
+    {
+      "barcode": "8901499008169",
+      "name": "Chocos",
+      "ofcName": "Chocos"
+    },
+    {
+      "barcode": "8901491101844",
+      "name": "Lay's Potato Chips",
+      "ofcName": "Lay's Potato Chips"
+    },
+    {
+      "barcode": "8904004403732",
+      "name": "Haldiram moong dal",
+      "ofcName": "Haldiram moong dal"
+    },
+    {
+      "barcode": "8901262010320",
+      "name": "Amul Butter",
+      "ofcName": "Amul Butter"
+    },
+    {
+      "barcode": "5999884034469",
+      "name": "HELL",
+      "ofcName": "Hell energy drink Cl 25 cl"
+    },
+    {
+      "barcode": "8901030902932",
+      "name": "Fresh Tomato Ketchup",
+      "ofcName": "Fresh Tomato Ketchup"
+    },
+    {
+      "barcode": "8901491103794",
+      "name": "Oats",
+      "ofcName": "Quaker oats"
+    },
+    {
+      "barcode": "8901499010513",
+      "name": "\"Muesli Fruit",
+      "ofcName": "Muesli kellogs"
+    },
+    {
+      "barcode": "8901491366229",
+      "name": "Kurkure Solid Masti Masala Twisteez Crisps",
+      "ofcName": "Kurkure Solid Masti Masala Twisteez Crisps"
+    },
+    {
+      "barcode": "0846203004878",
+      "name": "Bakarwadi",
+      "ofcName": "Bakarwadi"
+    },
+    {
+      "barcode": "8901063014411",
+      "name": "Vita Marie Gold",
+      "ofcName": "Vita Marie Gold"
+    },
+    {
+      "barcode": "8901491503051",
+      "name": "West Indies' Hot 'n' Sweet Chilli flavor",
+      "ofcName": "West Indies' Hot 'n' Sweet Chilli Potato Chips"
+    },
+    {
+      "barcode": "8902579001360",
+      "name": "Frooti 125ml",
+      "ofcName": "Frooti 125ml"
+    },
+    {
+      "barcode": "8901058000306",
+      "name": "Maggi noodles masala",
+      "ofcName": "Maggi noodles masala"
+    },
+    {
+      "barcode": "8903754000062",
+      "name": "Tata water 1ltr",
+      "ofcName": "Tata water 1ltr"
+    },
+    {
+      "barcode": "8902080504060",
+      "name": "Packaged Drinking Water",
+      "ofcName": "Packaged Drinking Water"
+    },
+    {
+      "barcode": "89002940",
+      "name": "Coconut oil",
+      "ofcName": "Coconut oil"
+    },
+    {
+      "barcode": "8901725015275",
+      "name": "Dark Fantasy Choco fills",
+      "ofcName": "Dark Fantasy"
+    },
+    {
+      "barcode": "8901764012914",
+      "name": "Coca-Cola",
+      "ofcName": "Coca-Cola"
+    },
+    {
+      "barcode": "90162602",
+      "name": "Red Bull Energy Drink",
+      "ofcName": "Energy Drink"
+    },
+    {
+      "barcode": "8901207025365",
+      "name": "Honey",
+      "ofcName": "Honey"
+    },
+    {
+      "barcode": "8901725118921",
+      "name": "tedha medha",
+      "ofcName": "tedha medha"
+    },
+    {
+      "barcode": "8901058903164",
+      "name": "KitKat win gold",
+      "ofcName": "KitKat win gold"
+    },
+    {
+      "barcode": "8901123001214",
+      "name": "Lotte Choco Pie",
+      "ofcName": "Lotte Choco Pie"
+    },
+    {
+      "barcode": "8901088068734",
+      "name": "Saffola Masala Oats - Classic Masala",
+      "ofcName": "Saffola Masala Oats - Classic Masala"
+    },
+    {
+      "barcode": "8901764042270",
+      "name": "Thumbs Up 750ml",
+      "ofcName": "Thumbs Up 750ml"
+    },
+    {
+      "barcode": "8901491101813",
+      "name": "Lays american cream onion",
+      "ofcName": "Lays 20rs"
+    },
+    {
+      "barcode": "8901063139213",
+      "name": "Brit bourbon 150g (sys)",
+      "ofcName": "Brit bourbon 150g (sys)"
+    },
+    {
+      "barcode": "8901063014299",
+      "name": "Britannia Vita Marie Gold Biscuits",
+      "ofcName": "vita meri"
+    },
+    {
+      "barcode": "4897036691427",
+      "name": "Monster Energy Drink 350ml",
+      "ofcName": "Monster Energy Drink 350ml"
+    },
+    {
+      "barcode": "8901491503020",
+      "name": "Lays India's Magic Masala",
+      "ofcName": "India's Magic Masala"
+    },
+    {
+      "barcode": "8901262070546",
+      "name": "Chocominis",
+      "ofcName": "Chocominis"
+    },
+    {
+      "barcode": "8904004403725",
+      "name": "Moong Dal",
+      "ofcName": "Moong Dal"
+    },
+    {
+      "barcode": "89009758",
+      "name": "NESCAFE classic",
+      "ofcName": "NESCAFE classic"
+    },
+    {
+      "barcode": "8901058023787",
+      "name": "2-minute noodles masala taste",
+      "ofcName": "Maggi 140g"
+    },
+    {
+      "barcode": "8901764032271",
+      "name": "Sprite 750ml",
+      "ofcName": "Sprite 750ml"
+    },
+    {
+      "barcode": "8901491503037",
+      "name": "American Style Cream & Onion 10rs",
+      "ofcName": "American Style Cream & Onion 10rs"
+    },
+    {
+      "barcode": "8902579103057",
+      "name": "Frooti",
+      "ofcName": "Frooti"
+    },
+    {
+      "barcode": "8901764092800",
+      "name": "Maaza",
+      "ofcName": "Maaza"
+    },
+    {
+      "barcode": "8904043551548",
+      "name": "Modern 100% Whole Wheat Bread",
+      "ofcName": "Modern 100% Whole Wheat Bread"
+    },
+    {
+      "barcode": "8903553601613",
+      "name": "Mango Pickle",
+      "ofcName": "Pickel"
+    },
+    {
+      "barcode": "8904004402216",
+      "name": "Haldiram Phulhari",
+      "ofcName": "Haldiram Phulhari chiwda@5 Case 300 str12*25"
+    },
+    {
+      "barcode": "8904004400779",
+      "name": "Haldiram's Aloo Bhujia",
+      "ofcName": "Haldiram's Aloo Bhujia"
+    },
+    {
+      "barcode": "8901595873258",
+      "name": "Smith & Jones Ginger Garlic Paste",
+      "ofcName": "Smith & Jones Ginger Garlic Paste"
+    },
+    {
+      "barcode": "8904083303077",
+      "name": "Farm Fresh Sahi Plain Yoghurt",
+      "ofcName": "Farm Fresh Sahi Plain Yoghurt"
+    },
+    {
+      "barcode": "8901063142664",
+      "name": "britannia",
+      "ofcName": "britannia"
+    },
+    {
+      "barcode": "8904071704527",
+      "name": "Plantain Chips (Yellow Banana Chips)",
+      "ofcName": "Plantain Chips (Yellow Banana Chips)"
+    },
+    {
+      "barcode": "8901262180115",
+      "name": "malai paneer fresh",
+      "ofcName": "malai paneer fresh"
+    },
+    {
+      "barcode": "8901491504782",
+      "name": "West Indies hotn sweet chilli",
+      "ofcName": "West Indies Hot & Sweet Chilli"
+    },
+    {
+      "barcode": "8901491100533",
+      "name": "Chilli Chatka 20rs",
+      "ofcName": "Chilli Chatka 20rs"
+    },
+    {
+      "barcode": "8901595862818",
+      "name": "Dark Soy sauce",
+      "ofcName": "Dark Soy sauce"
+    },
+    {
+      "barcode": "89009949",
+      "name": "Nescafe Classic Instant coffee",
+      "ofcName": "Nescafe Classic Instant coffee"
+    },
+    {
+      "barcode": "8901725016296",
+      "name": "Dark Fantasy Bourbon Biscuit",
+      "ofcName": "Dark Fantasy Bourbon Biscuit"
+    },
+    {
+      "barcode": "8901491503013",
+      "name": "Yellow Salted Lays",
+      "ofcName": "Yellow Salted Lays"
+    },
+    {
+      "barcode": "8901595863280",
+      "name": "Schezwan Chutney",
+      "ofcName": "Schezwan Chutney"
+    },
+    {
+      "barcode": "8902579002442",
+      "name": "Appy fizz",
+      "ofcName": "Appy fizz"
+    },
+    {
+      "barcode": "8901719130144",
+      "name": "Parle Hide & Seek Cookies",
+      "ofcName": "PARLE hide&seek400g"
+    },
+    {
+      "barcode": "8904004403671",
+      "name": "TASTY NUTS Shing Bhujia",
+      "ofcName": "TASTY NUTS Shing Bhujia"
+    },
+    {
+      "barcode": "8901764052910",
+      "name": "Limca",
+      "ofcName": "Limca"
+    },
+    {
+      "barcode": "8901764022913",
+      "name": "Fanta",
+      "ofcName": "Fanta"
+    },
+    {
+      "barcode": "8904004400250",
+      "name": "Haldiram's Soya Sticks",
+      "ofcName": "Haldiram's Soya Sticks"
+    },
+    {
+      "barcode": "8906007280242",
+      "name": "refined sunflower oil",
+      "ofcName": "refined sunflower oil"
+    },
+    {
+      "barcode": "8902080204342",
+      "name": "Pepsi Brand Mirinda orange flv 2ltr",
+      "ofcName": "Pepsi Brand Mirinda orange flv 2ltr"
+    },
+    {
+      "barcode": "8906010500498",
+      "name": "balaji wafers tomato twist",
+      "ofcName": "balaji wafers tomato twist"
+    },
+    {
+      "barcode": "8901725007508",
+      "name": "Bingo! Potato Chips Chilli Sprinkled",
+      "ofcName": "Bingo! Potato Chips Chilli Sprinkled"
+    },
+    {
+      "barcode": "8904335604150",
+      "name": "Yoga Bar Millet Muesli",
+      "ofcName": "Yoga Bar Millet Muesli"
+    },
+    {
+      "barcode": "8904004400687",
+      "name": "Haldiram's Aloo Bhujia Sev",
+      "ofcName": "Haldiram's Aloo Bhujia Sev"
+    },
+    {
+      "barcode": "8901491365703",
+      "name": "Puffcorn",
+      "ofcName": "Puffcorn"
+    },
+    {
+      "barcode": "8901262200189",
+      "name": "Amul Lassi 200ml",
+      "ofcName": "Amul Lassi 200ml"
+    },
+    {
+      "barcode": "8901207900839",
+      "name": "hajmola",
+      "ofcName": "hajmola"
+    },
+    {
+      "barcode": "8901764362309",
+      "name": "Pulpy orange",
+      "ofcName": "Pulpy orange"
+    },
+    {
+      "barcode": "8901058005080",
+      "name": "Munch Max",
+      "ofcName": "Munch Max"
+    },
+    {
+      "barcode": "8902080001828",
+      "name": "Pepsi Zero Sugar",
+      "ofcName": "Pepsi Zero Sugar"
+    },
+    {
+      "barcode": "8901058009729",
+      "name": "Masala Veg Atta Noodles",
+      "ofcName": "Masala Veg Atta Noodles"
+    },
+    {
+      "barcode": "8904004409253",
+      "name": "Potato Lite",
+      "ofcName": "Potato Lite"
+    },
+    {
+      "barcode": "8906009501031",
+      "name": "Pasteurised Cow Milk",
+      "ofcName": "Pasteurised Cow Milk"
+    },
+    {
+      "barcode": "8901058000269",
+      "name": "Maggi",
+      "ofcName": "Maggi"
+    },
+    {
+      "barcode": "8901030831706",
+      "name": "Mixed Fruit Jam",
+      "ofcName": "Mixed fruit Jam"
+    },
+    {
+      "barcode": "8906010503529",
+      "name": "CHRUNCHEM Masala Masti",
+      "ofcName": "CHRUNCHEM Masala Masti"
+    },
+    {
+      "barcode": "8902080364022",
+      "name": "Mountain Dew",
+      "ofcName": "Mountain Dew"
+    },
+    {
+      "barcode": "8902346012353",
+      "name": "Oral Rehydration Salts I.P. Electral",
+      "ofcName": "Electral"
+    },
+    {
+      "barcode": "8901262020039",
+      "name": "Amul cheese",
+      "ofcName": "Amul cheese"
+    },
+    {
+      "barcode": "8904004404630",
+      "name": "salted peanuts",
+      "ofcName": "salted peanuts"
+    },
+    {
+      "barcode": "8902080404575",
+      "name": "Mango Slice 1.75ltr",
+      "ofcName": "Mango Slice 1.75ltr"
+    },
+    {
+      "barcode": "8901030877131",
+      "name": "Real Mayonnaise",
+      "ofcName": "Real Mayonnaise"
+    },
+    {
+      "barcode": "8901030902369",
+      "name": "Knorr hot & sour veg soup",
+      "ofcName": "Knorr hot & sour veg soup"
+    },
+    {
+      "barcode": "8904004403800",
+      "name": "Moong dal",
+      "ofcName": "Moong dal"
+    },
+    {
+      "barcode": "8901063092822",
+      "name": "BRITANNIA Good day  BUTTER COOKIES",
+      "ofcName": "BRITANNIA Good day  BUTTER COOKIES"
+    },
+    {
+      "barcode": "8901058022179",
+      "name": "Munch",
+      "ofcName": "Munch"
+    },
+    {
+      "barcode": "8901063142015",
+      "name": "Nutri Choice",
+      "ofcName": "Nutri Choice"
+    },
+    {
+      "barcode": "8908005144632",
+      "name": "Muesli dark chocolate cranberry",
+      "ofcName": "Muesli dark chocolate cranberry"
+    },
+    {
+      "barcode": "8906010503512",
+      "name": "Balaji wafers",
+      "ofcName": "Balaji wafers"
+    },
+    {
+      "barcode": "8906010500092",
+      "name": "Balaji Wafers Crunchex",
+      "ofcName": "Balaji Wafers Crunchex"
+    },
+    {
+      "barcode": "7622202325960",
+      "name": "Bournville Intense 70% Dark",
+      "ofcName": "Bournville Intense 70% Dark"
+    },
+    {
+      "barcode": "7622202318078",
+      "name": "5 Star Chocolate Bar",
+      "ofcName": "5 Star Chocolate Bar"
+    },
+    {
+      "barcode": "8901491502030",
+      "name": "Lay's American Style Cream & Onion Flavour",
+      "ofcName": "Lay's American Style Cream & Onion Flavour"
+    },
+    {
+      "barcode": "8901491380010",
+      "name": "Solid Masti Masala",
+      "ofcName": "Solid Masti Masala"
+    },
+    {
+      "barcode": "8901030872693",
+      "name": "Real mayonnaise",
+      "ofcName": "Unknown"
+    },
+    {
+      "barcode": "8901088068741",
+      "name": "Masala Oats - Peppy Tomato",
+      "ofcName": "Masala Oats - Peppy Tomato"
+    },
+    {
+      "barcode": "8901262200004",
+      "name": "Butter milk amul",
+      "ofcName": "Butter milk amul"
+    },
+    {
+      "barcode": "8901088000345",
+      "name": "Coconut oil",
+      "ofcName": "Coconut oil"
+    },
+    {
+      "barcode": "8901262020015",
+      "name": "Cheese slices",
+      "ofcName": "Cheese slices"
+    },
+    {
+      "barcode": "8901012350010",
+      "name": "Apple drink",
+      "ofcName": "Apple drink"
+    },
+    {
+      "barcode": "8901491000772",
+      "name": "Lays american onion 80gm",
+      "ofcName": "Lays american onion 80gm"
+    }
+  ],
+  "failed": {
+    "notInOFC": [
+      "8901491101836",
+      "7622201725515",
+      "8901030753580",
+      "8901030860066",
+      "8901103017775",
+      "8901491501056",
+      "8901719124111",
+      "8902519000216",
+      "8906023211218",
+      "8901262010015",
+      "8901058002271",
+      "8901207040442",
+      "8901030775247",
+      "8901396386122",
+      "8901155122113",
+      "8904000200050",
+      "8901571001421",
+      "8901491113068",
+      "8901719114112",
+      "8906002283876",
+      "8901023018535",
+      "8902246003232",
+      "8901058861212",
+      "8901262020021",
+      "8903254117013",
+      "8908000451013",
+      "8901030535697",
+      "8901262140613",
+      "8901491102918",
+      "8901058002318",
+      "8901103015528",
+      "8902519000049",
+      "8901396001223",
+      "8906002281223",
+      "8901719125118",
+      "8906023212314",
+      "8901719134845",
+      "8906010500559",
+      "8906010500900",
+      "8901764032912",
+      "8901063092853",
+      "8901030535895",
+      "8906010500337",
+      "8901063029255",
+      "8906010500078",
+      "8901491366052",
+      "8906010501570",
+      "8901063162532",
+      "8906010500863",
+      "8901764362804",
+      "8901764032301",
+      "8906032018520",
+      "8904004400236",
+      "8901719117183",
+      "6291100213146",
+      "8901719135217",
+      "8901063093287",
+      "8901030922787",
+      "8909106018327",
+      "8902579002039",
+      "8902579203016",
+      "8906010500047",
+      "8901764175091",
+      "8906017290033",
+      "8906017290064",
+      "8901491101837",
+      "8901063029279",
+      "8901063016873",
+      "8901719131219",
+      "8906001023043",
+      "8902080003075",
+      "8901725007102",
+      "8904004400694",
+      "8906010500276",
+      "8906010502041",
+      "8906010500894",
+      "8906010500368",
+      "8901491103084",
+      "8906010500030",
+      "7622202216695",
+      "8901063162464",
+      "8901071211307",
+      "8901719100369",
+      "8902579002299",
+      "19017198",
+      "8901207005527",
+      "8901595863013",
+      "8901491000789",
+      "8901088047142",
+      "8904327600405",
+      "8901491103046",
+      "8906001023050",
+      "8901262151863",
+      "8904004400045",
+      "8906017290774"
+    ],
+    "ofcNoIngredients": [
+      "8904004403169",
+      "8906010500245",
+      "7622202334009",
+      "8901764042904",
+      "8906010502119",
+      "8901725016258",
+      "8904004402636",
+      "8901719123870",
+      "8901491001168",
+      "8901719121630",
+      "8901719130014",
+      "8906010500818",
+      "7622202225550",
+      "8906010501228",
+      "8904327600924",
+      "8901063092839",
+      "4897036693469",
+      "8901725005856",
+      "8904004402612",
+      "8906010500870",
+      "8901719135088",
+      "7622202324321",
+      "8901063019188",
+      "8906010502973",
+      "8901719135729",
+      "8901764012273",
+      "8908003872315",
+      "8901719135255",
+      "8901063019201",
+      "8906010504625",
+      "7622202237393",
+      "8904004401554",
+      "8902346034867",
+      "8908000794023",
+      "8901719135224",
+      "8902080002283",
+      "8901764072277",
+      "8904004400571",
+      "8901058023800",
+      "8906010503444",
+      "8901725013691",
+      "8901063012868",
+      "8909081005251",
+      "8906006330276",
+      "8901764012600",
+      "8906010503550",
+      "8904004400243",
+      "8901088050586",
+      "8906010500429",
+      "8901063093591",
+      "8909081005046",
+      "7622202309830",
+      "8904422711365",
+      "8901725000622",
+      "7622202324574",
+      "8901063014404",
+      "8906004560149",
+      "7622202252419",
+      "8901063367173",
+      "8901030735097",
+      "8902080204588",
+      "8906010501242",
+      "8909081001147",
+      "8901725012953",
+      "8901595972111",
+      "8904327600948",
+      "8901030702556",
+      "8906010502492",
+      "8901063028241"
+    ],
+    "mlFailed": [],
+    "networkErrors": [],
+    "otherErrors": []
+  },
+  "seeded": {
+    "users": 27,
+    "productsScannedBackdated": 156,
+    "updateRequests": 26,
+    "complaints": 30,
+    "supervisorRequests": 6
+  }
+}

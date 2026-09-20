@@ -7,18 +7,6 @@ const scoreColor = (score) => {
   return "bg-bad";
 };
 
-const scoreTextColor = (score) => {
-  if (score >= 80) return "text-good";
-  if (score >= 50) return "text-warn";
-  return "text-bad";
-};
-
-const scoreBgColor = (score) => {
-  if (score >= 80) return "bg-good/15";
-  if (score >= 50) return "bg-warn/15";
-  return "bg-bad/15";
-};
-
 const HeroCard = ({ product, currentSlide }) => {
   const Icon = product.icon;
 
@@ -181,21 +169,18 @@ const HeroCard = ({ product, currentSlide }) => {
               <AnalysisTag
                 icon="✓"
                 color="good"
-                bgColor="bg-good/15"
                 text={product.good}
                 delay={0.5}
               />
               <AnalysisTag
                 icon="!"
                 color="warn"
-                bgColor="bg-warn/15"
                 text={product.warning}
                 delay={0.55}
               />
               <AnalysisTag
                 icon="✕"
                 color="bad"
-                bgColor="bg-bad/15"
                 text={product.harmful}
                 delay={0.6}
               />
@@ -239,7 +224,7 @@ const HeroCard = ({ product, currentSlide }) => {
 };
 
 // Separate component for analysis tags to keep HeroCard clean
-const AnalysisTag = ({ icon, color, bgColor, text, delay }) => {
+const AnalysisTag = ({ icon, color, text, delay }) => {
   const colorClasses = {
     good: "text-good",
     warn: "text-warn",

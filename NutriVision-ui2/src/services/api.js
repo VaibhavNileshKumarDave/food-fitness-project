@@ -43,8 +43,14 @@ export const reanalyzeProduct = (id) =>
 export const getRecommendations = (id) =>
   client.post(`/api/product/${id}/recommend`).then((r) => r.data);
 
+export const getAllProducts = (params) =>
+  client.get("/api/product/all", { params }).then((r) => r.data);
+
 export const getRecent = () =>
   client.get("/api/product/recent").then((r) => r.data);
+
+export const autocompleteProducts = (query) =>
+  client.get("/api/product/autocomplete", { params: { q: query } }).then((r) => r.data);
 
 export const getMyProducts = () =>
   client.get("/api/product/mine").then((r) => r.data);
@@ -181,5 +187,12 @@ export function compressImage(file, maxDim = 800) {
     img.src = URL.createObjectURL(file);
   });
 }
+
+// ── Workout recommendations ──
+// Called through the bridge (:3000) like every other ML call — the ML
+// Flask service (:5001) has no CORS headers, so direct browser calls
+// fail with "NetworkError when attempting to fetch resource."
+export const getWorkoutRecommendation = (payload) =>
+  client.post("/api/workout-recommendation", payload).then((r) => r.data);
 
 export default client;

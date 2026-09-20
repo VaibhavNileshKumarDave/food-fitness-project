@@ -3,17 +3,15 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   Loader2, Inbox, CheckCircle2, XCircle, Sparkles, Ticket,
-  ThumbsUp, ThumbsDown, X, FlaskConical, Filter, Calendar, Search,
-  User, Mail,
+  ThumbsUp, ThumbsDown, X, FlaskConical, Search,
+  User, Mail, Eye, Clock, Tag,
 } from "lucide-react";
-import Navbar from "../components/layout/Navbar";
-import Footer from "../components/layout/Footer";
 import Container from "../components/ui/Container";
 import Button from "../components/ui/Button";
 import { LineChart, BarChart, DoughnutChart } from "../components/charts/Charts";
 import {
   getPendingRequests, getAllRequests, reviewRequest, getSupervisorAnalytics,
-  getAllComplaints, getComplaintStats, handleComplaint,
+  getAllComplaints, handleComplaint,
   getIngredients, getIngredientStats, addIngredient, updateIngredient, deleteIngredient, reviewIngredient,
 } from "../services/api";
 
@@ -59,6 +57,7 @@ const SupervisorDashboard = () => {
   const [ticketStartDate, setTicketStartDate] = useState("");
   const [ticketEndDate, setTicketEndDate] = useState("");
   const [handling, setHandling] = useState(null);
+  const [viewingTicket, setViewingTicket] = useState(null);
   const [hForm, setHForm] = useState({ status: "in_review", assignedTo: "", actionTaken: "", resolutionNote: "" });
 
   // ingredients tab
@@ -125,9 +124,11 @@ const SupervisorDashboard = () => {
   }, []);
 
   useEffect(() => {
-    if (tab === "queue") loadQueue();
-    if (tab === "tickets") loadTickets();
-    if (tab === "ingredients") loadIngredients();
+    (async () => {
+      if (tab === "queue") await loadQueue();
+      if (tab === "tickets") await loadTickets();
+      if (tab === "ingredients") await loadIngredients();
+    })();
   }, [tab, histFilter, ticketStatus, ticketCategory, ticketIngredient, ticketStartDate, ticketEndDate, ingSearch, ingCategory, ingStatus]);
 
   const handleReview = async (decision) => {
@@ -230,8 +231,7 @@ const SupervisorDashboard = () => {
 
   return (
     <>
-      <Navbar />
-      <main className="min-h-screen bg-porcelain pb-20 pt-28">
+      <main className="min-h-[calc(100vh-4rem)] bg-porcelain pb-20">
         <Container className="max-w-6xl">
           <h2 className="flex items-center gap-2 text-3xl font-bold text-black-forest">
             <Inbox size={28} className="text-olive-leaf" /> Supervisor Dashboard
@@ -477,9 +477,13 @@ const SupervisorDashboard = () => {
                         <option value="pending">Pending Review</option>
                         <option value="rejected">Rejected</option>
                       </select>
-                      <Button variant="secondary" className="h-10" onClick={() => { setIngSearch(""); setIngCategory(""); setIngStatus(""); }}>
-                        <X size={16} className="mr-1" /> Clear
-                      </Button>
+                      <button
+                        type="button"
+                        onClick={() => { setIngSearch(""); setIngCategory(""); setIngStatus(""); }}
+                        className="inline-flex h-[42px] items-center justify-center gap-1 rounded-xl border border-olive-leaf bg-white px-4 text-sm font-semibold text-black-forest transition-all duration-300 hover:scale-105 hover:bg-olive-leaf hover:text-white hover:shadow-lg active:scale-95"
+                      >
+                        <X size={16} /> Clear
+                      </button>
                     </div>
                   </Panel>
 
@@ -559,7 +563,7 @@ const SupervisorDashboard = () => {
                                           </Button>
                                         </>
                                       )}
-                                      {!isPending && ingEditing !== ing.name && (
+                                      {!isPending && (
                                         <Button
                                           size="sm"
                                           variant="secondary"
@@ -576,25 +580,6 @@ const SupervisorDashboard = () => {
                                         >
                                           Edit
                                         </Button>
-                                      )}
-                                      {ingEditing === ing.name && (
-                                        <>
-                                          <Button
-                                            size="sm"
-                                            className="bg-olive-leaf px-2 py-1 text-[11px] text-white hover:bg-black-forest"
-                                            onClick={() => handleEditIngredient(ing.name)}
-                                          >
-                                            Save
-                                          </Button>
-                                          <Button
-                                            size="sm"
-                                            variant="secondary"
-                                            className="px-2 py-1 text-[11px]"
-                                            onClick={() => { setIngEditing(null); setIngEditForm({}); }}
-                                          >
-                                            Cancel
-                                          </Button>
-                                        </>
                                       )}
                                       <Button
                                         size="sm"
@@ -659,15 +644,16 @@ const SupervisorDashboard = () => {
                       value={ticketEndDate}
                       onChange={(e) => setTicketEndDate(e.target.value)}
                     />
-                    <Button
-                      variant="secondary"
+                    <button
+                      type="button"
                       onClick={() => {
                         setTicketStatus(""); setTicketCategory(""); setTicketIngredient("");
                         setTicketStartDate(""); setTicketEndDate("");
                       }}
+                      className="inline-flex h-[42px] items-center justify-center gap-1 rounded-xl border border-olive-leaf bg-white px-4 text-sm font-semibold text-black-forest transition-all duration-300 hover:scale-105 hover:bg-olive-leaf hover:text-white hover:shadow-lg active:scale-95"
                     >
-                      <X size={14} className="mr-1" /> Clear
-                    </Button>
+                      <X size={14} /> Clear
+                    </button>
                   </div>
 
                   {tickets.length === 0 ? (
@@ -692,6 +678,9 @@ const SupervisorDashboard = () => {
                             </div>
                             <div className="flex items-center gap-2">
                               <StatusPill status={tk.status} />
+                              <Button variant="secondary" className="inline-flex items-center gap-1 px-3 py-1.5 text-xs" onClick={() => setViewingTicket(tk)}>
+                                <Eye size={14} /> View Details
+                              </Button>
                               <Button className="bg-olive-leaf px-3 py-1.5 text-xs text-white hover:bg-black-forest" onClick={() => openHandle(tk)}>
                                 View
                               </Button>
@@ -775,7 +764,7 @@ const SupervisorDashboard = () => {
 
           {/* Review modal */}
           {reviewing && (
-            <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4">
+            <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]">
               <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -826,7 +815,7 @@ const SupervisorDashboard = () => {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4"
+              className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]"
               onClick={() => { setIngEditing(null); setIngEditForm({}); }}
             >
               <motion.div
@@ -870,8 +859,169 @@ const SupervisorDashboard = () => {
                   <div className="flex gap-3">
                     <Button type="submit" className="flex-1 bg-olive-leaf font-bold text-white hover:bg-black-forest">Save</Button>
                     <Button type="button" variant="secondary" className="flex-1" onClick={() => { setIngEditing(null); setIngEditForm({}); }}>Cancel</Button>
+                    <Button
+                      type="button"
+                      className="flex-1 bg-bad font-bold text-white hover:opacity-90"
+                      onClick={() => {
+                        handleDeleteIngredient(ingEditing);
+                        setIngEditing(null);
+                        setIngEditForm({});
+                      }}
+                    >
+                      Delete
+                    </Button>
                   </div>
                 </form>
+              </motion.div>
+            </motion.div>
+          )}
+
+          {/* Ticket Detail modal */}
+          {viewingTicket && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]"
+              onClick={() => setViewingTicket(null)}
+            >
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95, y: 20 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                onClick={(e) => e.stopPropagation()}
+                className="w-full max-w-2xl rounded-3xl bg-white p-6 shadow-xl"
+              >
+                <div className="mb-4 flex items-center justify-between">
+                  <h3 className="flex items-center gap-2 text-lg font-bold text-black-forest">
+                    <Eye size={18} className="text-olive-leaf" /> Ticket Details
+                  </h3>
+                  <button onClick={() => setViewingTicket(null)} className="rounded-full p-1.5 text-olive-leaf hover:bg-cornsilk">
+                    <X size={18} />
+                  </button>
+                </div>
+
+                <div className="space-y-4">
+                  {/* Title / Subject */}
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold uppercase text-olive-leaf/60">Title</label>
+                    <p className="text-lg font-bold text-black-forest">{viewingTicket.subject}</p>
+                  </div>
+
+                  {/* Category & Status */}
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="mb-1 block text-xs font-semibold uppercase text-olive-leaf/60">Category</label>
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-sunlit-clay/10 px-3 py-1 text-xs font-medium text-sunlit-clay">
+                        <Tag size={12} />
+                        {categoryLabels[viewingTicket.category] || viewingTicket.category}
+                      </span>
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs font-semibold uppercase text-olive-leaf/60">Status</label>
+                      <StatusPill status={viewingTicket.status} />
+                    </div>
+                  </div>
+
+                  {/* Raised by */}
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="flex items-start gap-2.5">
+                      <User size={16} className="mt-0.5 text-olive-leaf" />
+                      <div>
+                        <label className="mb-1 block text-xs font-semibold uppercase text-olive-leaf/60">Raised by</label>
+                        <p className="font-medium text-black-forest">{viewingTicket.raisedBy?.name || viewingTicket.guestName || "Unknown"}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-start gap-2.5">
+                      <Mail size={16} className="mt-0.5 text-olive-leaf" />
+                      <div>
+                        <label className="mb-1 block text-xs font-semibold uppercase text-olive-leaf/60">Email</label>
+                        <p className="font-medium text-black-forest">{viewingTicket.raisedBy?.email || viewingTicket.guestEmail || "—"}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Detailed message */}
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold uppercase text-olive-leaf/60">Detailed Message</label>
+                    <div className="max-h-36 overflow-y-auto rounded-xl bg-cornsilk/30 p-3 text-sm text-olive-leaf/80">
+                      {viewingTicket.description}
+                    </div>
+                  </div>
+
+                  {/* Related product / ingredient */}
+                  {(viewingTicket.relatedProduct || viewingTicket.relatedIngredient) && (
+                    <div className="grid grid-cols-2 gap-4">
+                      {viewingTicket.relatedIngredient && (
+                        <div>
+                          <label className="mb-1 block text-xs font-semibold uppercase text-olive-leaf/60">Ingredient</label>
+                          <p className="font-medium text-olive-leaf">{viewingTicket.relatedIngredient}</p>
+                        </div>
+                      )}
+                      {viewingTicket.relatedProduct && (
+                        <div>
+                          <label className="mb-1 block text-xs font-semibold uppercase text-olive-leaf/60">Related Product</label>
+                          <p className="font-medium text-black-forest">{viewingTicket.relatedProduct.name}</p>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Timestamps */}
+                  <div className="grid grid-cols-2 gap-4 text-sm">
+                    <div className="flex items-start gap-2.5">
+                      <Clock size={16} className="mt-0.5 text-olive-leaf" />
+                      <div>
+                        <label className="mb-1 block text-xs font-semibold uppercase text-olive-leaf/60">Created</label>
+                        <p className="text-olive-leaf/70">{new Date(viewingTicket.createdAt).toLocaleString()}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-start gap-2.5">
+                      <Clock size={16} className="mt-0.5 text-olive-leaf" />
+                      <div>
+                        <label className="mb-1 block text-xs font-semibold uppercase text-olive-leaf/60">Last Updated</label>
+                        <p className="text-olive-leaf/70">{new Date(viewingTicket.updatedAt).toLocaleString()}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Assigned to / Action / Resolution */}
+                  {viewingTicket.assignedTo && (
+                    <div>
+                      <label className="mb-1 block text-xs font-semibold uppercase text-olive-leaf/60">Assigned to</label>
+                      <p className="font-medium text-black-forest">{viewingTicket.assignedTo.name} ({viewingTicket.assignedTo.email})</p>
+                    </div>
+                  )}
+
+                  {viewingTicket.actionTaken && (
+                    <div>
+                      <label className="mb-1 block text-xs font-semibold uppercase text-olive-leaf/60">Action taken</label>
+                      <p className="rounded-xl bg-black-forest/5 p-3 text-sm text-olive-leaf/80">{viewingTicket.actionTaken}</p>
+                    </div>
+                  )}
+
+                  {viewingTicket.resolutionNote && (
+                    <div>
+                      <label className="mb-1 block text-xs font-semibold uppercase text-olive-leaf/60">Resolution note (visible to user)</label>
+                      <p className="rounded-xl bg-green-50/50 p-3 text-sm text-olive-leaf/80">{viewingTicket.resolutionNote}</p>
+                    </div>
+                  )}
+
+                  {viewingTicket.resolvedBy && viewingTicket.resolvedAt && (
+                    <div className="text-sm">
+                      <label className="font-medium text-olive-leaf">Resolved by:</label>{" "}
+                      <span className="text-olive-leaf/70">{viewingTicket.resolvedBy.name} — {new Date(viewingTicket.resolvedAt).toLocaleString()}</span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="mt-6 flex gap-3">
+                  <Button className="flex-1 bg-olive-leaf font-bold text-white hover:bg-black-forest" onClick={() => { setViewingTicket(null); openHandle(viewingTicket); }}>
+                    Take action
+                  </Button>
+                  <Button variant="secondary" className="flex-1" onClick={() => setViewingTicket(null)}>
+                    Close
+                  </Button>
+                </div>
               </motion.div>
             </motion.div>
           )}
@@ -881,7 +1031,7 @@ const SupervisorDashboard = () => {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4"
+              className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]"
               onClick={() => setHandling(null)}
             >
               <motion.div
@@ -933,7 +1083,6 @@ const SupervisorDashboard = () => {
           )}
         </Container>
       </main>
-      <Footer />
     </>
   );
 };

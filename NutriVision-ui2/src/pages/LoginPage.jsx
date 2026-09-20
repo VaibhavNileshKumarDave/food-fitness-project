@@ -2,8 +2,6 @@ import { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Loader2, LogIn } from "lucide-react";
-import Navbar from "../components/layout/Navbar";
-import Footer from "../components/layout/Footer";
 import Container from "../components/ui/Container";
 import Button from "../components/ui/Button";
 import useAuthStore from "../store/authStore";
@@ -36,8 +34,7 @@ const LoginPage = () => {
 
   return (
     <>
-      <Navbar />
-      <main className="flex min-h-screen items-center bg-porcelain px-4 pb-20 pt-28">
+      <main className="flex min-h-[calc(100vh-4rem)] items-center bg-porcelain px-4 pb-20">
         <Container className="max-w-md">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -101,7 +98,6 @@ const LoginPage = () => {
           </motion.div>
         </Container>
       </main>
-      <Footer />
     </>
   );
 };

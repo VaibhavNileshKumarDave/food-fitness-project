@@ -3,7 +3,7 @@ const team = [
     id: 1,
     name: "Dr. Dharmesh Tank",
     role: "Faculty Guide",
-    image: "/aboutus/Dr dharmesh sir.jpg",
+    image: "/aboutus/dr-dharmesh-sir.jpg",
     description: "Guiding the team throughout the project development.",
     github: "#",
     linkedin: "#",

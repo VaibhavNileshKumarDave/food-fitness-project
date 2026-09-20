@@ -4,17 +4,15 @@ import { motion } from "framer-motion";
 import {
   Loader2, ArrowLeft, Leaf, Flame, Beef, Droplet, Wheat,
   Pencil, PlusCircle, PackageSearch, ListTree, FileText, Info, Sparkles,
-  Trash2, Flag, Send,
+  Trash2, Flag,
 } from "lucide-react";
-import Navbar from "../components/layout/Navbar";
-import Footer from "../components/layout/Footer";
 import Container from "../components/ui/Container";
 import Button from "../components/ui/Button";
 import ScoreBadge, { ScoreBar } from "../components/product/ScoreBadge";
 import IngredientList from "../components/product/IngredientList";
 import { ComplaintModal } from "../components/complaints/ComplaintModal";
 import useAuthStore from "../store/authStore";
-import { getProduct, teachIngredient, classifyIngredients, reanalyzeProduct, getRecommendations, deleteProduct, raiseComplaint } from "../services/api";
+import { getProduct, teachIngredient, classifyIngredients, reanalyzeProduct, getRecommendations, deleteProduct } from "../services/api";
 
 const NUTRI_LABELS = {
   energy_kcal: { label: "Energy", unit: "kcal", icon: Flame },
@@ -96,17 +94,6 @@ const ProductDetailsPage = () => {
     setComplaintOpen(true);
   };
 
-  const handleRaiseMissingIngredientComplaint = (ingredient) => {
-    setComplaintInitialData({
-      category: "ingredient_issue",
-      title: `Missing ingredient: ${ingredient}`,
-      description: `The ingredient "${ingredient}" appears to be missing from the analysis for product "${product?.name}". `,
-      relatedProduct: id,
-      relatedIngredient: ingredient,
-    });
-    setComplaintOpen(true);
-  };
-
   const handleReportProduct = () => {
     setComplaintInitialData({
       category: "wrong_data",
@@ -120,8 +107,7 @@ const ProductDetailsPage = () => {
   if (loading) {
     return (
       <>
-        <Navbar />
-        <div className="flex min-h-screen items-center justify-center bg-porcelain text-olive-leaf">
+        <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-porcelain text-olive-leaf">
           <Loader2 size={36} className="animate-spin" />
         </div>
       </>
@@ -131,8 +117,7 @@ const ProductDetailsPage = () => {
   if (notFound || !product) {
     return (
       <>
-        <Navbar />
-        <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-porcelain">
+        <main className="flex min-h-[calc(100vh-4rem)] flex-col items-center justify-center gap-4 bg-porcelain">
           <p className="text-lg font-medium text-copperwood">Product not found.</p>
           <Link to="/scan">
             <Button className="bg-olive-leaf text-white hover:bg-black-forest">Scan a product</Button>
@@ -147,8 +132,7 @@ const ProductDetailsPage = () => {
 
   return (
     <>
-      <Navbar />
-      <main className="min-h-screen bg-porcelain pb-20 pt-28">
+      <main className="min-h-[calc(100vh-4rem)] bg-porcelain pb-20">
         <Container className="max-w-5xl">
           <Link
             to="/products"
@@ -466,7 +450,6 @@ const ProductDetailsPage = () => {
           />
         </Container>
       </main>
-      <Footer />
     </>
   );
 };

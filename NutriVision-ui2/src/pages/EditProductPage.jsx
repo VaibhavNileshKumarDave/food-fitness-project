@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { Loader2, ArrowLeft, Save, Pencil } from "lucide-react";
-import Navbar from "../components/layout/Navbar";
-import Footer from "../components/layout/Footer";
 import Container from "../components/ui/Container";
 import Button from "../components/ui/Button";
 import useAuthStore from "../store/authStore";
@@ -82,8 +80,7 @@ const EditProductPage = () => {
   if (loading) {
     return (
       <>
-        <Navbar />
-        <div className="flex min-h-screen items-center justify-center bg-porcelain text-olive-leaf">
+        <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-porcelain text-olive-leaf">
           <Loader2 size={32} className="animate-spin" />
         </div>
       </>
@@ -94,8 +91,7 @@ const EditProductPage = () => {
   if (!form) {
     return (
       <>
-        <Navbar />
-        <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-porcelain">
+        <main className="flex min-h-[calc(100vh-4rem)] flex-col items-center justify-center gap-4 bg-porcelain">
           <p className="text-lg font-medium text-copperwood">{error || "Product not found."}</p>
           <Link to="/products">
             <Button className="bg-olive-leaf text-white hover:bg-black-forest">Back to products</Button>
@@ -108,8 +104,7 @@ const EditProductPage = () => {
   // 3. Main Render
   return (
     <>
-      <Navbar />
-      <main className="min-h-screen bg-porcelain pt-28 pb-20">
+      <main className="min-h-[calc(100vh-4rem)] bg-porcelain pb-20">
         <Container className="max-w-3xl">
           <Link
             to={`/products/${id}`}
@@ -224,7 +219,7 @@ const EditProductPage = () => {
 
             <Button 
               type="submit" 
-              className="w-full bg-olive-leaf py-3 text-base font-bold text-white hover:bg-black-forest disabled:opacity-50" 
+              className="inline-flex w-full items-center justify-center gap-1.5 bg-olive-leaf py-3 text-base font-bold text-white hover:bg-black-forest disabled:opacity-50" 
               disabled={saving}
             >
               {saving ? (
@@ -244,7 +239,6 @@ const EditProductPage = () => {
           </form>
         </Container>
       </main>
-      <Footer />
     </>
   );
 };

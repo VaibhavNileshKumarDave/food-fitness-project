@@ -99,6 +99,46 @@ app.post(
 // Health check
 app.get("/api/health", (c) => c.json({ status: "ok" }));
 
+// ── Proxy: AI Workout Recommendations (ML :5001) ─────────────────
+// The frontend used to call the ML server directly from the browser,
+// which failed with "NetworkError" because the Flask service sends no
+// CORS headers. Route it through the bridge (same-origin) instead,
+// exactly like every other ML call in this app.
+const ML_URL = process.env.ML_URL || "http://localhost:5001";
+app.post("/api/workout-recommendation", async (c) => {
+  const body = await c.req.json().catch(() => ({}));
+  if (!body || typeof body !== "object" || Object.keys(body).length === 0) {
+    return c.json({ status: "error", message: "No JSON payload provided" }, 400);
+  }
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 30000);
+    const res = await fetch(`${ML_URL}/api/workout-recommendation`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: controller.signal,
+    });
+    clearTimeout(timeout);
+    const data: any = await res.json().catch(() => null);
+    if (!res.ok && data && data.status === "error") {
+      return c.json(data, res.status);
+    }
+    if (!res.ok) {
+      return c.json(
+        { status: "error", message: data?.message || "Workout recommendation failed" },
+        res.status || 502
+      );
+    }
+    return c.json(data);
+  } catch (e: any) {
+    return c.json(
+      { status: "error", message: e.message || "ML workout service unreachable" },
+      502
+    );
+  }
+});
+
 // Start
 connectDB().then(() => {
   console.log("🚀 Server running on http://localhost:3000");

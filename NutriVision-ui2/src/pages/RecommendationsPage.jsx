@@ -1,8 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Dumbbell, Apple, Info, Loader2 } from "lucide-react";
-import Navbar from "../components/layout/Navbar";
-import Footer from "../components/layout/Footer";
 import Container from "../components/ui/Container";
 import { getGuestRecommendations } from "../services/api";
 
@@ -84,9 +82,8 @@ const RecommendationsPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-porcelain">
-      <Navbar />
-      <Container className="pt-24 pb-16">
+    <div className="min-h-[calc(100vh-4rem)] bg-porcelain">
+      <Container className="pb-16 sm:pt-8">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <h1 className="text-3xl font-bold text-black-forest mb-2">AI Recommendations</h1>
           <p className="text-muted mb-8">
@@ -227,7 +224,6 @@ const RecommendationsPage = () => {
           </AnimatePresence>
         </motion.div>
       </Container>
-      <Footer />
     </div>
   );
 };

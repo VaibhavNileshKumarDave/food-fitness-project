@@ -341,6 +341,30 @@ app.get("/mine", requireAuth, async (c) => {
   });
 });
 
+app.get("/all", async (c) => {
+  const page = Math.max(1, parseInt(c.req.query("page") || "1", 10) || 1);
+  const limit = Math.min(
+    200,
+    Math.max(1, parseInt(c.req.query("limit") || "40", 10) || 40)
+  );
+  const [data, total] = await Promise.all([
+    Product.find()
+      .sort({ createdAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .populate("createdBy", "name email")
+      .lean(),
+    Product.countDocuments(),
+  ]);
+  return c.json({
+    data,
+    total,
+    page,
+    limit,
+    hasMore: page * limit < total,
+  });
+});
+
 app.get("/recent", async (c) => {
   return c.json({
     data: await Product.find()
@@ -349,6 +373,35 @@ app.get("/recent", async (c) => {
       .populate("createdBy", "name email")
       .lean(),
   });
+});
+
+// ── PRODUCT AUTOCOMPLETE (for search suggestions) ──
+app.get("/autocomplete", async (c) => {
+  const query = c.req.query("q")?.toString().trim();
+  if (!query || query.length < 2) return c.json({ data: [] });
+
+  const products = await Product.find(
+    { $text: { $search: query } },
+    { score: { $meta: "textScore" } }
+  )
+    .sort({ score: { $meta: "textScore" } })
+    .limit(8)
+    .select("name brand imageUrl barcode scores.overall category _id")
+    .lean();
+
+  // Fallback to regex if text search returns nothing
+  if (products.length === 0) {
+    const regex = new RegExp(query, "i");
+    const fallback = await Product.find({
+      $or: [{ name: regex }, { brand: regex }],
+    })
+      .limit(8)
+      .select("name brand imageUrl barcode scores.overall category _id")
+      .lean();
+    return c.json({ data: fallback });
+  }
+
+  return c.json({ data: products });
 });
 
 app.get("/top", async (c) => {

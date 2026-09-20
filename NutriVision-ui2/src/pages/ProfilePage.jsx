@@ -5,8 +5,6 @@ import {
   Loader2, User as UserIcon, Package, FileEdit, TicketPlus,
   Trash2, Pencil, Plus, X,
 } from "lucide-react";
-import Navbar from "../components/layout/Navbar";
-import Footer from "../components/layout/Footer";
 import Container from "../components/ui/Container";
 import Button from "../components/ui/Button";
 import useAuthStore from "../store/authStore";
@@ -50,7 +48,6 @@ const ProfilePage = () => {
   const [ticketMsg, setTicketMsg] = useState("");
 
   const load = async () => {
-    setLoading(true);
     try {
       const [p, r, t] = await Promise.all([getMyProducts(), getMyRequests(), getMyComplaints()]);
       setProducts(p.data || []);
@@ -64,8 +61,12 @@ const ProfilePage = () => {
   };
 
   useEffect(() => {
-    load();
-    if (user) setProfile((f) => ({ ...f, name: user.name }));
+    let mounted = true;
+    (async () => {
+      await load();
+      if (mounted && user) setProfile((f) => ({ ...f, name: user.name }));
+    })();
+    return () => { mounted = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -110,8 +111,7 @@ const ProfilePage = () => {
 
   return (
     <>
-      <Navbar />
-      <main className="min-h-screen bg-porcelain pb-20 pt-28">
+      <main className="min-h-[calc(100vh-4rem)] bg-porcelain pb-20">
         <Container className="max-w-5xl">
           {/* Header */}
           <div className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-vanilla-cream sm:p-8">
@@ -270,7 +270,7 @@ const ProfilePage = () => {
                   empty={tickets.length === 0}
                   emptyText="No tickets. If an update is rejected or product data looks wrong, raise one."
                   action={
-                    <Button className="bg-olive-leaf text-xs text-white hover:bg-black-forest" onClick={() => setTicketOpen(true)}>
+                    <Button className="inline-flex items-center gap-1 bg-olive-leaf text-xs text-white hover:bg-black-forest" onClick={() => setTicketOpen(true)}>
                       <Plus size={14} /> New ticket
                     </Button>
                   }
@@ -301,7 +301,7 @@ const ProfilePage = () => {
 
           {/* New ticket modal */}
           {ticketOpen && (
-            <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4">
+            <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]">
               <div className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-xl">
                 <div className="mb-4 flex items-center justify-between">
                   <h3 className="text-lg font-bold text-black-forest">Raise a ticket</h3>
@@ -346,7 +346,6 @@ const ProfilePage = () => {
           )}
         </Container>
       </main>
-      <Footer />
     </>
   );
 };

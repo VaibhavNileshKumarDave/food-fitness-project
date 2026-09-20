@@ -3,7 +3,7 @@ import { Link, NavLink, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import Container from "../ui/Container";
 import Button from "../ui/Button";
-import { Menu, X, LogOut, ShieldCheck, BarChart3, User, ChevronDown } from "lucide-react";
+import { Menu, X, LogOut, ShieldCheck, BarChart3, User, ChevronDown, Home, Camera, Package, Dumbbell, Info } from "lucide-react";
 import useAuthStore from "../../store/authStore";
 
 const Navbar = () => {
@@ -54,12 +54,6 @@ const Navbar = () => {
         : "text-cornsilk/70 hover:text-cornsilk hover:bg-white/5"
     }`;
 
-  const roleBadgeColors = {
-    supervisor: "bg-olive-leaf/20 text-olive-leaf border-olive-leaf/30",
-    administrator: "bg-sunlit-clay/20 text-sunlit-clay border-sunlit-clay/30",
-    user: "bg-copperwood/20 text-copperwood border-copperwood/30",
-  };
-
   const roleIcons = {
     supervisor: ShieldCheck,
     administrator: BarChart3,
@@ -107,24 +101,42 @@ const Navbar = () => {
             </motion.h3>
           </Link>
 
-          {/* Desktop Navigation - Enhanced glass pill */}
+          {/* Desktop Navigation - Enhanced glass pill (lg+ only to prevent overlap) */}
           <motion.div
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.3 }}
-            className="hidden items-center rounded-2xl bg-white/5 backdrop-blur-xl border border-white/10 px-2 py-1.5 md:flex shadow-lg"
+            className="hidden items-center rounded-2xl bg-white/5 backdrop-blur-xl border border-white/10 px-2 py-1.5 lg:flex shadow-lg"
           >
             <NavLink to="/" className={linkClass}>
-              Home
+              <span className="flex items-center gap-1.5">
+                <Home size={14} />
+                Home
+              </span>
             </NavLink>
             <NavLink to="/scan" className={linkClass}>
-              Scan
+              <span className="flex items-center gap-1.5">
+                <Camera size={14} />
+                Scan
+              </span>
             </NavLink>
             <NavLink to="/products" className={linkClass}>
-              Products
+              <span className="flex items-center gap-1.5">
+                <Package size={14} />
+                Products
+              </span>
+            </NavLink>
+            <NavLink to="/workout" className={linkClass}>
+              <span className="flex items-center gap-1.5">
+                <Dumbbell size={14} />
+                Workout
+              </span>
             </NavLink>
             <NavLink to="/about" className={linkClass}>
-              About
+              <span className="flex items-center gap-1.5">
+                <Info size={14} />
+                About
+              </span>
             </NavLink>
             {isStaff && (
               <NavLink to="/review" className={linkClass}>
@@ -144,12 +156,12 @@ const Navbar = () => {
             )}
           </motion.div>
 
-          {/* Right Side Actions */}
+          {/* Right Side Actions (lg+ only) */}
           <motion.div
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5, delay: 0.4 }}
-            className="hidden items-center gap-3 md:flex"
+            className="hidden items-center gap-3 lg:flex"
           >
             {!user ? (
               <>
@@ -262,8 +274,8 @@ const Navbar = () => {
             )}
           </motion.div>
 
-          {/* Mobile: quick actions + menu toggle */}
-          <div className="flex items-center gap-2 md:hidden">
+          {/* Mobile: quick actions + menu toggle (lg hidden) */}
+          <div className="flex items-center gap-2 lg:hidden">
             {!user ? (
               <Link to="/login">
                 <Button variant="secondary" className="text-xs px-4 py-1.5">
@@ -299,7 +311,7 @@ const Navbar = () => {
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.35, ease: "easeInOut" }}
-              className="overflow-hidden md:hidden"
+              className="overflow-hidden lg:hidden"
             >
               <motion.div
                 initial={{ opacity: 0, y: -20 }}
@@ -312,28 +324,50 @@ const Navbar = () => {
                   className={mobileLinkClass}
                   onClick={() => setMobileOpen(false)}
                 >
-                  Home
+                  <span className="flex items-center gap-2">
+                    <Home size={18} />
+                    Home
+                  </span>
                 </NavLink>
                 <NavLink
                   to="/scan"
                   className={mobileLinkClass}
                   onClick={() => setMobileOpen(false)}
                 >
-                  Scan
+                  <span className="flex items-center gap-2">
+                    <Camera size={18} />
+                    Scan
+                  </span>
                 </NavLink>
                 <NavLink
                   to="/products"
                   className={mobileLinkClass}
                   onClick={() => setMobileOpen(false)}
                 >
-                  Products
+                  <span className="flex items-center gap-2">
+                    <Package size={18} />
+                    Products
+                  </span>
+                </NavLink>
+                <NavLink
+                  to="/workout"
+                  className={mobileLinkClass}
+                  onClick={() => setMobileOpen(false)}
+                >
+                  <span className="flex items-center gap-2">
+                    <Dumbbell size={18} />
+                    Workout
+                  </span>
                 </NavLink>
                 <NavLink
                   to="/about"
                   className={mobileLinkClass}
                   onClick={() => setMobileOpen(false)}
                 >
-                  About
+                  <span className="flex items-center gap-2">
+                    <Info size={18} />
+                    About
+                  </span>
                 </NavLink>
                 {isStaff && (
                   <NavLink
