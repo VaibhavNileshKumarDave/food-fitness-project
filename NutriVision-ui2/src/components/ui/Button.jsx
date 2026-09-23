@@ -2,9 +2,9 @@ const variantStyles = {
   primary:
     "bg-copperwood text-cornsilk hover:bg-olive-leaf",
   secondary:
-    "bg-transparent text-black-forest border-2 border-sunlit-clay/40 hover:border-copperwood hover:bg-sunlit-clay/10",
+    "bg-white text-black-forest border-2 border-olive-leaf hover:bg-olive-leaf hover:text-white",
   ghost:
-    "bg-transparent text-copperwood hover:bg-copperwood/10",
+    "bg-transparent text-olive-leaf hover:bg-olive-leaf/10",
 };
 
 const Button = ({

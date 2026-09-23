@@ -2,14 +2,12 @@ import { useState } from "react";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Loader2, ImagePlus, X, ArrowLeft, Sparkles } from "lucide-react";
-import Navbar from "../components/layout/Navbar";
-import Footer from "../components/layout/Footer";
 import Container from "../components/ui/Container";
 import Button from "../components/ui/Button";
-import { addManualProduct, fileToBase64, compressImage } from "../services/api";
+import { addManualProduct, compressImage } from "../services/api";
 
 // Common input class for consistency
-const inputClass = "w-full rounded-xl border border-[#e4e2c7] bg-[#fefae0]/30 px-4 py-2.5 text-[#283618] placeholder:text-[#606c38]/40 outline-none transition focus:border-[#dda15e] focus:ring-2 focus:ring-[#dda15e]/30";
+const inputClass = "w-full rounded-xl border border-vanilla-cream bg-cornsilk/30 px-4 py-2.5 text-black-forest placeholder:text-olive-leaf/40 outline-none transition focus:border-sunlit-clay focus:ring-2 focus:ring-sunlit-clay/30";
 
 const AddProductPage = () => {
   const [params] = useSearchParams();
@@ -92,31 +90,30 @@ const AddProductPage = () => {
 
   return (
     <>
-      <Navbar />
-      <main className="min-h-screen bg-[#f4f4f0] pt-28 pb-20">
+      <main className="min-h-[calc(100vh-4rem)] bg-porcelain pb-20">
         <Container className="max-w-3xl">
           <Link
             to="/scan"
-            className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-[#606c38] transition hover:text-[#bc6c25]"
+            className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-olive-leaf transition hover:text-copperwood"
           >
             <ArrowLeft size={16} /> Back to scan
           </Link>
 
           <div className="flex items-center gap-3">
-            <div className="rounded-xl bg-[#606c38] p-2 text-white">
+            <div className="rounded-xl bg-olive-leaf p-2 text-white">
               <Sparkles size={24} />
             </div>
-            <h2 className="text-3xl font-bold text-[#283618]">Add a Product Manually</h2>
+            <h2 className="text-3xl font-bold text-black-forest">Add a Product Manually</h2>
           </div>
           
-          <p className="mt-3 text-[#606c38]/80">
+          <p className="mt-3 text-olive-leaf/80">
             Fill in the details. Add ingredients by typing them or by uploading a
             photo — we'll run OCR and analyze them for you.
           </p>
 
           <motion.form
             onSubmit={handleSubmit}
-            className="mt-8 space-y-8 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-[#e4e2c7] sm:p-8"
+            className="mt-8 space-y-8 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-vanilla-cream sm:p-8"
           >
             {/* Basic Info Grid */}
             <div className="grid gap-5 sm:grid-cols-2">
@@ -160,8 +157,8 @@ const AddProductPage = () => {
             </div>
 
             {/* Ingredients Section */}
-            <div className="border-t border-[#e4e2c7] pt-6">
-              <span className="mb-2 block text-sm font-semibold text-[#283618]">
+            <div className="border-t border-vanilla-cream pt-6">
+              <span className="mb-2 block text-sm font-semibold text-black-forest">
                 Ingredients *
               </span>
               <textarea
@@ -179,23 +176,23 @@ const AddProductPage = () => {
                     <img
                       src={imagePreview}
                       alt="preview"
-                      className="h-40 rounded-2xl object-contain ring-1 ring-[#e4e2c7] bg-[#fefae0]"
+                      className="h-40 rounded-2xl object-contain ring-1 ring-vanilla-cream bg-cornsilk"
                     />
                     <button
                       type="button"
                       onClick={removeImage}
-                      className="absolute -right-3 -top-3 flex h-8 w-8 items-center justify-center rounded-full bg-[#bc6c25] text-white shadow-md transition hover:bg-red-600"
+                      className="absolute -right-3 -top-3 flex h-8 w-8 items-center justify-center rounded-full bg-copperwood text-white shadow-md transition hover:bg-bad"
                     >
                       <X size={16} />
                     </button>
                   </div>
                 ) : (
-                  <label className="flex w-fit cursor-pointer items-center gap-2 rounded-xl bg-[#606c38]/10 px-4 py-2.5 text-sm font-semibold text-[#606c38] transition hover:bg-[#606c38]/20">
+                  <label className="flex w-fit cursor-pointer items-center gap-2 rounded-xl bg-olive-leaf/10 px-4 py-2.5 text-sm font-semibold text-olive-leaf transition hover:bg-olive-leaf/20">
                     <ImagePlus size={18} /> Upload ingredient photo (OCR)
                     <input type="file" accept="image/*" className="hidden" onChange={handleImage} />
                   </label>
                 )}
-                <p className="mt-2 text-xs text-[#606c38]/60">
+                <p className="mt-2 text-xs text-olive-leaf/60">
                   We'll extract the text from the photo and analyze it automatically.
                 </p>
               </div>
@@ -203,14 +200,14 @@ const AddProductPage = () => {
 
             {/* Error & Submit */}
             {error && (
-              <p className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-600 ring-1 ring-red-200">
+              <p className="rounded-xl bg-bad/10 px-4 py-3 text-sm font-medium text-bad ring-1 ring-bad/25">
                 {error}
               </p>
             )}
 
             <Button 
               type="submit" 
-              className="w-full bg-[#606c38] py-3 text-base font-bold hover:bg-[#283618] disabled:opacity-50" 
+              className="w-full bg-olive-leaf py-3 text-base font-bold hover:bg-black-forest disabled:opacity-50" 
               disabled={loading}
             >
               {loading ? (
@@ -224,14 +221,13 @@ const AddProductPage = () => {
           </motion.form>
         </Container>
       </main>
-      <Footer />
     </>
   );
 };
 
 const Field = ({ label, children }) => (
   <label className="block">
-    <span className="mb-2 block text-sm font-medium text-[#283618]">{label}</span>
+    <span className="mb-2 block text-sm font-medium text-black-forest">{label}</span>
     {children}
   </label>
 );

@@ -1,0 +1,87 @@
+{
+  "water": {
+    "category": "good",
+    "bonus": 5,
+    "reason": "Essential for hydration"
+  },
+  "milk": {
+    "category": "good",
+    "bonus": 5,
+    "reason": "Good source of protein and calcium"
+  },
+  "whole wheat flour": {
+    "category": "good",
+    "bonus": 8,
+    "reason": "Rich in fiber"
+  },
+  "oats": {
+    "category": "good",
+    "bonus": 8,
+    "reason": "High in soluble fiber"
+  },
+  "corn grits": {
+    "category": "neutral",
+    "penalty": 0,
+    "reason": "Processed cereal grain"
+  },
+  "rice meal": {
+    "category": "neutral",
+    "penalty": 0,
+    "reason": "Source of carbohydrates"
+  },
+  "gram meal": {
+    "category": "good",
+    "bonus": 5,
+    "reason": "Plant protein source"
+  },
+  "vegetable oil": {
+    "category": "neutral",
+    "penalty": 3,
+    "reason": "Depends on processing method"
+  },
+  "palmolein": {
+    "category": "harmful",
+    "penalty": 10,
+    "reason": "High saturated fat content"
+  },
+  "palm oil": {
+    "category": "harmful",
+    "penalty": 12,
+    "reason": "High saturated fat"
+  },
+  "sugar": {
+    "category": "harmful",
+    "penalty": 15,
+    "reason": "High glycemic index, empty calories"
+  },
+  "salt": {
+    "category": "warning",
+    "penalty": 5,
+    "reason": "High sodium content"
+  },
+  "artificial flavor": {
+    "category": "harmful",
+    "penalty": 8,
+    "reason": "Synthetic additive"
+  },
+  "preservative": {
+    "category": "harmful",
+    "penalty": 10,
+    "reason": "Chemical preservative"
+  },
+  "test ingredient": {
+    "category": "good",
+    "reason": "Updated reason - even better ingredient",
+    "bonus": 10,
+    "_meta": {
+      "addedBy": "6aaeac670f6771e5e9686df1",
+      "addedAt": "2026-09-20T04:13:59.453Z",
+      "status": "approved",
+      "reviewedBy": "6aaeac670f6771e5e9686dee",
+      "reviewedAt": "2026-09-20T04:14:41.981Z",
+      "reviewNote": "Approved by admin",
+      "updatedBy": "6aaeac670f6771e5e9686dee",
+      "updatedAt": "2026-09-20T04:15:18.777Z"
+    }
+  }
+}

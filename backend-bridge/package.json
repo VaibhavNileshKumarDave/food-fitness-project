@@ -4,7 +4,10 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "dev": "bun run index.ts"
+    "dev": "bun run index.ts",
+    "seed": "bun run scripts/seed.ts",
+    "seed-real": "bun run scripts/seedReal.ts",
+    "import-csv": "bun run scripts/importCsv.ts"
   },
   "devDependencies": {
     "@types/bun": "latest"

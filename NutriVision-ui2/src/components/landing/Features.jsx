@@ -26,9 +26,8 @@ const Features = () => {
           animate={visible ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6 }}
         >
-          <h2 className="text-center">Features</h2>
-
           <SectionHeader
+            title="Features"
             subtitle="Discover powerful AI-driven tools that help you understand every ingredient before it reaches your body."
           />
         </motion.div>

@@ -139,6 +139,12 @@ export interface IProduct extends Document {
 
   timesScanned: number;
   lastScannedAt: Date;
+
+  /** Who added this product (null = legacy / system-scanned, community-owned). */
+  createdBy: Types.ObjectId | null;
+  /** Who last edited it directly (owner / supervisor / admin). */
+  updatedBy: Types.ObjectId | null;
+
   createdAt: Date;
   updatedAt: Date;
 
@@ -392,6 +398,18 @@ const ProductSchema = new Schema<IProduct>(
       default: [],
     },
 
+    createdBy: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+      index: true,
+    },
+    updatedBy: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+
     timesScanned: {
       type: Number,
       required: true,
@@ -447,6 +465,7 @@ ProductSchema.index({ barcode: 1, source: 1 });
 ProductSchema.index({ brand: 1, category: 1 });
 ProductSchema.index({ "scores.overall": -1 });
 ProductSchema.index({ source: 1, lastScannedAt: -1 });
+ProductSchema.index({ name: "text", brand: "text" }, { weights: { name: 10, brand: 5 }, name: "ProductTextIndex" });
 
 // ===== VIRTUALS =====
 ProductSchema.virtual("totalIngredients").get(function () {

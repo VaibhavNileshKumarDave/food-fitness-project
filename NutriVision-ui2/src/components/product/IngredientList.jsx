@@ -1,42 +1,103 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { 
   CheckCircle2, HelpCircle, AlertTriangle, Sparkles, 
-  Loader2, Check, Leaf, ShieldAlert, CircleDot, Ban 
+  Loader2, Check, Leaf, ShieldAlert, CircleDot, Ban
 } from "lucide-react";
+import { ContextMenuPortal } from "../ui/ContextMenu";
+import { useContextMenu, createIngredientMenuItems } from "../../hooks/useContextMenu.jsx";
 
-// Category Styles with Background, Text, and Icons
+// Category Styles
 const CAT_CONFIG = {
-  good: { 
-    bg: "bg-emerald-50", text: "text-emerald-700", ring: "ring-emerald-200", 
-    badge: "bg-emerald-100 text-emerald-800", icon: Leaf 
+  good: {
+    bg: "bg-good/10", text: "text-good", ring: "ring-good/25",
+    badge: "bg-good/15 text-good", icon: Leaf
   },
-  neutral: { 
-    bg: "bg-gray-50", text: "text-gray-600", ring: "ring-gray-200", 
-    badge: "bg-gray-100 text-gray-700", icon: CircleDot 
+  neutral: {
+    bg: "bg-subtle", text: "text-muted", ring: "ring-line",
+    badge: "bg-vanilla-cream text-neutral", icon: CircleDot
   },
-  warning: { 
-    bg: "bg-amber-50", text: "text-amber-700", ring: "ring-amber-200", 
-    badge: "bg-amber-100 text-amber-800", icon: AlertTriangle 
+  warning: {
+    bg: "bg-warn/10", text: "text-warn", ring: "ring-warn/25",
+    badge: "bg-warn/15 text-warn", icon: AlertTriangle
   },
-  harmful: { 
-    bg: "bg-red-50", text: "text-red-700", ring: "ring-red-200", 
-    badge: "bg-red-100 text-red-800", icon: Ban 
+  harmful: {
+    bg: "bg-bad/10", text: "text-bad", ring: "ring-bad/25",
+    badge: "bg-bad/15 text-bad", icon: Ban
   },
-  "risk factor": { 
-    bg: "bg-red-50", text: "text-red-700", ring: "ring-red-200", 
-    badge: "bg-red-100 text-red-800", icon: ShieldAlert 
+  "risk factor": {
+    bg: "bg-bad/10", text: "text-bad", ring: "ring-bad/25",
+    badge: "bg-bad/15 text-bad", icon: ShieldAlert
   },
 };
 
-  const getStyle = (cat) => CAT_CONFIG[cat] || CAT_CONFIG.neutral;
-
+const getStyle = (cat) => CAT_CONFIG[cat] || CAT_CONFIG.neutral;
 const CAT_ORDER = ["good", "neutral", "warning", "harmful", "risk factor"];
 
-export default function IngredientList({ analysis, onAddAll }) {
+/** @typedef {Object} IngredientItemProps
+ * @property {string} ingredient
+ * @property {string} category
+ * @property {string} [reason]
+ * @property {number} index
+ * @property {(e: React.MouseEvent | React.TouchEvent, ingredient: string) => void} [onContextMenu]
+ */
+
+const IngredientItem = ({ ingredient, category, reason, index, onContextMenu }) => {
+  const s = getStyle(category);
+  const Icon = s.icon;
+  const itemRef = useRef(null);
+  const touchTimerRef = useRef(null);
+
+  const handleTouchStart = (e) => {
+    touchTimerRef.current = setTimeout(() => {
+      onContextMenu?.(e, ingredient);
+    }, 500); // Long press: 500ms
+  };
+
+  const handleTouchEnd = () => {
+    if (touchTimerRef.current) clearTimeout(touchTimerRef.current);
+  };
+
+  const handleContextMenu = (e) => {
+    onContextMenu?.(e, ingredient);
+  };
+
+  return (
+    <li
+      ref={itemRef}
+      key={index}
+      onContextMenu={handleContextMenu}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+      onTouchMove={handleTouchEnd}
+      className={`rounded-2xl p-4 ring-1 transition-all hover:shadow-sm ${s.bg} ${s.ring}`}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-start gap-3">
+          <div className={`mt-0.5 rounded-lg p-1.5 ${s.badge}`}>
+            <Icon size={14} />
+          </div>
+          <div>
+            <span className="block text-sm font-bold text-black-forest">{ingredient}</span>
+            {reason && (
+              <p className={`mt-1 text-xs leading-relaxed ${s.text}`}>{reason}</p>
+            )}
+          </div>
+        </div>
+        <span className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${s.badge}`}>
+          {category}
+        </span>
+      </div>
+    </li>
+  );
+};
+
+export default function IngredientList({ analysis, onAddAll, productId, onRaiseComplaint }) {
   const raw = [...(analysis?.matchedIngredients || analysis?.matched_ingredients || [])];
   const matched = raw.sort((a, b) => CAT_ORDER.indexOf(a.category) - CAT_ORDER.indexOf(b.category));
   const unknown = analysis?.unknownIngredients || analysis?.unknown_ingredients || [];
-  const [state, setState] = useState("idle"); // idle | saving | done | error
+  const [state, setState] = useState("idle");
+
+  const { contextMenu, openContextMenu, closeContextMenu } = useContextMenu();
 
   const handleAddAll = async () => {
     if (!onAddAll || unknown.length === 0) return;
@@ -49,65 +110,46 @@ export default function IngredientList({ analysis, onAddAll }) {
     }
   };
 
+  const handleIngredientContextMenu = (e, ingredient) => {
+    const items = createIngredientMenuItems(ingredient, productId, onRaiseComplaint);
+    openContextMenu(e, items);
+  };
+
   return (
     <div className="space-y-8">
       {/* Matched Ingredients Section */}
       <div>
-        <h4 className="mb-4 flex items-center gap-2 text-lg font-semibold text-[#283618]">
-          <CheckCircle2 size={20} className="text-[#606c38]" />
+        <h4 className="mb-4 flex items-center gap-2 text-lg font-semibold text-black-forest">
+          <CheckCircle2 size={20} className="text-olive-leaf" />
           Analyzed Ingredients
         </h4>
 
         {matched.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-gray-300 p-6 text-center">
-            <p className="text-sm text-gray-500">No ingredients were matched in our database.</p>
+          <div className="rounded-2xl border border-dashed border-line p-6 text-center">
+            <p className="text-sm text-faint">No ingredients were matched in our database.</p>
           </div>
         ) : (
           <ul className="space-y-3">
-            {matched.map((m, i) => {
-              const s = getStyle(m.category);
-              const Icon = s.icon;
-              return (
-                <li 
-                  key={i} 
-                  className={`rounded-2xl p-4 ring-1 transition-all hover:shadow-sm ${s.bg} ${s.ring}`}
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    {/* Left Side: Icon + Reason */}
-                    <div className="flex items-start gap-3">
-                      <div className={`mt-0.5 rounded-lg p-1.5 ${s.badge}`}>
-                        <Icon size={14} />
-                      </div>
-                      <div>
-                        <span className="block text-sm font-bold text-[#283618]">
-                          {m.ingredient}
-                        </span>
-                        {m.reason && (
-                          <p className={`mt-1 text-xs leading-relaxed ${s.text}`}>
-                            {m.reason}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                    
-                    {/* Right Side: Category Badge */}
-                    <span className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${s.badge}`}>
-                      {m.category}
-                    </span>
-                  </div>
-                </li>
-              );
-            })}
+            {matched.map((m, i) => (
+              <IngredientItem
+                key={i}
+                ingredient={m.ingredient}
+                category={m.category}
+                reason={m.reason}
+                index={i}
+                onContextMenu={handleIngredientContextMenu}
+              />
+            ))}
           </ul>
         )}
       </div>
 
       {/* Unknown Ingredients Section */}
       {unknown.length > 0 && (
-        <div className="rounded-2xl border border-[#dda15e]/30 bg-[#fefae0]/50 p-5">
+        <div className="rounded-2xl border border-sunlit-clay/30 bg-cornsilk/50 p-5">
           <div className="mb-4 flex items-center justify-between gap-3">
-            <h4 className="flex items-center gap-2 text-lg font-semibold text-[#283618]">
-              <HelpCircle size={20} className="text-[#bc6c25]" />
+            <h4 className="flex items-center gap-2 text-lg font-semibold text-black-forest">
+              <HelpCircle size={20} className="text-copperwood" />
               Unrecognized ({unknown.length})
             </h4>
 
@@ -118,10 +160,10 @@ export default function IngredientList({ analysis, onAddAll }) {
                 disabled={state === "saving" || state === "done"}
                 className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold text-white shadow-sm transition-all ${
                   state === "done"
-                    ? "bg-[#606c38]"
+                    ? "bg-olive-leaf"
                     : state === "error"
-                    ? "bg-red-600 hover:bg-red-700"
-                    : "bg-[#bc6c25] hover:bg-[#dda15e]"
+                    ? "bg-bad hover:bg-bad/90"
+                    : "bg-copperwood hover:bg-sunlit-clay"
                 } disabled:cursor-not-allowed disabled:opacity-80`}
               >
                 {state === "saving" ? (
@@ -143,20 +185,29 @@ export default function IngredientList({ analysis, onAddAll }) {
             )}
           </div>
 
-          {/* Unknown Pills */}
+          {/* Unknown Pills - also support context menu for "missing ingredient" reports */}
           <div className="flex flex-wrap gap-2">
             {unknown.map((u, i) => (
               <span
                 key={i}
-                className="rounded-lg bg-white px-3 py-1.5 text-sm font-medium text-[#bc6c25] ring-1 ring-[#dda15e]/40"
+                onContextMenu={(e) => handleIngredientContextMenu(e, u)}
+                onTouchStart={(e) => {
+                  const timer = setTimeout(() => handleIngredientContextMenu(e, u), 500);
+                  e.currentTarget.dataset.touchTimer = timer.toString();
+                }}
+                onTouchEnd={(e) => {
+                  const timer = e.currentTarget.dataset.touchTimer;
+                  if (timer) clearTimeout(parseInt(timer));
+                }}
+                className="rounded-lg bg-white px-3 py-1.5 text-sm font-medium text-copperwood ring-1 ring-sunlit-clay/40 cursor-pointer hover:bg-sunlit-clay/10 transition-colors"
               >
                 {u}
               </span>
             ))}
           </div>
 
-          <div className="mt-4 flex items-start gap-2 border-t border-[#dda15e]/20 pt-3 text-xs text-[#606c38]">
-            <AlertTriangle size={14} className="mt-0.5 shrink-0 text-[#bc6c25]" />
+          <div className="mt-4 flex items-start gap-2 border-t border-sunlit-clay/20 pt-3 text-xs text-olive-leaf">
+            <AlertTriangle size={14} className="mt-0.5 shrink-0 text-copperwood" />
             <p>
               These couldn't be matched in our local database. Hit{" "}
               <span className="font-bold">"Add all with AI"</span> — every ingredient
@@ -165,6 +216,15 @@ export default function IngredientList({ analysis, onAddAll }) {
           </div>
         </div>
       )}
+
+      {/* Context Menu Portal */}
+      <ContextMenuPortal
+        visible={contextMenu.visible}
+        x={contextMenu.x}
+        y={contextMenu.y}
+        items={contextMenu.items}
+        onClose={closeContextMenu}
+      />
     </div>
   );
 }

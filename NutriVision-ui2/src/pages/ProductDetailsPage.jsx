@@ -3,15 +3,16 @@ import { useParams, Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   Loader2, ArrowLeft, Leaf, Flame, Beef, Droplet, Wheat,
-  Star, Pencil, PlusCircle, PackageSearch, ListTree, FileText, Info, Sparkles,
+  Pencil, PlusCircle, PackageSearch, ListTree, FileText, Info, Sparkles,
+  Trash2, Flag,
 } from "lucide-react";
-import Navbar from "../components/layout/Navbar";
-import Footer from "../components/layout/Footer";
 import Container from "../components/ui/Container";
 import Button from "../components/ui/Button";
 import ScoreBadge, { ScoreBar } from "../components/product/ScoreBadge";
 import IngredientList from "../components/product/IngredientList";
-import { getProduct, teachIngredient, classifyIngredients, reanalyzeProduct, getRecommendations } from "../services/api";
+import { ComplaintModal } from "../components/complaints/ComplaintModal";
+import useAuthStore from "../store/authStore";
+import { getProduct, teachIngredient, classifyIngredients, reanalyzeProduct, getRecommendations, deleteProduct } from "../services/api";
 
 const NUTRI_LABELS = {
   energy_kcal: { label: "Energy", unit: "kcal", icon: Flame },
@@ -24,12 +25,12 @@ const NUTRI_LABELS = {
   fiber: { label: "Fiber", unit: "g", icon: Leaf },
 };
 
-// Consistent Input Styles for Teach Panel
-const inputClass = "w-full rounded-xl border border-[#e4e2c7] bg-[#fefae0]/30 px-4 py-2.5 text-[#283618] placeholder:text-[#606c38]/40 outline-none transition focus:border-[#dda15e] focus:ring-2 focus:ring-[#dda15e]/30";
+const inputClass = "w-full rounded-xl border border-vanilla-cream bg-cornsilk/30 px-4 py-2.5 text-black-forest placeholder:text-olive-leaf/40 outline-none transition focus:border-sunlit-clay focus:ring-2 focus:ring-sunlit-clay/30";
 
 const ProductDetailsPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const user = useAuthStore((s) => s.user);
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
@@ -37,7 +38,15 @@ const ProductDetailsPage = () => {
   const [teach, setTeach] = useState({ name: "", category: "good", reason: "" });
   const [teachMsg, setTeachMsg] = useState("");
   const [recommendations, setRecommendations] = useState(null);
-  const [recsLoading, setRecsLoading] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [complaintOpen, setComplaintOpen] = useState(false);
+  const [complaintInitialData, setComplaintInitialData] = useState(null);
+
+  const ownerId = product?.createdBy?._id || product?.createdBy || null;
+  const isOwner = !!user && !!ownerId && String(ownerId) === String(user._id || user.id);
+  const isStaff = !!user && (user.role === "supervisor" || user.role === "administrator");
+  const canDirectEdit = isOwner || isStaff;
+  const canDelete = isOwner || isStaff;
 
   useEffect(() => {
     getProduct(id)
@@ -48,11 +57,9 @@ const ProductDetailsPage = () => {
 
   useEffect(() => {
     if (!product) return;
-    setRecsLoading(true);
     getRecommendations(id)
       .then((r) => setRecommendations(r.data))
-      .catch(() => setRecommendations(null))
-      .finally(() => setRecsLoading(false));
+      .catch(() => setRecommendations(null));
   }, [id, product]);
 
   const handleAddAll = async (names) => {
@@ -64,11 +71,43 @@ const ProductDetailsPage = () => {
     setProduct(r.data);
   };
 
+  const handleDelete = async () => {
+    if (!window.confirm("Delete this product permanently?")) return;
+    setDeleting(true);
+    try {
+      await deleteProduct(id);
+      navigate("/products");
+    } catch (err) {
+      alert(err.response?.data?.error || "Delete failed.");
+      setDeleting(false);
+    }
+  };
+
+  const handleRaiseIngredientComplaint = (ingredient) => {
+    setComplaintInitialData({
+      category: "ingredient_issue",
+      title: `${ingredient} complaint`,
+      description: `Issue with ingredient "${ingredient}" in product "${product?.name}". `,
+      relatedProduct: id,
+      relatedIngredient: ingredient,
+    });
+    setComplaintOpen(true);
+  };
+
+  const handleReportProduct = () => {
+    setComplaintInitialData({
+      category: "wrong_data",
+      title: `Issue with ${product?.name}`,
+      description: "",
+      relatedProduct: id,
+    });
+    setComplaintOpen(true);
+  };
+
   if (loading) {
     return (
       <>
-        <Navbar />
-        <div className="flex min-h-screen items-center justify-center bg-[#f4f4f0] text-[#606c38]">
+        <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-porcelain text-olive-leaf">
           <Loader2 size={36} className="animate-spin" />
         </div>
       </>
@@ -78,11 +117,10 @@ const ProductDetailsPage = () => {
   if (notFound || !product) {
     return (
       <>
-        <Navbar />
-        <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#f4f4f0]">
-          <p className="text-lg font-medium text-[#bc6c25]">Product not found.</p>
+        <main className="flex min-h-[calc(100vh-4rem)] flex-col items-center justify-center gap-4 bg-porcelain">
+          <p className="text-lg font-medium text-copperwood">Product not found.</p>
           <Link to="/scan">
-            <Button className="bg-[#606c38] text-white hover:bg-[#283618]">Scan a product</Button>
+            <Button className="bg-olive-leaf text-white hover:bg-black-forest">Scan a product</Button>
           </Link>
         </main>
       </>
@@ -94,12 +132,11 @@ const ProductDetailsPage = () => {
 
   return (
     <>
-      <Navbar />
-      <main className="min-h-screen bg-[#f4f4f0] pb-20 pt-28">
+      <main className="min-h-[calc(100vh-4rem)] bg-porcelain pb-20">
         <Container className="max-w-5xl">
           <Link
             to="/products"
-            className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-[#606c38] transition hover:text-[#bc6c25]"
+            className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-olive-leaf transition hover:text-copperwood"
           >
             <ArrowLeft size={16} /> All products
           </Link>
@@ -108,10 +145,10 @@ const ProductDetailsPage = () => {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-[#e4e2c7] sm:p-8"
+            className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-vanilla-cream sm:p-8"
           >
             <div className="grid items-center gap-8 sm:grid-cols-[160px_1fr]">
-              <div className="mx-auto flex h-40 w-40 items-center justify-center overflow-hidden rounded-2xl bg-[#fefae0] ring-1 ring-[#e4e2c7]">
+              <div className="mx-auto flex h-40 w-40 items-center justify-center overflow-hidden rounded-2xl bg-cornsilk ring-1 ring-vanilla-cream">
                 {product.imageUrl ? (
                   <img src={product.imageUrl} alt={product.name} className="h-full w-full object-contain p-2" />
                 ) : (
@@ -122,21 +159,27 @@ const ProductDetailsPage = () => {
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   {product.category && (
-                    <span className="rounded-full bg-[#f6e4c0] px-3 py-1 text-xs font-semibold text-[#606c38]">
+                    <span className="rounded-full bg-pearl-beige px-3 py-1 text-xs font-semibold text-olive-leaf">
                       {product.category}
                     </span>
                   )}
                   {product.source && (
-                    <span className="rounded-full bg-[#e4e2c7] px-3 py-1 text-xs capitalize text-[#606c38]/80">
+                    <span className="rounded-full bg-vanilla-cream px-3 py-1 text-xs capitalize text-olive-leaf/80">
                       {product.source.replace("_", " ")}
                     </span>
                   )}
                 </div>
                 
-                <h2 className="mt-3 text-3xl font-bold text-[#283618]">{product.name}</h2>
-                {product.brand && <p className="text-lg text-[#606c38]/80">{product.brand}</p>}
+                <h2 className="mt-3 text-3xl font-bold text-black-forest">{product.name}</h2>
+                {product.brand && <p className="text-lg text-olive-leaf/80">{product.brand}</p>}
                 {product.barcode && (
-                  <p className="mt-1 text-sm text-[#606c38]/50">Barcode: {product.barcode}</p>
+                  <p className="mt-1 text-sm text-olive-leaf/50">Barcode: {product.barcode}</p>
+                )}
+                {product.createdBy?.name && (
+                  <p className="mt-1 text-sm text-olive-leaf/50">
+                    Added by {product.createdBy.name}
+                    {isOwner && <span className="ml-1 font-bold text-olive-leaf">(you)</span>}
+                  </p>
                 )}
 
                 <div className="mt-5">
@@ -148,18 +191,47 @@ const ProductDetailsPage = () => {
 
                 <div className="mt-6 flex flex-wrap gap-3">
                   <Button
-                    className="flex items-center gap-2 bg-[#606c38] text-white hover:bg-[#283618]"
-                    onClick={() => navigate(`/products/${id}/edit`)}
+                    className="flex items-center gap-2 bg-olive-leaf text-white hover:bg-black-forest"
+                    onClick={() => navigate(user ? `/products/${id}/edit` : "/login")}
                   >
-                    <Pencil size={16} /> Edit Product
+                    <Pencil size={16} /> {canDirectEdit || !user ? "Edit Product" : "Propose Update"}
                   </Button>
-                  <Button
-                    className="flex items-center gap-2 bg-[#dda15e] text-white hover:bg-[#bc6c25]"
-                    onClick={() => setTeachOpen((v) => !v)}
-                  >
-                    <PlusCircle size={16} /> Teach AI an ingredient
-                  </Button>
+                  {user && !canDirectEdit && (
+                    <Button
+                      className="flex items-center gap-2 bg-cornsilk text-copperwood ring-1 ring-sunlit-clay/40 hover:bg-vanilla-cream"
+                      onClick={handleReportProduct}
+                    >
+                      <Flag size={16} /> Report issue
+                    </Button>
+                  )}
+                  {user && canDelete && (
+                    <Button
+                      className="flex items-center gap-2 bg-bad text-white hover:opacity-90 disabled:opacity-50"
+                      onClick={handleDelete}
+                      disabled={deleting}
+                    >
+                      <Trash2 size={16} /> {deleting ? "Deleting…" : "Delete"}
+                    </Button>
+                  )}
+                  {isStaff && (
+                    <Button
+                      className="flex items-center gap-2 bg-sunlit-clay text-white hover:bg-copperwood"
+                      onClick={() => setTeachOpen((v) => !v)}
+                    >
+                      <PlusCircle size={16} /> Teach AI an ingredient
+                    </Button>
+                  )}
                 </div>
+                {!user && (
+                  <p className="mt-3 text-xs text-olive-leaf/60">
+                    <Link to="/login" className="font-bold text-copperwood hover:underline">Login</Link> to edit, report or add products — your name is recorded on every change.
+                  </p>
+                )}
+                {user && !canDirectEdit && (
+                  <p className="mt-3 text-xs text-olive-leaf/60">
+                    This product was added by someone else — your edits go to a supervisor for review first.
+                  </p>
+                )}
               </div>
             </div>
           </motion.div>
@@ -197,14 +269,19 @@ const ProductDetailsPage = () => {
           <div className="mt-8 grid gap-6 lg:grid-cols-2">
             {/* Left: Ingredient Analysis */}
             <Panel title="Ingredient Analysis" icon={<ListTree size={20} />}>
-              <IngredientList analysis={product.analysis} onAddAll={handleAddAll} />
+              <IngredientList
+                analysis={product.analysis}
+                onAddAll={handleAddAll}
+                productId={id}
+                onRaiseComplaint={handleRaiseIngredientComplaint}
+              />
             </Panel>
 
             {/* Right: Nutrition & Info */}
             <div className="space-y-6">
               <Panel title="Nutrition (per 100g)" icon={<Flame size={20} />}>
                 {Object.keys(n).length === 0 ? (
-                  <p className="text-sm text-[#606c38]/60">No nutrition data available.</p>
+                  <p className="text-sm text-olive-leaf/60">No nutrition data available.</p>
                 ) : (
                   <div className="grid grid-cols-2 gap-3">
                     {Object.entries(n).map(([k, v]) => {
@@ -212,13 +289,13 @@ const ProductDetailsPage = () => {
                       if (!meta) return null;
                       const Icon = meta.icon;
                       return (
-                        <div key={k} className="flex items-center gap-3 rounded-xl bg-[#fefae0] p-3 ring-1 ring-[#e4e2c7] transition hover:ring-[#dda15e]">
-                          <div className="rounded-lg bg-[#606c38]/10 p-2">
-                            <Icon size={16} className="text-[#606c38]" />
+                        <div key={k} className="flex items-center gap-3 rounded-xl bg-cornsilk p-3 ring-1 ring-vanilla-cream transition hover:ring-sunlit-clay">
+                          <div className="rounded-lg bg-olive-leaf/10 p-2">
+                            <Icon size={16} className="text-olive-leaf" />
                           </div>
                           <div>
-                            <p className="text-xs font-medium text-[#606c38]/70">{meta.label}</p>
-                            <p className="text-base font-bold text-[#283618]">
+                            <p className="text-xs font-medium text-olive-leaf/70">{meta.label}</p>
+                            <p className="text-base font-bold text-black-forest">
                               {v} <span className="text-xs font-normal">{meta.unit}</span>
                             </p>
                           </div>
@@ -235,7 +312,7 @@ const ProductDetailsPage = () => {
                   label="Nutri-Score"
                   value={
                     product.nutriscoreGrade ? (
-                      <span className="rounded-md bg-[#283618] px-2 py-0.5 text-sm font-bold uppercase text-white">
+                      <span className="rounded-md bg-black-forest px-2 py-0.5 text-sm font-bold uppercase text-white">
                         {product.nutriscoreGrade}
                       </span>
                     ) : null
@@ -248,7 +325,7 @@ const ProductDetailsPage = () => {
                     product.allergens?.length ? (
                       <span className="flex flex-wrap gap-1.5">
                         {product.allergens.map((a, i) => (
-                          <span key={i} className="rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-medium text-red-700 ring-1 ring-red-200">
+                          <span key={i} className="rounded-full bg-bad/10 px-2.5 py-0.5 text-xs font-medium text-bad ring-1 ring-bad/25">
                             {a}
                           </span>
                         ))}
@@ -262,14 +339,14 @@ const ProductDetailsPage = () => {
               {/* Structured ingredients */}
               {product.structuredIngredients?.length > 0 && (
                 <Panel title="Parsed Ingredients" icon={<ListTree size={20} />}>
-                  <ul className="divide-y divide-[#e4e2c7]">
+                  <ul className="divide-y divide-vanilla-cream">
                     {product.structuredIngredients.map((ing, i) => (
                       <li key={i} className="flex items-center justify-between py-2.5 text-sm">
-                        <span className="flex items-center gap-2 capitalize text-[#283618]">
-                          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#f6e4c0] text-xs font-bold text-[#606c38]">{i + 1}</span>
+                        <span className="flex items-center gap-2 capitalize text-black-forest">
+                          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-pearl-beige text-xs font-bold text-olive-leaf">{i + 1}</span>
                           {ing.name}
                         </span>
-                        <span className="rounded-md bg-[#fefae0] px-2 py-0.5 text-xs font-semibold text-[#606c38]">
+                        <span className="rounded-md bg-cornsilk px-2 py-0.5 text-xs font-semibold text-olive-leaf">
                           {ing.value != null ? `${ing.value}${ing.unit || ""}` : "—"}
                         </span>
                       </li>
@@ -288,9 +365,9 @@ const ProductDetailsPage = () => {
                   <Link
                     key={i}
                     to={`/products/${a._id}`}
-                    className="group rounded-2xl border border-[#e4e2c7] bg-[#fefae0] p-4 transition hover:shadow-md hover:border-[#dda15e] hover:-translate-y-1"
+                    className="group rounded-2xl border border-vanilla-cream bg-cornsilk p-4 transition hover:shadow-md hover:border-sunlit-clay hover:-translate-y-1"
                   >
-                    <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center overflow-hidden rounded-xl bg-[#f4f4f0] ring-1 ring-[#e4e2c7]">
+                    <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center overflow-hidden rounded-xl bg-porcelain ring-1 ring-vanilla-cream">
                       {a.imageUrl ? (
                         <img src={a.imageUrl} alt={a.name} className="h-full w-full object-contain p-1" />
                       ) : (
@@ -299,14 +376,14 @@ const ProductDetailsPage = () => {
                     </div>
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <span className="block truncate font-bold text-[#283618] group-hover:text-[#606c38]">
+                        <span className="block truncate font-bold text-black-forest group-hover:text-olive-leaf">
                           {a.name}
                         </span>
                         {a.brand && (
-                          <span className="text-xs text-[#606c38]/60">{a.brand}</span>
+                          <span className="text-xs text-olive-leaf/60">{a.brand}</span>
                         )}
                       </div>
-                      <span className="shrink-0 rounded-full bg-[#606c38] px-2 py-0.5 text-xs font-bold text-white">
+                      <span className="shrink-0 rounded-full bg-olive-leaf px-2 py-0.5 text-xs font-bold text-white">
                         {a.score}
                       </span>
                     </div>
@@ -314,8 +391,8 @@ const ProductDetailsPage = () => {
                 ))}
               </div>
             ) : (
-              <div className="rounded-2xl bg-[#f4f4f0] p-6 text-center">
-                <p className="text-sm text-[#606c38]/60">
+              <div className="rounded-2xl bg-porcelain p-6 text-center">
+                <p className="text-sm text-olive-leaf/60">
                   No better alternatives found in the database yet.
                 </p>
               </div>
@@ -326,24 +403,24 @@ const ProductDetailsPage = () => {
           {recommendations && recommendations.alternatives?.length > 0 && (
             <Panel title="AI Food Suggestions" icon={<Sparkles size={20} />} className="mt-6">
               {recommendations.recommendation_reason?.length > 0 && (
-                <div className="mb-4 rounded-xl bg-[#f6e4c0]/40 p-3">
-                  <p className="text-xs font-medium text-[#606c38]/70">Why these?</p>
+                <div className="mb-4 rounded-xl bg-pearl-beige/40 p-3">
+                  <p className="text-xs font-medium text-olive-leaf/70">Why these?</p>
                   <ul className="mt-1 space-y-0.5">
                     {recommendations.recommendation_reason.map((r, i) => (
-                      <li key={i} className="text-sm text-[#283618]">• {r}</li>
+                      <li key={i} className="text-sm text-black-forest">• {r}</li>
                     ))}
                   </ul>
                 </div>
               )}
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {recommendations.alternatives.map((a, i) => (
-                  <div key={i} className="rounded-2xl border border-[#e4e2c7] bg-[#fefae0] p-4 transition hover:shadow-md">
-                    <p className="font-bold text-[#283618]">{a.name}</p>
-                    <p className="mt-1 text-xs leading-relaxed text-[#606c38]/70">{a.reason}</p>
+                  <div key={i} className="rounded-2xl border border-vanilla-cream bg-cornsilk p-4 transition hover:shadow-md">
+                    <p className="font-bold text-black-forest">{a.name}</p>
+                    <p className="mt-1 text-xs leading-relaxed text-olive-leaf/70">{a.reason}</p>
                     {a.tags?.length > 0 && (
                       <div className="mt-2 flex flex-wrap gap-1">
                         {a.tags.map((t, j) => (
-                          <span key={j} className="rounded-full bg-[#e4e2c7] px-2 py-0.5 text-[10px] font-medium text-[#606c38]">
+                          <span key={j} className="rounded-full bg-vanilla-cream px-2 py-0.5 text-[10px] font-medium text-olive-leaf">
                             {t.replace("_", " ")}
                           </span>
                         ))}
@@ -358,21 +435,30 @@ const ProductDetailsPage = () => {
           {/* Extracted text */}
           {product.extractedText && (
             <Panel title="Extracted Text (OCR)" icon={<FileText size={20} />} className="mt-6">
-              <p className="whitespace-pre-wrap rounded-xl bg-[#fefae0] p-4 text-sm text-[#606c38]/80 ring-1 ring-[#e4e2c7]">{product.extractedText}</p>
+              <p className="whitespace-pre-wrap rounded-xl bg-cornsilk p-4 text-sm text-olive-leaf/80 ring-1 ring-vanilla-cream">{product.extractedText}</p>
             </Panel>
           )}
+
+          {/* Complaint Modal */}
+          <ComplaintModal
+            isOpen={complaintOpen}
+            onClose={() => setComplaintOpen(false)}
+            initialData={complaintInitialData || undefined}
+            onSuccess={() => {
+              // Optionally show toast
+            }}
+          />
         </Container>
       </main>
-      <Footer />
     </>
   );
 };
 
 // Reusable Panel Component
 const Panel = ({ title, icon, children, className = "" }) => (
-  <div className={`rounded-3xl bg-white p-6 shadow-sm ring-1 ring-[#e4e2c7] ${className}`}>
-    <h3 className="mb-5 flex items-center gap-2 text-lg font-bold text-[#283618]">
-      <span className="text-[#606c38]">{icon}</span>
+  <div className={`rounded-3xl bg-white p-6 shadow-sm ring-1 ring-vanilla-cream ${className}`}>
+    <h3 className="mb-5 flex items-center gap-2 text-lg font-bold text-black-forest">
+      <span className="text-olive-leaf">{icon}</span>
       {title}
     </h3>
     {children}
@@ -381,9 +467,9 @@ const Panel = ({ title, icon, children, className = "" }) => (
 
 // Reusable Info Row
 const InfoRow = ({ label, value }) => (
-  <div className="flex items-center justify-between border-b border-[#e4e2c7] py-2.5 last:border-0">
-    <span className="text-sm text-[#606c38]/70">{label}</span>
-    <span className="text-sm font-semibold text-[#283618]">{value ?? "—"}</span>
+  <div className="flex items-center justify-between border-b border-vanilla-cream py-2.5 last:border-0">
+    <span className="text-sm text-olive-leaf/70">{label}</span>
+    <span className="text-sm font-semibold text-black-forest">{value ?? "—"}</span>
   </div>
 );
 
@@ -392,12 +478,12 @@ const TeachPanel = ({ value, onChange, message, onSubmit }) => (
   <motion.div 
     initial={{ opacity: 0, height: 0 }}
     animate={{ opacity: 1, height: "auto" }}
-    className="mt-6 rounded-3xl border border-[#dda15e]/30 bg-[#fefae0]/50 p-6"
+    className="mt-6 rounded-3xl border border-sunlit-clay/30 bg-cornsilk/50 p-6"
   >
-    <h4 className="mb-1 flex items-center gap-2 text-lg font-bold text-[#283618]">
-      <PlusCircle size={18} className="text-[#bc6c25]" /> Teach the AI a new ingredient
+    <h4 className="mb-1 flex items-center gap-2 text-lg font-bold text-black-forest">
+      <PlusCircle size={18} className="text-copperwood" /> Teach the AI a new ingredient
     </h4>
-    <p className="mb-4 text-sm text-[#606c38]/70">
+    <p className="mb-4 text-sm text-olive-leaf/70">
       Found an "unrecognized" ingredient? Add it to the database so future scans classify it correctly.
     </p>
     <form onSubmit={onSubmit} className="grid gap-3 sm:grid-cols-[1fr_140px_1fr_auto]">
@@ -424,11 +510,11 @@ const TeachPanel = ({ value, onChange, message, onSubmit }) => (
         onChange={(e) => onChange({ ...value, reason: e.target.value })}
         className={inputClass}
       />
-      <Button type="submit" className="whitespace-nowrap bg-[#606c38] text-white hover:bg-[#283618]">
+      <Button type="submit" className="whitespace-nowrap bg-olive-leaf text-white hover:bg-black-forest">
         Add to DB
       </Button>
     </form>
-    {message && <p className="mt-3 text-sm font-medium text-[#606c38]">{message}</p>}
+    {message && <p className="mt-3 text-sm font-medium text-olive-leaf">{message}</p>}
   </motion.div>
 );
 

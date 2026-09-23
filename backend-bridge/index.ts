@@ -5,6 +5,15 @@
 import { Hono } from "hono";
 import { connectDB } from "./config/db";
 import productRoutes, { teachMLIngredient } from "./routes/product";
+import authRoutes from "./routes/auth";
+import usersRoutes from "./routes/users";
+import updatesRoutes from "./routes/updates";
+import complaintsRoutes from "./routes/complaints";
+import analyticsRoutes from "./routes/analytics";
+import supervisorRequestsRoutes from "./routes/supervisorRequests";
+import ingredientRoutes from "./routes/ingredients";
+import { requireAuth, requireRole } from "./middleware/auth";
+import { Role } from "./models/user";
 import { classifyAndSaveMany } from "./services/ai.service.new";
 
 const app = new Hono();
@@ -13,17 +22,29 @@ const app = new Hono();
 const ALLOWED_ORIGIN = process.env.CORS_ORIGIN || "*";
 app.use("*", async (c, next) => {
   c.header("Access-Control-Allow-Origin", ALLOWED_ORIGIN);
-  c.header("Access-Control-Allow-Methods", "GET, POST, PATCH, OPTIONS");
-  c.header("Access-Control-Allow-Headers", "Content-Type");
+  c.header("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS");
+  c.header("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  c.header("X-Content-Type-Options", "nosniff");
   if (c.req.method === "OPTIONS") return c.body(null, 204);
   await next();
 });
 
 // Routes
 app.route("/api/product", productRoutes);
+app.route("/api/auth", authRoutes);
+app.route("/api/users", usersRoutes);
+app.route("/api/updates", updatesRoutes);
+app.route("/api/complaints", complaintsRoutes);
+app.route("/api/analytics", analyticsRoutes);
+app.route("/api/supervisor-requests", supervisorRequestsRoutes);
+app.route("/api/ingredients", ingredientRoutes);
 
-// Teach the ML a new ingredient (manual category — used by the Teach AI panel)
-app.post("/api/add-ingredient", async (c) => {
+// Teach the ML a new ingredient — supervisors & admins only.
+app.post(
+  "/api/add-ingredient",
+  requireAuth,
+  requireRole(Role.SUPERVISOR, Role.ADMINISTRATOR),
+  async (c) => {
   const body = await c.req.json().catch(() => ({}));
   if (!body.name || !body.category) {
     return c.json({ status: "error", message: "name and category required" }, 400);
@@ -39,7 +60,12 @@ app.post("/api/add-ingredient", async (c) => {
 // Auto-classify ingredients with AI (OpenRouter, Node). Accepts a list of
 // names and classifies them ALL in one request, writing them into the ML
 // ingredient DB (hot-reloaded on next analysis). No category needed.
-app.post("/api/classify-ingredient", async (c) => {
+// Supervisors & admins only.
+app.post(
+  "/api/classify-ingredient",
+  requireAuth,
+  requireRole(Role.SUPERVISOR, Role.ADMINISTRATOR),
+  async (c) => {
   const body = await c.req.json().catch(() => ({}));
   const names: string[] = Array.isArray(body.names)
     ? body.names
@@ -73,8 +99,50 @@ app.post("/api/classify-ingredient", async (c) => {
 // Health check
 app.get("/api/health", (c) => c.json({ status: "ok" }));
 
+// ── Proxy: AI Workout Recommendations (ML :5001) ─────────────────
+// The frontend used to call the ML server directly from the browser,
+// which failed with "NetworkError" because the Flask service sends no
+// CORS headers. Route it through the bridge (same-origin) instead,
+// exactly like every other ML call in this app.
+const ML_URL = process.env.ML_URL || "http://localhost:5001";
+app.post("/api/workout-recommendation", async (c) => {
+  const body = await c.req.json().catch(() => ({}));
+  if (!body || typeof body !== "object" || Object.keys(body).length === 0) {
+    return c.json({ status: "error", message: "No JSON payload provided" }, 400);
+  }
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 30000);
+    const res = await fetch(`${ML_URL}/api/workout-recommendation`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: controller.signal,
+    });
+    clearTimeout(timeout);
+    const data: any = await res.json().catch(() => null);
+    if (!res.ok && data && data.status === "error") {
+      return c.json(data, res.status);
+    }
+    if (!res.ok) {
+      return c.json(
+        { status: "error", message: data?.message || "Workout recommendation failed" },
+        res.status || 502
+      );
+    }
+    return c.json(data);
+  } catch (e: any) {
+    return c.json(
+      { status: "error", message: e.message || "ML workout service unreachable" },
+      502
+    );
+  }
+});
+
 // Start
 connectDB().then(() => {
   console.log("🚀 Server running on http://localhost:3000");
-  Bun.serve({ fetch: app.fetch, port: 3000 });
+  Bun.serve({ fetch: app.fetch, port: 3000, idleTimeout: 120 });
+  // Keep the process alive
+  process.stdin.resume();
 });

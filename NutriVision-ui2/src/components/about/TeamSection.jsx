@@ -1,11 +1,8 @@
-import { User } from "lucide-react";
 import Container from "../ui/Container";
 import team from "../data/team";
 import {
   GithubLogoIcon,
-  InstagramLogoIcon,
   LinkedinLogoIcon,
-  TwitterLogoIcon,
 } from "@phosphor-icons/react";
 
 const TeamSection = () => {
@@ -45,56 +42,50 @@ const TeamSection = () => {
             >
 
               {/* Avatar */}
-
-              <div className="mx-auto flex h-28 w-28 items-center justify-center rounded-full bg-pearl-beige">
-                <User size={40} className="text-olive-leaf" />
+              <div className="mx-auto mb-4 relative h-28 w-28">
+                <img
+                  src={member.image}
+                  alt={member.name}
+                  className="h-full w-full rounded-full object-cover ring-4 ring-pearl-beige transition-transform duration-300 hover:scale-105"
+                />
               </div>
 
               {/* Name */}
-
-              <h4 className="mt-6">
+              <h4 className="text-xl font-bold text-black-forest">
                 {member.name}
               </h4>
 
               {/* Role */}
-
               <p className="mt-2 font-medium text-copperwood">
                 {member.role}
               </p>
 
               {/* Description */}
-
-              <p className="mt-4 text-sm leading-6 opacity-80">
+              <p className="mt-4 text-sm leading-6 text-olive-leaf/70">
                 {member.description}
               </p>
 
               {/* Social Links */}
-
               <div className="mt-6 flex justify-center gap-4">
-
-  <a
-    href={member.github}
-    target="_blank"
-    rel="noreferrer"
-    className="rounded-full bg-pearl-beige p-3 transition hover:bg-olive-leaf hover:text-cornsilk"
-  >
-    <GithubLogoIcon size={22} weight="fill" />
-  </a>
-
-  <a
-    href={member.linkedin}
-    target="_blank"
-    rel="noreferrer"
-    className="rounded-full bg-pearl-beige p-3 transition hover:bg-olive-leaf hover:text-cornsilk"
-  >
-    <LinkedinLogoIcon size={22} weight="fill" />
-  </a>
-
-</div>
+                <a
+                  href={member.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="rounded-full bg-pearl-beige p-3 transition hover:bg-olive-leaf hover:text-cornsilk"
+                >
+                  <GithubLogoIcon size={22} weight="fill" />
+                </a>
+                <a
+                  href={member.linkedin}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="rounded-full bg-pearl-beige p-3 transition hover:bg-olive-leaf hover:text-cornsilk"
+                >
+                  <LinkedinLogoIcon size={22} weight="fill" />
+                </a>
+              </div>
             </div>
-
           ))}
-
         </div>
 
       </Container>

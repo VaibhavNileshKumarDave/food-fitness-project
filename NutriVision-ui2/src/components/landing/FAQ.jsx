@@ -31,9 +31,8 @@ const FAQ = () => {
           animate={visible ? { opacity: 1, x: 0 } : {}}
           transition={{ duration: 0.7, ease: "easeOut" }}
         >
-          <h2 className="text-center">Frequently Asked Questions</h2>
-
           <SectionHeader
+            title="Frequently Asked Questions"
             subtitle="Everything you need to know about NutriVision."
           />
         </motion.div>
@@ -60,7 +59,7 @@ const FAQ = () => {
                     <HelpCircle
                       size={22}
                       className={`mt-0.5 flex-shrink-0 transition-colors duration-300 ${
-                        openId === faq.id ? "text-olive-leaf" : "text-gray-300"
+                        openId === faq.id ? "text-olive-leaf" : "text-faint"
                       }`}
                     />
                     <h4>{faq.question}</h4>
@@ -72,7 +71,7 @@ const FAQ = () => {
                     className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full transition-colors ${
                       openId === faq.id
                         ? "bg-olive-leaf text-white"
-                        : "bg-gray-100 text-gray-500"
+                        : "bg-subtle text-faint"
                     }`}
                   >
                     <Plus size={18} />
@@ -89,7 +88,7 @@ const FAQ = () => {
                       className="overflow-hidden"
                     >
                       <div className="mt-4 border-l-2 border-olive-leaf/20 pl-6">
-                        <p className="text-gray-600 leading-relaxed">
+                        <p className="text-muted leading-relaxed">
                           {faq.answer}
                         </p>
                       </div>

@@ -20,6 +20,17 @@ logging.basicConfig(level=logging.INFO, format='%(levelname)s: %(message)s')
 app = Flask(__name__)
 engine = RecommendationEngine()
 
+# --- CORS: allow browser clients (Vite dev on :5173, bridge on :3000) ---
+# The frontend normally talks to ML through the bridge, but any direct
+# browser call also needs CORS headers or the request fails with
+# "NetworkError when attempting to fetch resource."
+@app.after_request
+def apply_cors_headers(response):
+    response.headers['Access-Control-Allow-Origin'] = '*'
+    response.headers['Access-Control-Allow-Methods'] = 'GET, POST, PATCH, DELETE, OPTIONS'
+    response.headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization'
+    return response
+
 # --- NEW: Strict API Schemas ---
 REQUIRED_WORKOUT_FIELDS = [
     'Age', 'Height_cm', 'Weight_kg', 'Gender', 'Activity_Level', 
@@ -122,8 +133,10 @@ def preprocess_input(raw_data):
     
     return df.reindex(columns=expected_training_columns, fill_value=0)
 
-@app.route('/api/workout-recommendation', methods=['POST'])
+@app.route('/api/workout-recommendation', methods=['POST', 'OPTIONS'])
 def recommend_workout():
+    if request.method == 'OPTIONS':
+        return ('', 204)
     try:
         user_raw_data = request.get_json()
         if not user_raw_data:
