@@ -63,12 +63,33 @@ const ProductDetailsPage = () => {
   }, [id, product]);
 
   const handleAddAll = async (names) => {
-    const res = await classifyIngredients(names);
-    if (res.status !== "success") {
-      throw new Error(res.message || "AI could not classify");
+    if (!user) {
+      const err = new Error(
+        "You need to login — AI classification requires an account."
+      );
+      err.code = "AUTH_REQUIRED";
+      throw err;
     }
-    const r = await reanalyzeProduct(id);
-    setProduct(r.data);
+    try {
+      const res = await classifyIngredients(names);
+      if (res.status !== "success") {
+        throw new Error(res.message || "AI could not classify");
+      }
+      const r = await reanalyzeProduct(id);
+      setProduct(r.data);
+    } catch (err) {
+      const status = err.response?.status;
+      if (status === 401 || status === 403) {
+        const e = new Error(
+          status === 403
+            ? "AI classification needs a supervisor or admin account — login/refresh your session."
+            : "You need to login — AI classification requires an account."
+        );
+        e.code = "AUTH_REQUIRED";
+        throw e;
+      }
+      throw err;
+    }
   };
 
   const handleDelete = async () => {

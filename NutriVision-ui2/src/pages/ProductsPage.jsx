@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { motion } from "framer-motion";
-import { Search, ChevronDown, Loader2 } from "lucide-react";
+import { Search, ChevronDown, ArrowUpDown, Loader2 } from "lucide-react";
 import Container from "../components/ui/Container";
 import SectionHeader from "../components/ui/SectionHeader";
 import ProductCard from "../components/product/ProductCard";
@@ -18,6 +18,15 @@ const ProductsPage = () => {
   const [total, setTotal] = useState(0);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
+  const [sort, setSort] = useState("normal");
+
+  const SORT_OPTIONS = [
+    { value: "normal", label: "Sort: Normal" },
+    { value: "score-desc", label: "Score: High → Low" },
+    { value: "score-asc", label: "Score: Low → High" },
+    { value: "name-asc", label: "Name: A → Z" },
+    { value: "name-desc", label: "Name: Z → A" },
+  ];
 
   useEffect(() => {
     getAllProducts({ page: 1, limit: PAGE_SIZE })
@@ -52,7 +61,7 @@ const ProductsPage = () => {
   }, [products]);
 
   const filtered = useMemo(() => {
-    return products.filter((p) => {
+    const list = products.filter((p) => {
       const matchSearch =
         !search ||
         p.name?.toLowerCase().includes(search.toLowerCase()) ||
@@ -61,7 +70,27 @@ const ProductsPage = () => {
         category === "All" || p.category === category;
       return matchSearch && matchCategory;
     });
-  }, [search, category, products]);
+
+    const scoreOf = (p) => p.scores?.overall ?? p.analysis?.score ?? 0;
+    const sorted = [...list];
+    switch (sort) {
+      case "score-desc":
+        sorted.sort((a, b) => scoreOf(b) - scoreOf(a));
+        break;
+      case "score-asc":
+        sorted.sort((a, b) => scoreOf(a) - scoreOf(b));
+        break;
+      case "name-asc":
+        sorted.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+        break;
+      case "name-desc":
+        sorted.sort((a, b) => (b.name || "").localeCompare(a.name || ""));
+        break;
+      default:
+        break;
+    }
+    return sorted;
+  }, [search, category, sort, products]);
 
   return (
     <>
@@ -97,22 +126,42 @@ const ProductsPage = () => {
                   className="w-full rounded-full border border-vanilla-cream bg-cornsilk py-3 pl-14 pr-5 outline-none transition-all duration-300 focus:border-olive-leaf"
                 />
               </div>
-              <div className="relative min-w-[160px]">
-                <select
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                  className="w-full appearance-none rounded-xl border border-vanilla-cream bg-cornsilk px-4 py-3 pr-10 text-sm font-medium text-black-forest outline-none transition-all duration-300 focus:border-olive-leaf focus:ring-2 focus:ring-olive-leaf/20"
-                >
-                  {categories.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {cat}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  size={16}
-                  className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-olive-leaf"
-                />
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="relative min-w-[170px]">
+                  <select
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                    className="w-full appearance-none rounded-xl border border-vanilla-cream bg-cornsilk px-4 py-3 pr-10 text-sm font-medium text-black-forest outline-none transition-all duration-300 focus:border-olive-leaf focus:ring-2 focus:ring-olive-leaf/20"
+                  >
+                    {categories.map((cat) => (
+                      <option key={cat} value={cat}>
+                        {cat}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    size={16}
+                    className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-olive-leaf"
+                  />
+                </div>
+                <div className="relative min-w-[190px]">
+                  <select
+                    value={sort}
+                    onChange={(e) => setSort(e.target.value)}
+                    aria-label="Sort products"
+                    className="w-full appearance-none rounded-xl border border-vanilla-cream bg-cornsilk px-4 py-3 pr-10 text-sm font-medium text-black-forest outline-none transition-all duration-300 focus:border-olive-leaf focus:ring-2 focus:ring-olive-leaf/20"
+                  >
+                    {SORT_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                  <ArrowUpDown
+                    size={16}
+                    className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-olive-leaf"
+                  />
+                </div>
               </div>
             </div>
           </motion.div>

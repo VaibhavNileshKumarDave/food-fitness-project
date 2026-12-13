@@ -12,16 +12,126 @@
   "whole wheat flour": {
     "category": "good",
     "bonus": 8,
-    "reason": "Rich in fiber"
+    "reason": "Rich in fiber, more nutritious than refined flour"
   },
   "oats": {
     "category": "good",
     "bonus": 8,
-    "reason": "High in soluble fiber"
+    "reason": "High in soluble fiber, helps lower cholesterol"
+  },
+  "gram meal": {
+    "category": "good",
+    "bonus": 5,
+    "reason": "Plant protein source, high in fiber"
+  },
+  "almonds": {
+    "category": "good",
+    "bonus": 7,
+    "reason": "Healthy fats, protein, and vitamin E"
+  },
+  "honey": {
+    "category": "good",
+    "bonus": 3,
+    "reason": "Natural sweetener with antioxidants"
+  },
+  "brown rice": {
+    "category": "good",
+    "bonus": 4,
+    "reason": "Whole grain with fiber and nutrients"
+  },
+  "green tea leaves": {
+    "category": "good",
+    "bonus": 6,
+    "reason": "Rich in antioxidants (EGCG), boosts metabolism"
+  },
+  "coconut water": {
+    "category": "good",
+    "bonus": 4,
+    "reason": "Natural electrolytes, low calorie hydration"
+  },
+  "quinoa": {
+    "category": "good",
+    "bonus": 7,
+    "reason": "Complete protein with all essential amino acids"
+  },
+  "soybeans": {
+    "category": "good",
+    "bonus": 6,
+    "reason": "Plant-based protein with isoflavones"
+  },
+  "spinach": {
+    "category": "good",
+    "bonus": 8,
+    "reason": "High in iron, vitamins A, C, K and folate"
+  },
+  "carrot": {
+    "category": "good",
+    "bonus": 5,
+    "reason": "Rich in beta-carotene (vitamin A) and fiber"
+  },
+  "chicken breast": {
+    "category": "good",
+    "bonus": 7,
+    "reason": "Lean protein, low in saturated fat"
+  },
+  "chicken": {
+    "category": "good",
+    "bonus": 6,
+    "reason": "Lean protein source"
+  },
+  "turmeric": {
+    "category": "good",
+    "bonus": 6,
+    "reason": "Powerful anti-inflammatory properties"
+  },
+  "ginger": {
+    "category": "good",
+    "bonus": 5,
+    "reason": "Anti-inflammatory and aids digestion"
+  },
+  "garlic": {
+    "category": "good",
+    "bonus": 5,
+    "reason": "Heart health benefits, immune booster"
+  },
+  "protein isolate": {
+    "category": "good",
+    "bonus": 5,
+    "reason": "Concentrated protein without fat or carbs"
+  },
+  "cocoa mass": {
+    "category": "good",
+    "bonus": 4,
+    "reason": "Dark chocolate base with flavonoids"
+  },
+  "banana": {
+    "category": "good",
+    "bonus": 4,
+    "reason": "Good source of potassium and natural sugars"
+  },
+  "apple": {
+    "category": "good",
+    "bonus": 3,
+    "reason": "Fiber and vitamin C, low calorie"
+  },
+  "yogurt": {
+    "category": "good",
+    "bonus": 5,
+    "reason": "Probiotics for gut health"
+  },
+  "rice": {
+    "category": "neutral",
+    "penalty": 1,
+    "reason": "Basic carbohydrate source"
+  },
+  "oatmeal": {
+    "category": "good",
+    "bonus": 4,
+    "reason": "Rich in soluble fiber"
   },
   "corn grits": {
     "category": "neutral",
-    "penalty": 0,
+    "penalty": 1,
     "reason": "Processed cereal grain"
   },
   "rice meal": {
@@ -29,59 +139,263 @@
     "penalty": 0,
     "reason": "Source of carbohydrates"
   },
-  "gram meal": {
-    "category": "good",
-    "bonus": 5,
-    "reason": "Plant protein source"
-  },
   "vegetable oil": {
     "category": "neutral",
     "penalty": 3,
     "reason": "Depends on processing method"
   },
-  "palmolein": {
-    "category": "harmful",
-    "penalty": 10,
-    "reason": "High saturated fat content"
+  "pasta": {
+    "category": "neutral",
+    "penalty": 2,
+    "reason": "Refined carbohydrate source"
   },
-  "palm oil": {
-    "category": "harmful",
-    "penalty": 12,
-    "reason": "High saturated fat"
+  "sunflower oil": {
+    "category": "neutral",
+    "penalty": 2,
+    "reason": "Contains omega-6 fatty acids"
   },
   "sugar": {
     "category": "harmful",
     "penalty": 15,
-    "reason": "High glycemic index, empty calories"
+    "reason": "High sugar content is bad for health - causes obesity, diabetes"
+  },
+  "palm oil": {
+    "category": "harmful",
+    "penalty": 12,
+    "reason": "High in saturated fat, raises LDL cholesterol"
+  },
+  "palmolein": {
+    "category": "harmful",
+    "penalty": 15,
+    "reason": "Highly processed with trans fats"
+  },
+  "ghee": {
+    "category": "harmful",
+    "penalty": 8,
+    "reason": "High in saturated fat"
+  },
+  "butter": {
+    "category": "harmful",
+    "penalty": 7,
+    "reason": "High in saturated fat and cholesterol"
+  },
+  "trans fat": {
+    "category": "harmful",
+    "penalty": 18,
+    "reason": "Extremely harmful to heart health"
+  },
+  "high fructose corn syrup": {
+    "category": "harmful",
+    "penalty": 16,
+    "reason": "Linked to obesity and liver damage"
+  },
+  "sodium nitrate": {
+    "category": "harmful",
+    "penalty": 14,
+    "reason": "Preservative linked to cancer risk"
+  },
+  "artificial coloring": {
+    "category": "harmful",
+    "penalty": 10,
+    "reason": "May cause allergies and hyperactivity"
+  },
+  "monosodium glutamate": {
+    "category": "harmful",
+    "penalty": 8,
+    "reason": "Can cause headaches and nausea"
+  },
+  "carbonated water": {
+    "category": "harmful",
+    "penalty": 5,
+    "reason": "May contribute to dental erosion"
+  },
+  "wheat flour": {
+    "category": "harmful",
+    "penalty": 6,
+    "reason": "Refined flour with low fiber"
+  },
+  "caramel": {
+    "category": "harmful",
+    "penalty": 8,
+    "reason": "Processed sugar derivative"
+  },
+  "hydrogenated oil": {
+    "category": "harmful",
+    "penalty": 17,
+    "reason": "Contains trans fats"
   },
   "salt": {
     "category": "warning",
-    "penalty": 5,
-    "reason": "High sodium content"
-  },
-  "artificial flavor": {
-    "category": "harmful",
     "penalty": 8,
-    "reason": "Synthetic additive"
+    "reason": "Too much causes hypertension"
   },
-  "preservative": {
+  "sodium chloride": {
+    "category": "warning",
+    "penalty": 8,
+    "reason": "Too much causes hypertension"
+  },
+  "caffeine": {
+    "category": "warning",
+    "penalty": 6,
+    "reason": "High doses cause anxiety and sleep issues"
+  },
+  "alcohol": {
+    "category": "warning",
+    "penalty": 10,
+    "reason": "Alcohol consumption should be limited"
+  },
+  "artificial sweetener": {
+    "category": "warning",
+    "penalty": 7,
+    "reason": "May affect gut microbiome"
+  },
+  "cream": {
+    "category": "warning",
+    "penalty": 6,
+    "reason": "High in saturated fat, consume in moderation"
+  },
+  "cotton seed oil": {
+    "category": "neutral",
+    "penalty": 4,
+    "reason": "Refined vegetable oil with potential residual gossypol concerns."
+  },
+  "onion thickener": {
+    "category": "warning",
+    "penalty": 5,
+    "reason": "Processed thickening agent of uncertain composition and origin."
+  },
+  "ins 1422": {
+    "category": "warning",
+    "penalty": 5,
+    "reason": "Acetylated monoglycerides emulsifier; additive with moderate concern."
+  },
+  "ins 260": {
     "category": "harmful",
     "penalty": 10,
-    "reason": "Chemical preservative"
+    "reason": "Sulfite preservative that can trigger allergic reactions in sensitive individuals."
   },
-  "test ingredient": {
+  "flavour enhancer": {
+    "category": "harmful",
+    "penalty": 8,
+    "reason": "Typically refers to MSG or similar chemical additives linked to health concerns."
+  },
+  "ins 635": {
+    "category": "warning",
+    "penalty": 5,
+    "reason": "Disodium ribonucleotides flavor enhancer; synthetic additive to monitor."
+  },
+  "spices": {
     "category": "good",
-    "reason": "Updated reason - even better ingredient",
     "bonus": 10,
+    "reason": "Natural spices contain antioxidants and beneficial compounds."
+  },
+  "white pepper": {
+    "category": "good",
+    "bonus": 8,
+    "reason": "Natural spice with antioxidant and anti-inflammatory properties."
+  },
+  "schezwan pepper": {
+    "category": "good",
+    "bonus": 9,
+    "reason": "Natural chili pepper rich in capsaicin which boosts metabolism."
+  },
+  "preservatives": {
+    "category": "harmful",
+    "penalty": 12,
+    "reason": "Chemical additives to extend shelf life that the body processes as harmful."
+  },
+  "ins 202": {
+    "category": "harmful",
+    "penalty": 10,
+    "reason": "Potassium sorbate preservative; additive that the body must process."
+  },
+  "ins 211": {
+    "category": "harmful",
+    "penalty": 10,
+    "reason": "Sodium metabisulfite preservative and sulfite; may cause health concerns."
+  },
+  "corn meal": {
+    "category": "good",
+    "bonus": 9,
+    "reason": "Whole grain, natural, and provides dietary fiber and nutrients."
+  },
+  "chickpea flour": {
+    "category": "good",
+    "bonus": 10,
+    "reason": "High in protein and fiber, naturally nutritious alternative flour."
+  },
+  "tomato": {
+    "category": "good",
+    "bonus": 11,
+    "reason": "Rich in vitamins, antioxidants, and lycopene."
+  },
+  "chilli powder": {
+    "category": "good",
+    "bonus": 7,
+    "reason": "Natural spice containing metabolism-boosting capsaicin."
+  },
+  "anticaking agent": {
+    "category": "harmful",
+    "penalty": 10,
+    "reason": "Chemical additive used to prevent clumping, best avoided."
+  },
+  "ins 551": {
+    "category": "warning",
+    "penalty": 5,
+    "reason": "Silicon dioxide anticaking agent; generally safe but still a synthetic additive."
+  },
+  "emulsifier": {
+    "category": "harmful",
+    "penalty": 8,
+    "reason": "Processed chemical additive that may disrupt gut health."
+  },
+  "ins 414": {
+    "category": "warning",
+    "penalty": 5,
+    "reason": "Xanthan gum; generally safe but is a processed additive."
+  },
+  "ins 627": {
+    "category": "harmful",
+    "penalty": 8,
+    "reason": "Disodium inosinate, a synthetic nucleotide flavor enhancer additive."
+  },
+  "ins 631": {
+    "category": "harmful",
+    "penalty": 8,
+    "reason": "Nucleotide-based flavor enhancer, a chemical food additive to avoid."
+  },
+  "natural nature identical flavouring substances": {
+    "category": "warning",
+    "penalty": 5,
+    "reason": "Chemically synthesized to mimic natural flavors; not truly natural."
+  },
+  "acidity regulator": {
+    "category": "harmful",
+    "penalty": 12,
+    "reason": "Artificial chemical additive used to control acidity levels."
+  },
+  "150d": {
+    "category": "harmful",
+    "penalty": 11,
+    "reason": "Synthetic caramel color additive derived from chemical processing.",
     "_meta": {
-      "addedBy": "6aaeac670f6771e5e9686df1",
-      "addedAt": "2026-09-20T04:13:59.453Z",
-      "status": "approved",
-      "reviewedBy": "6aaeac670f6771e5e9686dee",
-      "reviewedAt": "2026-09-20T04:14:41.981Z",
-      "reviewNote": "Approved by admin",
-      "updatedBy": "6aaeac670f6771e5e9686dee",
-      "updatedAt": "2026-09-20T04:15:18.777Z"
+      "updatedBy": "6aafe3beaf808abfa28b05d9",
+      "updatedAt": "2026-09-24T09:25:06.940Z"
     }
+  },
+  "and added flavours": {
+    "category": "harmful",
+    "penalty": 11,
+    "reason": "Artificial flavoring chemicals added to processed food products."
+  },
+  "cola flavour": {
+    "category": "harmful",
+    "penalty": 10,
+    "reason": "Artificial flavoring chemical simulating cola taste without natural benefits."
+  },
+  "energyprotrincarbohydrate": {
+    "category": "warning",
+    "penalty": 8,
+    "reason": "Likely a processed or synthetic supplement ingredient with unclear composition and potential additives."
   }
 }

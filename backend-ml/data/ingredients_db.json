@@ -275,9 +275,9 @@
     "reason": "Sulfite preservative that can trigger allergic reactions in sensitive individuals."
   },
   "flavour enhancer": {
-    "category": "harmful",
+    "category": "warning",
     "penalty": 8,
-    "reason": "Typically refers to MSG or similar chemical additives linked to health concerns."
+    "reason": "Often refers to additives like MSG with potential concerns."
   },
   "ins 635": {
     "category": "warning",
@@ -331,18 +331,18 @@
   },
   "chilli powder": {
     "category": "good",
-    "bonus": 7,
-    "reason": "Natural spice containing metabolism-boosting capsaicin."
+    "bonus": 10,
+    "reason": "Natural spice rich in capsaicin with antioxidant benefits."
   },
   "anticaking agent": {
-    "category": "harmful",
-    "penalty": 10,
-    "reason": "Chemical additive used to prevent clumping, best avoided."
+    "category": "warning",
+    "penalty": 6,
+    "reason": "Chemical additive preventing clumping, unnecessary for whole foods."
   },
   "ins 551": {
     "category": "warning",
     "penalty": 5,
-    "reason": "Silicon dioxide anticaking agent; generally safe but still a synthetic additive."
+    "reason": "Silicon dioxide, a synthetic anticaking agent with minimal nutritional value."
   },
   "emulsifier": {
     "category": "harmful",
@@ -356,17 +356,96 @@
   },
   "ins 627": {
     "category": "harmful",
-    "penalty": 8,
-    "reason": "Disodium inosinate, a synthetic nucleotide flavor enhancer additive."
+    "penalty": 12,
+    "reason": "Disodium inosinate, a synthetic nucleotide flavor enhancer."
   },
   "ins 631": {
     "category": "harmful",
-    "penalty": 8,
-    "reason": "Nucleotide-based flavor enhancer, a chemical food additive to avoid."
+    "penalty": 12,
+    "reason": "Disodium guanylate, a synthetic nucleotide flavor enhancer."
   },
   "natural nature identical flavouring substances": {
     "category": "warning",
+    "penalty": 7,
+    "reason": "Lab-created molecules mimicking natural flavors, chemically processed."
+  },
+  "acidity regulator": {
+    "category": "warning",
+    "penalty": 6,
+    "reason": "Chemical additive used to control pH levels."
+  },
+  "150d": {
+    "category": "harmful",
+    "penalty": 11,
+    "reason": "Synthetic caramel color additive derived from chemical processing.",
+    "_meta": {
+      "updatedBy": "6aafe3beaf808abfa28b05d9",
+      "updatedAt": "2026-09-24T09:25:06.940Z"
+    }
+  },
+  "and added flavours": {
+    "category": "harmful",
+    "penalty": 11,
+    "reason": "Artificial flavoring chemicals added to processed food products."
+  },
+  "cola flavour": {
+    "category": "harmful",
+    "penalty": 10,
+    "reason": "Artificial flavoring chemical simulating cola taste without natural benefits."
+  },
+  "energyprotrincarbohydrate": {
+    "category": "warning",
+    "penalty": 8,
+    "reason": "Likely a processed or synthetic supplement ingredient with unclear composition and potential additives."
+  },
+  "corn": {
+    "category": "good",
+    "bonus": 8,
+    "reason": "Whole grain providing fiber and essential nutrients."
+  },
+  "maltodextrin": {
+    "category": "harmful",
+    "penalty": 14,
+    "reason": "Highly processed starch with high glycemic index."
+  },
+  "lemon": {
+    "category": "good",
+    "bonus": 12,
+    "reason": "Rich in vitamin C and natural antioxidants."
+  },
+  "soya": {
+    "category": "good",
+    "bonus": 10,
+    "reason": "Excellent plant-based protein and nutrient source."
+  },
+  "ins 330": {
+    "category": "neutral",
+    "penalty": 3,
+    "reason": "Citric acid, generally safe but is a synthetic additive."
+  },
+  "yeast extract": {
+    "category": "neutral",
     "penalty": 5,
-    "reason": "Chemically synthesized to mimic natural flavors; not truly natural."
+    "reason": "Naturally derived but processed, contains hidden glutamates."
+  },
+  "oregano": {
+    "category": "good",
+    "bonus": 12,
+    "reason": "Natural herb packed with antioxidants and anti-inflammatory compounds."
+  },
+  "chilli lemon": {
+    "category": "good",
+    "bonus": 8,
+    "reason": "Natural blend of chilli and lemon offering vitamins and capsaicin."
+  },
+  "paprika extract": {
+    "category": "good",
+    "bonus": 8,
+    "reason": "Natural spice extract rich in carotenoids and antioxidants."
+  },
+  "ins 160c": {
+    "category": "good",
+    "bonus": 6,
+    "reason": "Curcumin, a natural pigment from turmeric with anti-inflammatory properties."
   }
 }

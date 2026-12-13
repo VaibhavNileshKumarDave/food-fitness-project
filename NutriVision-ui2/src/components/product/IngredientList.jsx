@@ -1,7 +1,8 @@
 import { useState, useRef } from "react";
+import { Link } from "react-router-dom";
 import { 
   CheckCircle2, HelpCircle, AlertTriangle, Sparkles, 
-  Loader2, Check, Leaf, ShieldAlert, CircleDot, Ban
+  Loader2, Check, Leaf, ShieldAlert, CircleDot, Ban, LogIn
 } from "lucide-react";
 import { ContextMenuPortal } from "../ui/ContextMenu";
 import { useContextMenu, createIngredientMenuItems } from "../../hooks/useContextMenu.jsx";
@@ -96,17 +97,24 @@ export default function IngredientList({ analysis, onAddAll, productId, onRaiseC
   const matched = raw.sort((a, b) => CAT_ORDER.indexOf(a.category) - CAT_ORDER.indexOf(b.category));
   const unknown = analysis?.unknownIngredients || analysis?.unknown_ingredients || [];
   const [state, setState] = useState("idle");
+  const [authMsg, setAuthMsg] = useState("");
 
   const { contextMenu, openContextMenu, closeContextMenu } = useContextMenu();
 
   const handleAddAll = async () => {
     if (!onAddAll || unknown.length === 0) return;
+    setAuthMsg("");
     setState("saving");
     try {
       await onAddAll(unknown);
       setState("done");
-    } catch {
-      setState("error");
+    } catch (err) {
+      if (err?.code === "AUTH_REQUIRED") {
+        setAuthMsg(err.message || "You need to login to use AI classification.");
+        setState("auth");
+      } else {
+        setState("error");
+      }
     }
   };
 
@@ -153,36 +161,44 @@ export default function IngredientList({ analysis, onAddAll, productId, onRaiseC
               Unrecognized ({unknown.length})
             </h4>
 
-            {onAddAll && (
-              <button
-                type="button"
-                onClick={handleAddAll}
-                disabled={state === "saving" || state === "done"}
-                className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold text-white shadow-sm transition-all ${
-                  state === "done"
-                    ? "bg-olive-leaf"
-                    : state === "error"
-                    ? "bg-bad hover:bg-bad/90"
-                    : "bg-copperwood hover:bg-sunlit-clay"
-                } disabled:cursor-not-allowed disabled:opacity-80`}
-              >
-                {state === "saving" ? (
-                  <>
-                    <Loader2 size={14} className="animate-spin" /> Classifying...
-                  </>
-                ) : state === "done" ? (
-                  <>
-                    <Check size={14} /> Added to DB
-                  </>
-                ) : state === "error" ? (
-                  <>Retry</>
-                ) : (
-                  <>
-                    <Sparkles size={14} /> Add all with AI
-                  </>
-                )}
-              </button>
-            )}
+            {onAddAll &&
+              (state === "auth" ? (
+                <Link
+                  to="/login"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-olive-leaf px-4 py-2 text-xs font-semibold text-white shadow-sm transition-all hover:bg-black-forest"
+                >
+                  <LogIn size={14} /> Login to add
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleAddAll}
+                  disabled={state === "saving" || state === "done"}
+                  className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold text-white shadow-sm transition-all ${
+                    state === "done"
+                      ? "bg-olive-leaf"
+                      : state === "error"
+                      ? "bg-bad hover:bg-bad/90"
+                      : "bg-copperwood hover:bg-sunlit-clay"
+                  } disabled:cursor-not-allowed disabled:opacity-80`}
+                >
+                  {state === "saving" ? (
+                    <>
+                      <Loader2 size={14} className="animate-spin" /> Classifying...
+                    </>
+                  ) : state === "done" ? (
+                    <>
+                      <Check size={14} /> Added to DB
+                    </>
+                  ) : state === "error" ? (
+                    <>Retry</>
+                  ) : (
+                    <>
+                      <Sparkles size={14} /> Add all with AI
+                    </>
+                  )}
+                </button>
+              ))}
           </div>
 
           {/* Unknown Pills - also support context menu for "missing ingredient" reports */}
@@ -214,6 +230,29 @@ export default function IngredientList({ analysis, onAddAll, productId, onRaiseC
               is classified by AI, saved, and the product is re-analyzed instantly.
             </p>
           </div>
+
+          {state === "auth" && (
+            <div className="mt-4 flex items-start gap-2 rounded-xl bg-bad/10 p-3 text-bad ring-1 ring-bad/25">
+              <ShieldAlert size={16} className="mt-0.5 shrink-0 text-bad" />
+              <p className="text-sm font-medium leading-relaxed">
+                {authMsg}{" "}
+                <Link to="/login" className="font-bold text-copperwood underline hover:text-sunlit-clay">
+                  Login
+                </Link>{" "}
+                and try again — your name is recorded on every change.
+              </p>
+            </div>
+          )}
+
+          {state === "error" && (
+            <div className="mt-4 flex items-start gap-2 rounded-xl bg-bad/10 p-3 text-bad ring-1 ring-bad/25">
+              <AlertTriangle size={16} className="mt-0.5 shrink-0 text-bad" />
+              <p className="text-sm font-medium leading-relaxed">
+                AI couldn't classify these right now — press{" "}
+                <span className="font-bold">Retry</span> or try again later.
+              </p>
+            </div>
+          )}
         </div>
       )}
 
