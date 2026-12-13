@@ -1,6 +1,7 @@
 # ── NutriVision ML service ──────────────────────────────────────────────
-# Deploy on Render as a *Docker* web service (not the native Python runtime):
-# the native runtime has no apt, and Tesseract is a system binary.
+# Optional deployment path: works on Render as a *Docker* web service.
+# (The native Python runtime also works now — tesserocr ships its own
+# libtesseract, so no apt-get is strictly required.)
 #
 #   Root Directory: backend-ml
 #   Runtime:        Docker
@@ -17,7 +18,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     MKL_NUM_THREADS=1 \
     NUMEXPR_NUM_THREADS=1
 
-# Tesseract OCR + the few shared libs OpenCV headless needs.
+# Tesseract packages are a belt-and-braces fallback for pytesseract;
+# the primary tesserocr backend bundles its own libtesseract.
 RUN apt-get update && apt-get install -y --no-install-recommends \
         tesseract-ocr \
         tesseract-ocr-eng \
