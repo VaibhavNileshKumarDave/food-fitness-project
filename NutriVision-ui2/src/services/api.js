@@ -1,7 +1,31 @@
 import axios from "axios";
 import { getStoredToken } from "../store/authStore";
 
-const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:3000";
+// In production (Vercel) VITE_API_URL may not be set. Never fall back to
+// localhost there — that bakes "http://localhost:3000" into the bundle and
+// every request fails for real visitors.
+const PRODUCTION_API_URL = "https://food-fitness-project.onrender.com";
+
+const hostname = typeof window !== "undefined" ? window.location.hostname : "";
+const isLocalHost =
+  !hostname ||
+  hostname === "localhost" ||
+  hostname === "127.0.0.1" ||
+  hostname === "[::1]" ||
+  hostname.endsWith(".local");
+
+// Ignore a VITE_API_URL that points at localhost when the page is served from
+// a real domain (e.g. a stale env var from an earlier Vercel deploy).
+const envUrl = import.meta.env.VITE_API_URL;
+const configuredUrl =
+  envUrl && !(isLocalHost === false && /localhost|127\.0\.0\.1/.test(envUrl))
+    ? envUrl
+    : null;
+
+const API_BASE = (
+  configuredUrl ||
+  (isLocalHost ? "http://localhost:3000" : PRODUCTION_API_URL)
+).replace(/\/+$/, "");
 
 const client = axios.create({ baseURL: API_BASE });
 

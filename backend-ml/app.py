@@ -2,6 +2,7 @@ import os
 import json
 import uuid
 import logging
+import threading
 import pandas as pd
 from flask import Flask, request, jsonify
 from werkzeug.utils import secure_filename
@@ -19,6 +20,26 @@ logging.basicConfig(level=logging.INFO, format='%(levelname)s: %(message)s')
 
 app = Flask(__name__)
 engine = RecommendationEngine()
+
+# Ingredient DB helpers — absolute path so they work regardless of cwd,
+# and a lock so concurrent gunicorn threads can't corrupt the file.
+INGREDIENTS_DB_PATH = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "data", "ingredients_db.json"
+)
+_ingredients_lock = threading.Lock()
+
+
+def _load_ingredients_db():
+    try:
+        with open(INGREDIENTS_DB_PATH, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return {}
+
+
+def _save_ingredients_db(db):
+    with open(INGREDIENTS_DB_PATH, "w", encoding="utf-8") as f:
+        json.dump(db, f, indent=2, ensure_ascii=False)
 
 # --- CORS: allow browser clients (Vite dev on :5173, bridge on :3000) ---
 # The frontend normally talks to ML through the bridge, but any direct
@@ -345,26 +366,42 @@ def add_ingredient():
     bonus = data.get('bonus', 0)
     reason = data.get('reason', f"User-added {category} ingredient.")
 
-    db_path = "data/ingredients_db.json"
-    try:
-        with open(db_path, "r", encoding="utf-8") as f:
-            db = json.load(f)
-    except FileNotFoundError:
-        db = {}
-
-    db[name] = {
-        "category": category,
-        "penalty": penalty,
-        "bonus": bonus,
-        "reason": reason,
-    }
-
-    with open(db_path, "w", encoding="utf-8") as f:
-        json.dump(db, f, indent=2, ensure_ascii=False)
+    with _ingredients_lock:
+        db = _load_ingredients_db()
+        db[name] = {
+            "category": category,
+            "penalty": penalty,
+            "bonus": bonus,
+            "reason": reason,
+        }
+        _save_ingredients_db(db)
 
     return jsonify({
         "status": "success",
         "message": f"Saved '{name}' as '{category}'",
+        "total": len(db)
+    }), 200
+
+
+@app.route('/api/delete-ingredient', methods=['POST'])
+def delete_ingredient():
+    """Remove an ingredient from the AI database."""
+    data = request.get_json(silent=True) or {}
+    name = (data.get('name') or '').strip().lower()
+
+    if not name:
+        return jsonify({"status": "error", "message": "name is required"}), 400
+
+    with _ingredients_lock:
+        db = _load_ingredients_db()
+        existed = db.pop(name, None) is not None
+        if existed:
+            _save_ingredients_db(db)
+
+    return jsonify({
+        "status": "success",
+        "message": f"Deleted '{name}'" if existed else f"'{name}' was not in the database",
+        "removed": existed,
         "total": len(db)
     }), 200
 

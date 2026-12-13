@@ -13,12 +13,12 @@ import { getVerdictFromScore, Product } from "../models/products";
 import { UpdateRequest, UpdateStatus } from "../models/updateRequest";
 import { fetchByBarcode, fetchByName } from "../services/ofc.service";
 import { pickEditable } from "../utils/productEdit";
+import { mlFetch } from "../config/ml";
 
 const app = new Hono();
 
-// ML service (backend-ml / Flask) runs on :5001
+// ML service (backend-ml / Flask). URL resolution + timeout live in config/ml.
 // Text analysis → /api/analyze-text   |   Image (OCR) → /api/analyze-label
-const ML_URL = process.env.ML_URL || "http://localhost:5001";
 
 // ═══════════════════════════════════════════════════
 // FLOW 1: BARCODE SCAN
@@ -208,15 +208,13 @@ app.post("/manual", requireAuth, async (c) => {
  *               "extract text", "structured ingredients":[...] }
  */
 async function callML(ingredientsText: string) {
-	const controller = new AbortController();
-	const timeout = setTimeout(() => controller.abort(), 30000);
-	const res = await fetch(`${ML_URL}/api/analyze-text`, {
+	// 90s: the ML service is on Render's free tier and may need to cold-start.
+	const res = await mlFetch("/api/analyze-text", {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ ingredients_text: ingredientsText }),
-		signal: controller.signal,
+		timeoutMs: 90_000,
 	});
-	clearTimeout(timeout);
 	const data: any = await res.json();
 	if (data.status === "error") {
 		throw new Error(data.message || "ML analysis failed");
@@ -237,14 +235,11 @@ async function callMLImage(imageBase64: string) {
 	const form = new FormData();
 	form.append("image", file);
 
-	const controller = new AbortController();
-	const timeout = setTimeout(() => controller.abort(), 60000);
-	const res = await fetch(`${ML_URL}/api/analyze-label`, {
+	const res = await mlFetch("/api/analyze-label", {
 		method: "POST",
 		body: form,
-		signal: controller.signal,
+		timeoutMs: 120_000,
 	});
-	clearTimeout(timeout);
 	const data: any = await res.json();
 	if (data.status === "error") {
 		throw new Error(data.message || "OCR / ML analysis failed");
@@ -289,10 +284,11 @@ export async function teachMLIngredient(ingredient: {
 	bonus?: number;
 	reason?: string;
 }) {
-	const res = await fetch(`${ML_URL}/api/add-ingredient`, {
+	const res = await mlFetch("/api/add-ingredient", {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(ingredient),
+		timeoutMs: 30_000,
 	});
 	return res.json();
 }
@@ -594,9 +590,7 @@ app.post("/:id/recommend", async (c) => {
 	};
 
 	try {
-		const controller = new AbortController();
-		const timeout = setTimeout(() => controller.abort(), 15000);
-		const res = await fetch(`${ML_URL}/api/recommend-products`, {
+		const res = await mlFetch("/api/recommend-products", {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify({
@@ -607,9 +601,8 @@ app.post("/:id/recommend", async (c) => {
 				},
 				user_profile: userProfile,
 			}),
-			signal: controller.signal,
+			timeoutMs: 60_000,
 		});
-		clearTimeout(timeout);
 		const data: any = await res.json();
 		return c.json({ data });
 	} catch (e: any) {
@@ -622,15 +615,12 @@ app.post("/recommendations", async (c) => {
 	const profile = await c.req.json();
 
 	try {
-		const controller = new AbortController();
-		const timeout = setTimeout(() => controller.abort(), 30000);
-		const res = await fetch(`${ML_URL}/api/recommendations`, {
+		const res = await mlFetch("/api/recommendations", {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify(profile),
-			signal: controller.signal,
+			timeoutMs: 90_000,
 		});
-		clearTimeout(timeout);
 		const data: any = await res.json();
 		if (data.status === "error" || data.status === "fail") {
 			return c.json({ error: data.message || "Recommendation failed" }, 400);

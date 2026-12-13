@@ -7,8 +7,12 @@
 
 import { readFile, writeFile } from "fs/promises";
 import { join, resolve } from "path";
+import { mlFetch } from "../config/ml";
 
-const INGREDIENTS_FILE = resolve(process.cwd(), "..", "backend-ml", "data", "ingredients_db.json");
+const INGREDIENTS_FILE = resolve(
+  import.meta.dir,
+  "../../backend-ml/data/ingredients_db.json"
+);
 
 export interface IngredientEntry {
   category: "good" | "neutral" | "harmful" | "warning";
@@ -23,7 +27,7 @@ export interface IngredientEntry {
     updatedAt?: string;
     reviewedBy?: string;
     reviewedAt?: string;
-    reviewNote?: string;
+    reviewNote?: string | null;
     status?: "pending" | "approved" | "rejected";
   };
 }
@@ -40,9 +44,10 @@ async function readDB(): Promise<IngredientDB> {
   if (cache && now - cacheTime < CACHE_TTL) return cache;
   try {
     const data = await readFile(INGREDIENTS_FILE, "utf-8");
-    cache = JSON.parse(data);
+    const parsed = JSON.parse(data) as IngredientDB;
+    cache = parsed;
     cacheTime = now;
-    return cache;
+    return parsed;
   } catch (e: any) {
     if (e.code === "ENOENT") {
       cache = {};
@@ -59,6 +64,42 @@ async function writeDB(db: IngredientDB): Promise<void> {
   await writeFile(INGREDIENTS_FILE, JSON.stringify(db, null, 2), "utf-8");
   cache = db;
   cacheTime = Date.now();
+}
+
+/**
+ * Mirror a change onto the ML service.
+ * The bridge and ML are separate Render services with separate filesystems,
+ * so updating the JSON file locally does NOT update the scoring model.
+ * entry === null means "delete from ML".
+ */
+async function syncToML(name: string, entry: IngredientEntry | null): Promise<void> {
+  try {
+    if (entry) {
+      const res = await mlFetch("/api/add-ingredient", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name,
+          category: entry.category,
+          bonus: entry.bonus ?? 0,
+          penalty: entry.penalty ?? 0,
+          reason: entry.reason,
+        }),
+        timeoutMs: 15_000,
+      });
+      if (!res.ok) console.error(`[ingredients] ML rejected "${name}": HTTP ${res.status}`);
+    } else {
+      const res = await mlFetch("/api/delete-ingredient", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name }),
+        timeoutMs: 15_000,
+      });
+      if (!res.ok) console.error(`[ingredients] ML delete failed "${name}": HTTP ${res.status}`);
+    }
+  } catch (err) {
+    console.error(`[ingredients] ML sync failed for "${name}":`, (err as Error).message);
+  }
 }
 
 export async function getAllIngredients(): Promise<IngredientDB> {
@@ -91,7 +132,9 @@ export async function addIngredient(
     },
   };
   await writeDB(db);
-  return db[key];
+  const saved = db[key]!;
+  await syncToML(key, saved);
+  return saved;
 }
 
 export async function updateIngredient(
@@ -109,13 +152,15 @@ export async function updateIngredient(
     ...db[key],
     ...updates,
     _meta: {
-      ...db[key]._meta,
+      ...db[key]?._meta,
       updatedBy: userId,
       updatedAt: now,
     },
   };
   await writeDB(db);
-  return db[key];
+  const saved = db[key]!;
+  await syncToML(key, saved);
+  return saved;
 }
 
 export async function deleteIngredient(name: string): Promise<void> {
@@ -126,6 +171,7 @@ export async function deleteIngredient(name: string): Promise<void> {
   }
   delete db[key];
   await writeDB(db);
+  await syncToML(key, null);
 }
 
 export async function reviewIngredient(
@@ -143,7 +189,7 @@ export async function reviewIngredient(
   db[key] = {
     ...db[key],
     _meta: {
-      ...db[key]._meta,
+      ...db[key]?._meta,
       reviewedBy: reviewerId,
       reviewedAt: now,
       reviewNote: note || null,
@@ -151,7 +197,10 @@ export async function reviewIngredient(
     },
   };
   await writeDB(db);
-  return db[key];
+  // Approved → teach the ML. Rejected → make sure it no longer scores.
+  const saved = db[key]!;
+  await syncToML(key, decision === "approve" ? saved : null);
+  return saved;
 }
 
 export async function getIngredientStats(): Promise<{

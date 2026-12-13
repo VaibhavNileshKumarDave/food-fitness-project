@@ -5,6 +5,7 @@
 // ═══════════════════════════════════════════════════════
 
 import { resolve } from "path";
+import { mlFetch } from "../config/ml";
 
 const API_KEY = process.env.OPENROUTER_API_KEY || "";
 const MODEL = process.env.OPENROUTER_MODEL || "inclusionai/ling-3.0-flash-fin:free";
@@ -57,8 +58,8 @@ function normalizeEntry(raw: any, originalName: string): IngredientEntry | null 
 
   return {
     category: cat,
-    bonus: cat === "good" ? bonus : undefined,
-    penalty: cat !== "good" ? penalty : undefined,
+    bonus: cat === "good" ? bonus ?? undefined : undefined,
+    penalty: cat !== "good" ? penalty ?? undefined : undefined,
     reason: String(raw?.reason || `AI-classified as ${cat}.`).trim(),
   };
 }
@@ -130,14 +131,61 @@ async function saveDB(db: Record<string, IngredientEntry>): Promise<void> {
   await Bun.write(DB_PATH, JSON.stringify(db, null, 2));
 }
 
+/**
+ * Teach the ML service about the freshly classified ingredients.
+ * The bridge and ML run on separate Render services (separate filesystems),
+ * so writing the JSON locally is not enough — the entries must be POSTed
+ * to the ML API or they never affect scoring.
+ */
+async function pushToML(entries: Record<string, IngredientEntry>): Promise<number> {
+  let saved = 0;
+  await Promise.all(
+    Object.entries(entries).map(async ([name, entry]) => {
+      try {
+        const res = await mlFetch("/api/add-ingredient", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name,
+            category: entry.category,
+            bonus: entry.bonus ?? 0,
+            penalty: entry.penalty ?? 0,
+            reason: entry.reason,
+          }),
+          timeoutMs: 30_000,
+        });
+        if (res.ok) saved++;
+        else console.error(`[ai] ML rejected "${name}": HTTP ${res.status}`);
+      } catch (err) {
+        console.error(`[ai] failed to push "${name}" to ML:`, (err as Error).message);
+      }
+    })
+  );
+  return saved;
+}
+
 export async function classifyAndSaveMany(names: string[]): Promise<Record<string, IngredientEntry>> {
   const entries = await classifyIngredients(names);
   if (Object.keys(entries).length === 0) return {};
 
-  const db = await loadDB();
-  for (const [name, entry] of Object.entries(entries)) {
-    db[name] = entry;
+  // Keep a local copy for the bridge's ingredient-management UI (dev + audit).
+  try {
+    const db = await loadDB();
+    for (const [name, entry] of Object.entries(entries)) {
+      db[name] = entry;
+    }
+    await saveDB(db);
+  } catch (err) {
+    console.error("[ai] local ingredient DB write failed:", (err as Error).message);
   }
-  await saveDB(db);
+
+  // The important part: make the classifications live on the ML service.
+  const pushed = await pushToML(entries);
+  if (pushed < Object.keys(entries).length) {
+    console.error(
+      `[ai] only ${pushed}/${Object.keys(entries).length} ingredients reached the ML service`
+    );
+  }
+
   return entries;
 }

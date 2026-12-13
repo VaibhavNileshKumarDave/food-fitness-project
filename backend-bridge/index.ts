@@ -15,15 +15,30 @@ import ingredientRoutes from "./routes/ingredients";
 import { requireAuth, requireRole } from "./middleware/auth";
 import { Role } from "./models/user";
 import { classifyAndSaveMany } from "./services/ai.service.new";
+import { mlFetch } from "./config/ml";
 
 const app = new Hono();
 
-// CORS — allow the frontend (Vite dev server) to call this API
-const ALLOWED_ORIGIN = process.env.CORS_ORIGIN || "*";
+// CORS — allow the frontend (Vercel production + Vite dev server) to call this API.
+// CORS_ORIGIN may be "*" (default) or a comma-separated list of allowed origins.
+const CORS_ORIGINS = (process.env.CORS_ORIGIN || "*")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
 app.use("*", async (c, next) => {
-  c.header("Access-Control-Allow-Origin", ALLOWED_ORIGIN);
+  const origin = c.req.header("Origin");
+  const allowAll = CORS_ORIGINS.includes("*");
+  const allowed =
+    allowAll
+      ? origin || "*"
+      : origin && CORS_ORIGINS.includes(origin)
+      ? origin
+      : CORS_ORIGINS[0] || "*";
+  c.header("Access-Control-Allow-Origin", allowed);
+  c.header("Vary", "Origin");
   c.header("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS");
   c.header("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  c.header("Access-Control-Max-Age", "86400");
   c.header("X-Content-Type-Options", "nosniff");
   if (c.req.method === "OPTIONS") return c.body(null, 204);
   await next();
@@ -99,27 +114,23 @@ app.post(
 // Health check
 app.get("/api/health", (c) => c.json({ status: "ok" }));
 
-// ── Proxy: AI Workout Recommendations (ML :5001) ─────────────────
+// ── Proxy: AI Workout Recommendations (ML service) ───────────────
 // The frontend used to call the ML server directly from the browser,
 // which failed with "NetworkError" because the Flask service sends no
 // CORS headers. Route it through the bridge (same-origin) instead,
 // exactly like every other ML call in this app.
-const ML_URL = process.env.ML_URL || "http://localhost:5001";
 app.post("/api/workout-recommendation", async (c) => {
   const body = await c.req.json().catch(() => ({}));
   if (!body || typeof body !== "object" || Object.keys(body).length === 0) {
     return c.json({ status: "error", message: "No JSON payload provided" }, 400);
   }
   try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 30000);
-    const res = await fetch(`${ML_URL}/api/workout-recommendation`, {
+    const res = await mlFetch("/api/workout-recommendation", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
-      signal: controller.signal,
+      timeoutMs: 90_000,
     });
-    clearTimeout(timeout);
     const data: any = await res.json().catch(() => null);
     if (!res.ok && data && data.status === "error") {
       return c.json(data, res.status);
@@ -140,9 +151,10 @@ app.post("/api/workout-recommendation", async (c) => {
 });
 
 // Start
+const PORT = Number(process.env.PORT) || 3000;
 connectDB().then(() => {
-  console.log("🚀 Server running on http://localhost:3000");
-  Bun.serve({ fetch: app.fetch, port: 3000, idleTimeout: 120 });
+  console.log(`🚀 Server running on port ${PORT}`);
+  Bun.serve({ fetch: app.fetch, port: PORT, idleTimeout: 120 });
   // Keep the process alive
   process.stdin.resume();
 });
