@@ -21,10 +21,21 @@ const app = new Hono();
 
 // CORS — allow the frontend (Vercel production + Vite dev server) to call this API.
 // CORS_ORIGIN may be "*" (default) or a comma-separated list of allowed origins.
-const CORS_ORIGINS = (process.env.CORS_ORIGIN || "*")
+let CORS_ORIGINS = (process.env.CORS_ORIGIN || "*")
   .split(",")
   .map((s) => s.trim())
   .filter(Boolean);
+
+// Safety net: a leftover CORS_ORIGIN=http://localhost:5173 in the Render
+// dashboard must not lock out the real frontend.
+const onRender = Boolean(process.env.RENDER) || process.env.NODE_ENV === "production";
+if (
+  onRender &&
+  CORS_ORIGINS.length > 0 &&
+  CORS_ORIGINS.every((o) => /localhost|127\.0\.0\.1/.test(o))
+) {
+  CORS_ORIGINS = ["*"];
+}
 app.use("*", async (c, next) => {
   const origin = c.req.header("Origin");
   const allowAll = CORS_ORIGINS.includes("*");
