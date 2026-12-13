@@ -8,7 +8,19 @@ import { resolve } from "path";
 import { mlFetch } from "../config/ml";
 
 const API_KEY = process.env.OPENROUTER_API_KEY || "";
-const MODEL = process.env.OPENROUTER_MODEL || "inclusionai/ling-3.0-flash-fin:free";
+// OpenRouter retires free models without notice (the old default returned a
+// hard 404). Try the configured model first, then a few known-good fallbacks.
+const MODEL_CANDIDATES = Array.from(
+  new Set(
+    [
+      process.env.OPENROUTER_MODEL,
+      "nvidia/nemotron-3.5-lightning:free",
+      "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "meta/muse-ember-1.1:free",
+      "openrouter/free",
+    ].filter((m): m is string => Boolean(m && m.trim()))
+  )
+);
 const SITE_URL = process.env.SITE_URL || "http://localhost:5173";
 const SITE_NAME = process.env.SITE_NAME || "NutriVision";
 
@@ -24,6 +36,17 @@ export interface IngredientEntry {
   bonus?: number;         // For good ingredients (points added to score, 0-20)
   penalty?: number;       // For harmful/neutral/warning (points deducted, 0-20)
   reason: string;
+  _meta?: {
+    addedBy?: string;
+    addedByName?: string;
+    addedAt?: string;
+    source?: string;
+  };
+}
+
+export interface IngredientActor {
+  id: string;
+  name: string;
 }
 
 const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, Math.round(n * 100) / 100));
@@ -64,6 +87,51 @@ function normalizeEntry(raw: any, originalName: string): IngredientEntry | null 
   };
 }
 
+async function requestClassification(model: string, prompt: string): Promise<string | null> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 40_000);
+  try {
+    const payload: Record<string, unknown> = {
+      model,
+      messages: [{ role: "user", content: prompt }],
+      max_tokens: 1200,
+      temperature: 0.1,
+    };
+    // Many current free models are "reasoning" models. Left alone they spend
+    // the entire token budget thinking and return content: null. Disable
+    // reasoning for the families where that is supported.
+    if (/nemotron|muse-ember|flint\/latest|flint-v1/i.test(model)) {
+      payload.reasoning = { enabled: false };
+    }
+
+    const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${API_KEY}`,
+        "HTTP-Referer": SITE_URL,
+        "X-Title": SITE_NAME,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    });
+    if (!res.ok) {
+      console.error(`[ai] ${model} -> HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
+      return null;
+    }
+    const data = (await res.json()) as {
+      choices?: Array<{ message?: { content?: string | null } }>;
+    };
+    const content = data?.choices?.[0]?.message?.content || "";
+    return content.trim() ? content : null;
+  } catch (err) {
+    console.error(`[ai] ${model} request failed:`, (err as Error).message);
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 export async function classifyIngredients(names: string[]): Promise<Record<string, IngredientEntry>> {
   const cleaned = Array.from(
     new Set(names.map((n) => (n || "").trim().toLowerCase()).filter((n) => n.length > 0))
@@ -84,37 +152,21 @@ Rules for each ingredient (JSON object):
 Respond with ONLY a JSON object mapping each ingredient name to its classification.
 Format example: {"sugar":{"category":"harmful","bonus":null,"penalty":10,"reason":"High sugar content is bad for health."}, "milk":{"category":"good","bonus":5,"penalty":null,"reason":"Good source of protein and calcium."}}`;
 
-  let content = "";
-  try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 30_000);
-    const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${API_KEY}`,
-        "HTTP-Referer": SITE_URL,
-        "X-OpenRouter-Title": SITE_NAME,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ model: MODEL, messages: [{ role: "user", content: prompt }] }),
-      signal: controller.signal,
-    });
-    clearTimeout(timeout);
-    if (!res.ok) throw new Error(`OpenRouter HTTP ${res.status}: ${await res.text()}`);
-    const data = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
-    content = data?.choices?.[0]?.message?.content || "";
-  } catch (err) {
-    console.error("[ai] request failed:", (err as Error).message);
-    return {};
+  for (const model of MODEL_CANDIDATES) {
+    const content = await requestClassification(model, prompt);
+    if (!content) continue;
+
+    const parsed = extractJson(content);
+    const out: Record<string, IngredientEntry> = {};
+    for (const key of Object.keys(parsed || {})) {
+      const entry = normalizeEntry(parsed[key], key);
+      if (entry) out[key.trim().toLowerCase()] = entry;
+    }
+    if (Object.keys(out).length > 0) return out;
+    console.error(`[ai] ${model} returned no usable classifications; trying next model`);
   }
 
-  const parsed = extractJson(content);
-  const out: Record<string, IngredientEntry> = {};
-  for (const key of Object.keys(parsed || {})) {
-    const entry = normalizeEntry(parsed[key], key);
-    if (entry) out[key.trim().toLowerCase()] = entry;
-  }
-  return out;
+  return {};
 }
 
 async function loadDB(): Promise<Record<string, IngredientEntry>> {
@@ -164,15 +216,29 @@ async function pushToML(entries: Record<string, IngredientEntry>): Promise<numbe
   return saved;
 }
 
-export async function classifyAndSaveMany(names: string[]): Promise<Record<string, IngredientEntry>> {
+export async function classifyAndSaveMany(
+  names: string[],
+  actor?: IngredientActor
+): Promise<Record<string, IngredientEntry>> {
   const entries = await classifyIngredients(names);
   if (Object.keys(entries).length === 0) return {};
 
   // Keep a local copy for the bridge's ingredient-management UI (dev + audit).
   try {
     const db = await loadDB();
+    const addedAt = new Date().toISOString();
     for (const [name, entry] of Object.entries(entries)) {
-      db[name] = entry;
+      db[name] = actor
+        ? {
+            ...entry,
+            _meta: {
+              addedBy: actor.id,
+              addedByName: actor.name,
+              addedAt,
+              source: "ai",
+            },
+          }
+        : entry;
     }
     await saveDB(db);
   } catch (err) {

@@ -86,11 +86,12 @@ app.post(
 // Auto-classify ingredients with AI (OpenRouter, Node). Accepts a list of
 // names and classifies them ALL in one request, writing them into the ML
 // ingredient DB (hot-reloaded on next analysis). No category needed.
-// Supervisors & admins only.
+// Any logged-in user may contribute — the UI tells every visitor to do this
+// after logging in, and each entry records who added it. Staff can still
+// review/edit/delete the result from the ingredient dashboard.
 app.post(
   "/api/classify-ingredient",
   requireAuth,
-  requireRole(Role.SUPERVISOR, Role.ADMINISTRATOR),
   async (c) => {
   const body = await c.req.json().catch(() => ({}));
   const names: string[] = Array.isArray(body.names)
@@ -102,7 +103,7 @@ app.post(
     return c.json({ status: "error", message: "names required" }, 400);
   }
   try {
-    const entries = await classifyAndSaveMany(names);
+    const entries = await classifyAndSaveMany(names, c.get("authUser"));
     if (Object.keys(entries).length === 0) {
       return c.json(
         {

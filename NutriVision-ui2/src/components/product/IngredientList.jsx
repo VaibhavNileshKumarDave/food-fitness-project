@@ -112,6 +112,11 @@ export default function IngredientList({ analysis, onAddAll, productId, onRaiseC
       if (err?.code === "AUTH_REQUIRED") {
         setAuthMsg(err.message || "You need to login to use AI classification.");
         setState("auth");
+      } else if (err?.code === "PERMISSION_DENIED") {
+        setAuthMsg(
+          err.message || "Your account doesn't have permission to add ingredients."
+        );
+        setState("denied");
       } else {
         setState("error");
       }
@@ -241,6 +246,13 @@ export default function IngredientList({ analysis, onAddAll, productId, onRaiseC
                 </Link>{" "}
                 and try again — your name is recorded on every change.
               </p>
+            </div>
+          )}
+
+          {state === "denied" && (
+            <div className="mt-4 flex items-start gap-2 rounded-xl bg-bad/10 p-3 text-bad ring-1 ring-bad/25">
+              <ShieldAlert size={16} className="mt-0.5 shrink-0 text-bad" />
+              <p className="text-sm font-medium leading-relaxed">{authMsg}</p>
             </div>
           )}
 
