@@ -1,8 +1,11 @@
 Flask==3.0.3
 Flask-Cors==4.0.1
 
-# OCR: Tesseract (native binary) instead of EasyOCR/PyTorch.
-# PyTorch alone needs ~470 MB RAM — more than Render's 512 MB free instance.
+# OCR: Tesseract via tesserocr (its wheels bundle libtesseract + leptonica,
+# so no apt-get / system binary is needed on Render's native runtime).
+# pytesseract is kept only as a fallback for machines with system tesseract.
+# PyTorch/EasyOCR is avoided: torch alone needs ~470 MB RAM.
+tesserocr==2.13.0
 pytesseract==0.3.13
 Pillow==10.4.0
 
