@@ -83,9 +83,9 @@ const Navbar = () => {
           {/* Logo */}
           <Link to="/" className="group flex items-center gap-2.5" aria-label="NutriVision Home">
             <motion.img
-              src="/NutriVisionLight.svg"
+              src="/NutriVisionDark1.svg"
               alt="NutriVision"
-              className="h-9 w-9 drop-shadow-sm"
+              className="h-9 w-9 rounded-xl bg-cornsilk p-1.5 shadow-sm ring-1 ring-white/25 drop-shadow-sm"
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.5, delay: 0.1, type: "spring", stiffness: 200 }}

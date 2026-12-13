@@ -43,6 +43,12 @@ const RegisterPage = () => {
     <>
       <main className="flex min-h-[calc(100vh-4rem)] items-center bg-porcelain px-4 pb-20">
         <Container className="max-w-md">
+          <Link to="/" className="mb-6 flex items-center justify-center gap-3">
+            <img src="/NutriVisionDark1.svg" alt="NutriVision" className="h-11 w-11" />
+            <span className="font-main-headline text-2xl font-bold text-black-forest">
+              Nutri<span className="text-copperwood">Vision</span>
+            </span>
+          </Link>
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
