@@ -1,16 +1,20 @@
 Flask==3.0.3
 Flask-Cors==4.0.1
 
-easyocr==1.7.1
-opencv-python==4.10.0.84
+# OCR: Tesseract (native binary) instead of EasyOCR/PyTorch.
+# PyTorch alone needs ~470 MB RAM — more than Render's 512 MB free instance.
+pytesseract==0.3.13
+Pillow==10.4.0
+
+# headless build: no GUI/libGL system deps, smaller image
+opencv-python-headless==4.10.0.84
 
 pandas==2.2.2
 numpy==1.26.4
 scikit-learn==1.5.0
 
 rapidfuzz==3.9.4
-Pillow==10.4.0
 requests==2.34.2
 
-# cd ~/Documents/food-fitness-project/backend-ml
-# source .venv/bin/activate
+# Production WSGI server (single worker: each worker loads pandas + models)
+gunicorn==23.0.0

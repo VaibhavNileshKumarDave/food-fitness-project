@@ -1,0 +1,15 @@
+venv/
+.venv/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*.log
+
+# local artifacts that don't belong in the image
+uploads/
+notebooks/
+"New Models by zai"/
+src/
+
+# huge datasets are only used by training scripts, not the API
+data/*.csv

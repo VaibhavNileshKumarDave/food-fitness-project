@@ -171,13 +171,20 @@ def recommend_workout():
 # --- Upgraded Health Endpoint (Priority 2) ---
 @app.route("/health")
 def health():
-    # Attempt to verify if the machine learning objects exist in memory
-    classifier_status = hasattr(engine, 'classifier') and engine.classifier is not None
-    regressor_status = hasattr(engine, 'regressor') and engine.regressor is not None
-    
+    # Verify the ML estimators were loaded successfully.
+    classifier_status = (
+        getattr(engine, "workout_predictor", None) is not None
+        and getattr(engine.workout_predictor, "model", None) is not None
+    )
+    regressor_status = (
+        getattr(engine, "calorie_predictor", None) is not None
+        and getattr(engine.calorie_predictor, "model", None) is not None
+    )
+
     return jsonify({
         "status": "running",
         "service": "Food Fitness Backend",
+        "ocr_engine": "tesseract",
         "models_loaded": {
             "workout_classifier": classifier_status,
             "calorie_regressor": regressor_status
@@ -404,4 +411,9 @@ def generate_recommendations():
 
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5001, debug=True)
+    # Render (and most PaaS) inject $PORT and expect the app to bind to it.
+    # Debug is OFF by default: Werkzeug's reloader spawns a second process,
+    # which doubles the memory footprint of an already model-heavy service.
+    port = int(os.environ.get("PORT", 5001))
+    debug = os.environ.get("FLASK_DEBUG", "0") == "1"
+    app.run(host='0.0.0.0', port=port, debug=debug)
